@@ -1,0 +1,196 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Pendiente from '../../components/Pendiente.astro';
+import { destacados } from '../../data/casos';
+
+export async function getStaticPaths() {
+  const casos = await getCollection('casos');
+  return casos.map((caso) => ({ params: { slug: caso.id }, props: { caso } }));
+}
+
+const { caso } = Astro.props;
+const lecturaSimple = await getEntry('casosSimple', caso.id);
+if (!lecturaSimple) throw new Error(`Falta la lectura simple de «${caso.id}»: corré npm run importar`);
+
+const { Content: Tecnica } = await render(caso);
+const { Content: Simple } = await render(lecturaSimple);
+
+const [afirmacion, ...resto] = caso.data.titulo.split(': ');
+const desarrollo = resto.join(': ');
+
+const posicion = destacados.findIndex((d) => d.slug === caso.id);
+const siguiente = destacados[(posicion + 1) % destacados.length];
+---
+
+<Base titulo={afirmacion} descripcion={caso.data.bajada}>
+  <article>
+    <header class="contenedor pb-12 pt-10 sm:pt-14 lg:pb-16">
+      <a href="/#casos" class="enlace text-base">Volver a los casos</a>
+      <h1 class="titular mt-8 max-w-[20ch] text-[clamp(2.25rem,5.4vw,4.25rem)]">
+        {afirmacion}{desarrollo && <span class="sr-only">: </span>}
+        {
+          desarrollo && (
+            <span class="titular-eco max-w-[30ch] text-[0.56em] leading-[1.2] tracking-[-0.015em]">
+              {desarrollo.charAt(0).toUpperCase() + desarrollo.slice(1)}
+            </span>
+          )
+        }
+      </h1>
+      <p class="mt-8 max-w-[62ch] text-xl leading-[1.55]">{caso.data.bajada}</p>
+    </header>
+
+    <div class="selector-lectura sticky top-0 z-10 border-y border-linea bg-guardapolvo/95 backdrop-blur-sm">
+      <div class="contenedor flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
+        <span id="etiqueta-lectura" class="text-base font-semibold">
+          <span class="sm:hidden">Lectura</span>
+          <span class="hidden sm:inline">Cómo querés leerlo</span>
+        </span>
+        <div role="tablist" aria-labelledby="etiqueta-lectura" class="inline-flex rounded-md bg-papel p-1 shadow-[inset_0_0_0_1px_var(--color-linea)]">
+          <button
+            type="button"
+            role="tab"
+            id="pestana-tecnica"
+            aria-controls="panel-tecnica"
+            aria-selected="true"
+            data-modo="tecnica"
+            class="min-h-10 rounded px-4 text-base font-semibold text-tinta-suave hover:text-tinta aria-selected:bg-tinta aria-selected:text-guardapolvo"
+          >
+            Técnica
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="pestana-simple"
+            aria-controls="panel-simple"
+            aria-selected="false"
+            tabindex="-1"
+            data-modo="simple"
+            class="min-h-10 rounded px-4 text-base font-semibold text-tinta-suave hover:text-tinta aria-selected:bg-tinta aria-selected:text-guardapolvo"
+          >
+            Simple
+          </button>
+        </div>
+        <p class="hidden text-base text-tinta-suave sm:block">
+          <span data-panel="tecnica">Completa, para quienes trabajan en producto.</span>
+          <span data-panel="simple">Breve y sin tecnicismos, para cualquier lector.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="contenedor pt-12 lg:pt-16">
+      {
+        caso.data.pendientes.length > 0 && (
+          <div class="mb-12 max-w-[42rem]">
+            <Pendiente titulo="Falta en este caso">
+              <ul class="list-disc pl-5">
+                {caso.data.pendientes.map((pendiente) => <li>{pendiente}</li>)}
+              </ul>
+            </Pendiente>
+          </div>
+        )
+      }
+
+      <section
+        id="panel-tecnica"
+        role="tabpanel"
+        aria-labelledby="pestana-tecnica"
+        data-panel="tecnica"
+        tabindex="0"
+        class="scroll-mt-24"
+      >
+        <h2 class="titulo-panel mb-8 text-base font-semibold text-tinta-suave">Lectura técnica</h2>
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between">
+          <aside class="lg:order-2" aria-labelledby="titulo-ficha">
+            <div class="border-t-2 border-tinta pt-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:pr-2">
+              <h2 id="titulo-ficha" class="text-base font-bold">Ficha del caso</h2>
+              <dl class="mt-4 grid gap-x-8 gap-y-4 text-base leading-snug sm:grid-cols-2 lg:grid-cols-1">
+                {
+                  caso.data.ficha.map((campo) => (
+                    <div class="border-t border-linea pt-3">
+                      <dt class="text-sm text-tinta-suave">{campo.etiqueta}</dt>
+                      <dd class="mt-0.5">{campo.valor}</dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </div>
+          </aside>
+          <div class="prosa lg:order-1">
+            <Tecnica />
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="panel-simple"
+        role="tabpanel"
+        aria-labelledby="pestana-simple"
+        data-panel="simple"
+        tabindex="0"
+        class="scroll-mt-24"
+      >
+        <h2 class="titulo-panel mb-8 mt-20 text-base font-semibold text-tinta-suave">Lectura simple</h2>
+        <div class="prosa prosa-simple">
+          <Simple />
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <nav class="contenedor mt-24" aria-label="Siguiente caso">
+    <a
+      href={`/casos/${siguiente.slug}/`}
+      class="group -mx-5 block border-y border-linea px-5 py-10 transition-colors duration-150 hover:bg-papel sm:-mx-8 sm:px-8"
+    >
+      <span class="block text-base text-tinta-suave">Siguiente caso</span>
+      <span
+        class="mt-2 block text-3xl font-bold leading-[1.1] tracking-tight decoration-iodo decoration-4 underline-offset-[6px] group-hover:underline sm:text-4xl"
+      >
+        {siguiente.gancho}
+      </span>
+    </a>
+  </nav>
+</Base>
+
+<script>
+  const raiz = document.documentElement;
+  const pestanas = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-modo]')];
+  const barra = document.querySelector<HTMLElement>('.selector-lectura');
+
+  function aplicar(modo: string) {
+    raiz.dataset.lectura = modo;
+    for (const pestana of pestanas) {
+      const activa = pestana.dataset.modo === modo;
+      pestana.setAttribute('aria-selected', String(activa));
+      pestana.tabIndex = activa ? 0 : -1;
+    }
+  }
+
+  function elegir(modo: string) {
+    const pegada = barra ? barra.getBoundingClientRect().top <= 0 : false;
+    aplicar(modo);
+    try {
+      localStorage.setItem('lectura', modo);
+    } catch {}
+    const url = new URL(location.href);
+    if (modo === 'simple') url.searchParams.set('lectura', 'simple');
+    else url.searchParams.delete('lectura');
+    history.replaceState(null, '', url);
+    // Si ya se venía leyendo, la otra lectura empieza desde arriba y no a mitad de página.
+    if (pegada) document.getElementById(`panel-${modo}`)?.scrollIntoView({ block: 'start' });
+  }
+
+  aplicar(raiz.dataset.lectura === 'simple' ? 'simple' : 'tecnica');
+
+  pestanas.forEach((pestana, i) => {
+    pestana.addEventListener('click', () => elegir(pestana.dataset.modo!));
+    pestana.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'ArrowRight' && evento.key !== 'ArrowLeft') return;
+      evento.preventDefault();
+      const otra = pestanas[(i + (evento.key === 'ArrowRight' ? 1 : pestanas.length - 1)) % pestanas.length];
+      otra.focus();
+      elegir(otra.dataset.modo!);
+    });
+  });
+</script>

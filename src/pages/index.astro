@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import FilaCaso from '../components/FilaCaso.astro';
+import Pendiente from '../components/Pendiente.astro';
+import { destacados } from '../data/casos';
+import { sitio } from '../data/sitio';
+
+const proceso = ['Research', 'Lógica de producto', 'UI', 'Prototipado con IA', 'Handoff'];
+const hayFoto = Boolean(sitio.foto);
+const { cv } = sitio.contacto;
+---
+
+<Base>
+  <section class="contenedor pb-16 pt-14 sm:pt-20 lg:pb-24 lg:pt-28">
+    <div class:list={['grid items-end gap-x-16 gap-y-10', (hayFoto || import.meta.env.DEV) && 'lg:grid-cols-[minmax(0,1fr)_17rem]']}>
+      <div>
+        <ul class="flex whitespace-nowrap text-sm font-semibold text-quirofano sm:text-base" aria-label="Rol">
+          {
+            sitio.rol.map((parte, i) => (
+              <li class:list={[i > 0 && 'ml-2.5 border-l-2 border-linea pl-2.5 sm:ml-3 sm:pl-3']}>{parte}</li>
+            ))
+          }
+        </ul>
+        <h1 class="titular mt-6 max-w-[17ch] text-[clamp(2.5rem,6.4vw,5rem)]">
+          Diseño productos de salud que la gente realmente usa.
+          <span class="titular-eco max-w-[24ch] text-[0.62em] leading-[1.15] tracking-[-0.018em]">
+            Del research al handoff, y del prototipo al agente.
+          </span>
+        </h1>
+      </div>
+      {
+        hayFoto ? (
+          <img
+            src={sitio.foto}
+            alt={`Retrato de ${sitio.nombre}`}
+            width="544"
+            height="680"
+            class="aspect-[4/5] w-full max-w-[17rem] rounded-md object-cover"
+          />
+        ) : (
+          <Pendiente titulo="Falta tu foto">
+            Guardala en <code>public/</code> y cargá la ruta en <code>src/data/sitio.ts</code>. Sin foto, el titular ocupa todo el ancho.
+          </Pendiente>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="border-y border-linea bg-papel">
+    <div class="contenedor grid gap-x-16 gap-y-6 py-16 text-xl leading-[1.55] lg:grid-cols-2 lg:py-20">
+      <p>
+        Antes de diseñar interfaces, pasé siete años estudiando medicina. Hoy diseño software de salud B2B, y esa
+        historia se nota en cada decisión: entiendo cómo trabaja un consultorio, cómo circula un paciente y qué
+        palabras usa quien está del otro lado de la pantalla.
+      </p>
+      <p>
+        Abordo cada iniciativa de punta a punta, desde el research y la lógica de producto hasta la UI y el handoff a
+        desarrollo. Y en el camino, la IA es parte real de mi proceso: construyo agentes, prototipos funcionales y
+        automatizaciones que me permiten llegar más lejos y más rápido.
+      </p>
+    </div>
+  </section>
+
+  <section class="contenedor py-16 lg:py-24" aria-labelledby="titulo-proceso">
+    <h2 id="titulo-proceso" class="text-base font-semibold text-tinta-suave">Cómo trabajo</h2>
+    <ol class="mt-6 grid gap-y-0 sm:grid-cols-5 sm:gap-x-0">
+      {
+        proceso.map((paso, i) => (
+          <li class="relative border-l-2 border-tinta pb-6 pl-5 last:pb-0 sm:border-l-0 sm:border-t-2 sm:pb-0 sm:pl-0 sm:pr-6 sm:pt-5">
+            <span
+              class="absolute -left-[7px] top-0 size-3 rounded-full bg-tinta sm:-top-[7px] sm:left-0"
+              aria-hidden="true"
+            />
+            <span class="block text-sm tabular-nums text-tinta-suave">{i + 1}</span>
+            <span class="block text-xl font-bold leading-tight tracking-tight">{paso}</span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-12 max-w-[20ch] text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl">
+      No solo diseño: <span class="resaltado">también construyo.</span>
+    </p>
+  </section>
+
+  <section id="casos" class="contenedor scroll-mt-8 pb-8" aria-labelledby="titulo-casos">
+    <h2 id="titulo-casos" class="mb-6 text-base font-semibold text-tinta-suave">Casos de estudio</h2>
+    <ul>
+      {destacados.map((caso) => <FilaCaso caso={caso} />)}
+    </ul>
+  </section>
+
+  <section class="contenedor grid gap-x-16 gap-y-14 pt-16 lg:grid-cols-2 lg:pt-24">
+    <div>
+      <h2 class="text-3xl font-bold tracking-tight">Lab</h2>
+      <p class="mt-4 max-w-[52ch] text-tinta-suave">
+        No solo uso IA: también construyo con ella. Agentes que convierten reuniones en documentación de producto,
+        prototipado asistido y automatizaciones que forman parte de mi forma de trabajar.
+      </p>
+    </div>
+    <div>
+      <h2 class="text-3xl font-bold tracking-tight">Quién soy</h2>
+      <p class="mt-4 max-w-[52ch] text-tinta-suave">
+        Pasé de la medicina al diseño de producto, y del diseño a construir con IA. Ese recorrido poco habitual es,
+        justamente, lo que hoy me permite diseñar software de salud que la gente entiende.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="/contacto/" class="boton">Escribime</a>
+        <a href="/sobre-mi/" class="boton boton-secundario">Conocé más sobre mí</a>
+        {
+          cv && (
+            <a href={cv} class="boton boton-secundario" download>
+              Descargar CV
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>

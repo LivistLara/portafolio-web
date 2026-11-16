@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Pendiente from '../components/Pendiente.astro';
+import { sitio } from '../data/sitio';
+
+const { email, linkedin, cv } = sitio.contacto;
+const vias = [
+  email && { etiqueta: 'Correo', texto: email, href: `mailto:${email}` },
+  linkedin && { etiqueta: 'LinkedIn', texto: linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), href: linkedin },
+  cv && { etiqueta: 'CV', texto: 'Descargar en PDF', href: cv, descarga: true },
+].filter(Boolean) as { etiqueta: string; texto: string; href: string; descarga?: boolean }[];
+const faltan = [!email && 'correo', !linkedin && 'LinkedIn', !cv && 'CV'].filter(Boolean);
+---
+
+<Base titulo="Contacto">
+  <div class="contenedor pb-8 pt-10 sm:pt-14">
+    <h1 class="titular text-[clamp(2.25rem,5.4vw,4.25rem)]">Contacto</h1>
+    <p class="mt-8 max-w-[38rem] text-[1.3125rem] leading-[1.55]">
+      Si querés conversar sobre alguno de estos casos o sobre cómo trabajo, escribime.
+    </p>
+
+    {
+      vias.length > 0 && (
+        <dl class="mt-10 max-w-[42rem]">
+          {vias.map((via) => (
+            <div class="grid gap-x-8 border-t border-linea py-5 last:border-b sm:grid-cols-[8rem_1fr]">
+              <dt class="text-base text-tinta-suave">{via.etiqueta}</dt>
+              <dd>
+                <a href={via.href} class="enlace break-words text-xl" download={via.descarga}>
+                  {via.texto}
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    {
+      faltan.length > 0 && (
+        <div class="mt-10 max-w-[42rem]">
+          <Pendiente titulo={`Falta cargar: ${faltan.join(', ')}`}>
+            Completá <code>contacto</code> en <code>src/data/sitio.ts</code>. El CV va en <code>public/</code>.
+          </Pendiente>
+        </div>
+      )
+    }
+  </div>
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página no encontrada">
+  <div class="contenedor pb-8 pt-10 sm:pt-14">
+    <h1 class="titular max-w-[16ch] text-[clamp(2.25rem,5.4vw,4.25rem)]">Esta página no existe.</h1>
+    <p class="mt-8 max-w-[38rem] text-[1.3125rem] leading-[1.55]">
+      Puede que el enlace esté mal escrito o que la página haya cambiado de lugar.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="/" class="boton">Ir al inicio</a>
+      <a href="/#casos" class="boton boton-secundario">Ver los casos</a>
+    </div>
+  </div>
+</Base>

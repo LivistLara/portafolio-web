@@ -1,0 +1,20 @@
+---
+// Nota de trabajo: se ve solo con `npm run dev`. Nunca llega al sitio publicado.
+interface Props {
+  titulo?: string;
+}
+
+const { titulo = 'Falta completar' } = Astro.props;
+---
+
+{
+  import.meta.env.DEV && (
+    <aside class="rounded-md border-2 border-dashed border-iodo bg-papel px-4 py-3 text-base leading-snug">
+      <p class="font-bold">{titulo}</p>
+      <div class="mt-1 text-tinta-suave">
+        <slot />
+      </div>
+      <p class="mt-2 text-sm text-tinta-suave">Esta nota no se publica: solo se ve mientras trabajás en el sitio.</p>
+    </aside>
+  )
+}

@@ -1,0 +1,43 @@
+---
+import { navegacion, sitio } from '../data/sitio';
+
+const { email, linkedin } = sitio.contacto;
+---
+
+<footer class="mt-24 border-t border-linea">
+  <div class="contenedor flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 py-10 text-base">
+    <p>
+      <span class="font-bold">{sitio.nombre}</span>
+      <span class="text-tinta-suave">, {sitio.rol[0]} en salud B2B.</span>
+    </p>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+      {
+        navegacion.map((item) => (
+          <li>
+            <a href={item.href} class="underline-offset-4 hover:underline">
+              {item.texto}
+            </a>
+          </li>
+        ))
+      }
+      {
+        email && (
+          <li>
+            <a href={`mailto:${email}`} class="underline-offset-4 hover:underline">
+              {email}
+            </a>
+          </li>
+        )
+      }
+      {
+        linkedin && (
+          <li>
+            <a href={linkedin} class="underline-offset-4 hover:underline">
+              LinkedIn
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</footer>

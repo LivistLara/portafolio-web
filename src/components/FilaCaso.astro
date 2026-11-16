@@ -1,0 +1,36 @@
+---
+import type { Destacado } from '../data/casos';
+
+interface Props {
+  caso: Destacado;
+}
+
+const { caso } = Astro.props;
+---
+
+<li class="border-t border-linea last:border-b">
+  <a
+    href={`/casos/${caso.slug}/`}
+    class="group -mx-5 grid gap-x-12 gap-y-6 px-5 py-10 transition-colors duration-150 hover:bg-papel sm:-mx-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:py-12"
+  >
+    <div>
+      <p class="text-base text-tinta-suave">{caso.contexto}</p>
+      <h3
+        class="mt-2 text-3xl font-bold leading-[1.1] tracking-tight decoration-iodo decoration-4 underline-offset-[6px] group-hover:underline sm:text-4xl"
+      >
+        {caso.gancho}
+      </h3>
+      <p class="mt-4 max-w-[58ch] text-tinta-suave">{caso.resumen}</p>
+      <p class="mt-5 font-semibold text-quirofano group-hover:text-tinta">Leer el caso</p>
+    </div>
+    <ul class="flex flex-col gap-3 self-end text-base leading-snug lg:pb-1">
+      {
+        caso.metricas.map((metrica) => (
+          <li>
+            <span class="resaltado font-bold">{metrica.dato}</span> {metrica.detalle}
+          </li>
+        ))
+      }
+    </ul>
+  </a>
+</li>

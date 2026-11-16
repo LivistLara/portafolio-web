@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import { sitio } from '../data/sitio';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+}
+
+const { titulo, descripcion = sitio.descripcion } = Astro.props;
+const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} | ${sitio.rol[0]} en salud B2B`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloPagina}</title>
+    <meta name="description" content={descripcion} />
+    <meta property="og:title" content={tituloPagina} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f3f6f4" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&display=swap"
+    />
+    <script is:inline>
+      (function () {
+        var raiz = document.documentElement;
+        var modo = null;
+        try {
+          modo = new URLSearchParams(location.search).get('lectura') || localStorage.getItem('lectura');
+        } catch (e) {}
+        raiz.classList.add('js');
+        raiz.dataset.lectura = modo === 'simple' ? 'simple' : 'tecnica';
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col font-sans antialiased">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-tinta focus:px-4 focus:py-2 focus:text-guardapolvo"
+    >
+      Saltar al contenido
+    </a>
+    <Encabezado />
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>
