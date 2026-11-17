@@ -1,7 +1,10 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Pendiente from '../../components/Pendiente.astro';
+import { galerias } from '../../data/capturas';
 import { destacados } from '../../data/casos';
 
 export async function getStaticPaths() {
@@ -18,6 +21,16 @@ const { Content: Simple } = await render(lecturaSimple);
 
 const [afirmacion, ...resto] = caso.data.titulo.split(': ');
 const desarrollo = resto.join(': ');
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/casos/**/*.png', { eager: true });
+const imagen = (archivo: string) => {
+  const modulo = archivos[`../../assets/casos/${caso.id}/${archivo}.png`];
+  if (!modulo) throw new Error(`Falta la imagen src/assets/casos/${caso.id}/${archivo}.png`);
+  return modulo.default;
+};
+const galeria = galerias[caso.id];
+const verticales = galeria?.capturas.filter((c) => c.formato === 'vertical') ?? [];
+const horizontales = galeria?.capturas.filter((c) => c.formato !== 'vertical') ?? [];
 
 const posicion = destacados.findIndex((d) => d.slug === caso.id);
 const siguiente = destacados[(posicion + 1) % destacados.length];
@@ -38,6 +51,18 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
         }
       </h1>
       <p class="mt-8 max-w-[62ch] text-xl leading-[1.55]">{caso.data.bajada}</p>
+      {
+        galeria && (
+          <Image
+            src={imagen(galeria.portada.archivo)}
+            alt={galeria.portada.alt}
+            widths={[640, 1024, 1440, 2208]}
+            sizes="(min-width: 72rem) 68rem, 100vw"
+            loading="eager"
+            class="mt-12 w-full rounded-md border border-linea"
+          />
+        )
+      }
     </header>
 
     <div class="selector-lectura sticky top-0 z-10 border-y border-linea bg-guardapolvo/95 backdrop-blur-sm">
@@ -136,6 +161,46 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
         </div>
       </section>
     </div>
+
+    {
+      galeria && (
+        <section class="contenedor mt-24" aria-labelledby="titulo-galeria">
+          <h2 id="titulo-galeria" class="max-w-[24ch] text-3xl font-bold leading-[1.15] tracking-tight">
+            {galeria.titulo}
+          </h2>
+          {verticales.length > 0 && (
+            <div class="mt-8 grid items-start gap-x-8 gap-y-10 sm:grid-cols-3">
+              {verticales.map((captura) => (
+                <figure>
+                  <Image
+                    src={imagen(captura.archivo)}
+                    alt={captura.alt}
+                    widths={[360, 560, 1064]}
+                    sizes="(min-width: 40rem) 22rem, 100vw"
+                    class="w-full rounded-md border border-linea bg-papel"
+                  />
+                  <figcaption class="mt-3 text-base leading-snug text-tinta-suave">{captura.pie}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          <div class="mt-12 grid gap-x-8 gap-y-12 lg:grid-cols-2">
+            {horizontales.map((captura) => (
+              <figure>
+                <Image
+                  src={imagen(captura.archivo)}
+                  alt={captura.alt}
+                  widths={[640, 1088, 1440, 2176]}
+                  sizes="(min-width: 64rem) 33rem, 100vw"
+                  class="w-full rounded-md border border-linea bg-papel"
+                />
+                <figcaption class="mt-3 text-base leading-snug text-tinta-suave">{captura.pie}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
   </article>
 
   <nav class="contenedor mt-24" aria-label="Siguiente caso">
