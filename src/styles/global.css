@@ -13,19 +13,20 @@
   --c-line: 18 18 18;
   --c-text: 18 18 18; /* #121212 */
   --c-dim: 99 99 94; /* #63635e — el #8a8983 del teardown da 3,3:1; este da ≈5,8:1 (AA) */
-  --c-accent: 13 5 235; /* #0d05eb azul eléctrico */
-  --c-accent-fg: 255 255 255;
-  --c-accent-glint: 74 66 255; /* punto medio del shimmer, sigue dando AA con texto blanco */
+  --c-violet: 76 31 230; /* #4c1fe6 violeta: tipografía de énfasis (≈8:1 sobre crema) */
+  --c-accent: 255 107 74; /* #ff6b4a coral: rellenos y señales, nunca texto sobre crema */
+  --c-accent-fg: 18 18 18; /* texto sobre coral: tinta (≈7:1); el blanco no llega a AA */
+  --c-accent-glint: 255 160 128; /* punto medio del shimmer */
 
   --ui-border: rgb(var(--c-line) / 0.1);
   --ui-border-hover: rgb(var(--c-line) / 0.28);
-  --ui-grid: rgb(var(--c-line) / 0.05);
-  --ui-glow: rgb(var(--c-accent) / 0.07);
+  --ui-grid: rgb(var(--c-line) / 0.07);
+  --ui-glow: rgb(var(--c-accent) / 0.09);
   --ui-crosshair: rgb(var(--c-dim));
 
   --radius: 1rem;
   --card-radius: 1.5rem;
-  --section-spacing: 6rem;
+  --section-spacing: 9rem;
   --alto-nav: 4rem;
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1); /* microinteracciones */
@@ -37,25 +38,6 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --c-bg: 3 3 3;
-    --c-surface: 10 10 10;
-    --c-card: 10 10 10;
-    --c-line: 255 255 255;
-    --c-text: 237 237 237;
-    --c-dim: 138 138 138;
-    --c-accent: 255 255 255;
-    --c-accent-fg: 3 3 3;
-    --c-accent-glint: 200 200 204;
-    --ui-border: rgb(var(--c-line) / 0.08);
-    --ui-border-hover: rgb(var(--c-line) / 0.25);
-    --ui-grid: rgb(var(--c-line) / 0.04);
-    --ui-glow: rgb(var(--c-line) / 0.045);
-    color-scheme: dark;
-  }
-}
-
 :root[data-theme="dark"] {
   --c-bg: 3 3 3;
   --c-surface: 10 10 10;
@@ -63,13 +45,14 @@
   --c-line: 255 255 255;
   --c-text: 237 237 237;
   --c-dim: 138 138 138;
-  --c-accent: 255 255 255;
+  --c-violet: 170 150 255; /* #aa96ff */
+  --c-accent: 255 122 92; /* #ff7a5c */
   --c-accent-fg: 3 3 3;
-  --c-accent-glint: 200 200 204;
+  --c-accent-glint: 255 170 140;
   --ui-border: rgb(var(--c-line) / 0.08);
   --ui-border-hover: rgb(var(--c-line) / 0.25);
-  --ui-grid: rgb(var(--c-line) / 0.04);
-  --ui-glow: rgb(var(--c-line) / 0.045);
+  --ui-grid: rgb(var(--c-line) / 0.045);
+  --ui-glow: rgb(var(--c-accent) / 0.06);
   color-scheme: dark;
 }
 
@@ -80,6 +63,7 @@
   --color-tinta: rgb(var(--c-text));
   --color-tenue: rgb(var(--c-dim));
   --color-acento: rgb(var(--c-accent));
+  --color-violeta: rgb(var(--c-violet));
   --color-sobre-acento: rgb(var(--c-accent-fg));
   --color-linea: var(--ui-border);
   --color-linea-fuerte: var(--ui-border-hover);
@@ -108,7 +92,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--c-accent));
+    outline: 2px solid rgb(var(--c-violet));
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -149,15 +133,15 @@
 
   /* ── Tipografía de impacto (site 01): peso medio, tracking negativo extremo ── */
   .display {
-    font-size: clamp(2.75rem, 8.2vw, 6.5rem);
-    font-weight: 500;
-    letter-spacing: -0.062em;
-    line-height: 0.9;
+    font-size: clamp(3rem, 9.4vw, 7.75rem);
+    font-weight: 700;
+    letter-spacing: -0.058em;
+    line-height: 0.88;
     text-wrap: balance;
   }
 
   .titular {
-    font-weight: 500;
+    font-weight: 650;
     letter-spacing: -0.048em;
     line-height: 0.98;
     text-wrap: balance;
@@ -166,14 +150,14 @@
   .titular-eco {
     display: block;
     margin-top: 0.45em;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.022em;
-    color: rgb(var(--c-dim));
+    color: rgb(var(--c-violet));
   }
 
   .subtitular {
     font-size: clamp(1.5rem, 3.4vw, 2.25rem);
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.035em;
     line-height: 1.08;
     text-wrap: balance;
@@ -207,11 +191,12 @@
   .etiqueta-tecnica-plana {
     border: 0;
     padding: 0;
+    color: rgb(var(--c-violet));
   }
 
   /* Resultados: un subrayado de acento, en lugar del resaltador ámbar anterior. */
   .resaltado {
-    background: rgb(var(--c-accent) / 0.1);
+    background: rgb(var(--c-accent) / 0.2);
     border-radius: 0.3em;
     padding: 0.04em 0.24em;
     margin-inline: -0.08em;
@@ -220,7 +205,7 @@
   }
 
   .enlace {
-    color: rgb(var(--c-accent));
+    color: rgb(var(--c-violet));
     font-weight: 500;
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -301,7 +286,10 @@
   .tarjeta-estructural {
     position: relative;
     border: 1px solid var(--ui-border);
-    border-radius: var(--card-radius);
+    border-radius: 0;
+    background-color: rgb(var(--c-card) / 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     transition:
       border-color 0.4s var(--ease),
       background-color 0.4s var(--ease);
@@ -353,15 +341,34 @@
     transform: scale(1.5) rotate(90deg);
   }
 
-  /* ── Fondo: grilla 80px (site 02), desvanecida hacia abajo ── */
-  .bg-grilla {
+  /* ── Fondo de página: degradé + grilla 80px, fijos; el contenido se desplaza encima ── */
+  .fondo-pagina {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 42rem at 8% -8%, rgb(var(--c-violet) / 0.13), transparent 70%),
+      radial-gradient(52rem 40rem at 100% 108%, rgb(var(--c-accent) / 0.16), transparent 70%),
+      rgb(var(--c-bg));
+  }
+
+  .fondo-pagina::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     background:
       linear-gradient(to right, var(--ui-grid) 1px, transparent 1px),
       linear-gradient(to bottom, var(--ui-grid) 1px, transparent 1px);
     background-size: 80px 80px;
     background-position: -1px -1px;
-    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 30% 0%, #000 40%, transparent 100%);
-    mask-image: radial-gradient(ellipse 90% 80% at 30% 0%, #000 40%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / 0.35) 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / 0.35) 100%);
+  }
+
+  /* Banda translúcida: separa una sección sin tapar la grilla. */
+  .banda {
+    background: rgb(var(--c-surface) / 0.4);
   }
 
   /* ── Mouse glow (site 02) ── */
@@ -517,8 +524,12 @@
     font-weight: 600;
   }
 
+  .prosa h2 {
+    color: rgb(var(--c-violet));
+  }
+
   .prosa a {
-    color: rgb(var(--c-accent));
+    color: rgb(var(--c-violet));
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
@@ -536,7 +547,7 @@
   .prosa blockquote {
     margin-block: 2.5rem;
     padding-left: 1.5rem;
-    border-left: 2px solid rgb(var(--c-accent));
+    border-left: 2px solid rgb(var(--c-violet));
     font-family: var(--font-serif);
     font-style: italic;
     font-size: 1.375rem;
@@ -603,7 +614,7 @@
   .prosa h2#el-resultado-primero + ul strong,
   .prosa h2#el-resultado-primero + p + ul strong {
     font-weight: 600;
-    background: rgb(var(--c-accent) / 0.1);
+    background: rgb(var(--c-accent) / 0.2);
     border-radius: 0.3em;
     padding: 0.04em 0.24em;
     margin-inline: -0.08em;

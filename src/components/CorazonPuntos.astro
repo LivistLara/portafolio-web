@@ -79,11 +79,11 @@
     };
 
     // Colores desde los tokens: cambian solos con el tema.
-    let tinta = '18 18 18';
-    let acento = '13 5 235';
+    let tinta = '76 31 230';
+    let acento = '255 107 74';
     const leerColores = () => {
       const estilo = getComputedStyle(document.documentElement);
-      tinta = estilo.getPropertyValue('--c-text').trim().replace(/\s+/g, ' ');
+      tinta = estilo.getPropertyValue('--c-violet').trim().replace(/\s+/g, ' ');
       acento = estilo.getPropertyValue('--c-accent').trim().replace(/\s+/g, ' ');
     };
     const rgba = (canales: string, alfa: number) => `rgb(${canales} / ${alfa.toFixed(3)})`;
@@ -196,10 +196,6 @@
       leerColores();
       if (menosMovimiento) dibujar(0);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-theme-efectivo'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      leerColores();
-      if (menosMovimiento) dibujar(0);
-    });
 
     if (conMouse && !menosMovimiento) {
       document.addEventListener(

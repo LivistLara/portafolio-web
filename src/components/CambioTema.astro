@@ -1,5 +1,5 @@
 ---
-// Alterna claro/oscuro. Arranca siguiendo al sistema; si la persona elige, se recuerda.
+// Alterna claro/oscuro. Arranca en claro; si la persona elige oscuro, se recuerda.
 ---
 
 <button
@@ -37,10 +37,9 @@
 
 <script>
   const raiz = document.documentElement;
-  const sistemaOscuro = matchMedia('(prefers-color-scheme: dark)');
   const botones = document.querySelectorAll<HTMLButtonElement>('.cambio-tema');
 
-  const efectivo = () => raiz.dataset.theme ?? (sistemaOscuro.matches ? 'dark' : 'light');
+  const efectivo = () => (raiz.dataset.theme === 'dark' ? 'dark' : 'light');
 
   function pintar() {
     const tema = efectivo();
@@ -60,6 +59,5 @@
     }),
   );
 
-  sistemaOscuro.addEventListener('change', pintar);
   pintar();
 </script>

@@ -24,8 +24,7 @@ const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} |
     <meta property="og:title" content={tituloPagina} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#030303" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf8f4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,11 +43,13 @@ const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} |
         } catch (e) {}
         raiz.classList.add('js');
         raiz.dataset.lectura = modo === 'simple' ? 'simple' : 'tecnica';
-        if (tema === 'dark' || tema === 'light') raiz.dataset.theme = tema;
+        // Claro por defecto; el oscuro solo si la persona lo eligió.
+        raiz.dataset.theme = tema === 'dark' ? 'dark' : 'light';
       })();
     </script>
   </head>
   <body class="flex min-h-screen flex-col font-sans antialiased">
+    <div class="fondo-pagina" aria-hidden="true"></div>
     <div class="brillo-mouse" aria-hidden="true"></div>
     <a
       href="#contenido"
