@@ -1,0 +1,307 @@
+---
+// Recomendaciones en cápsulas que se desplazan en dos filas opuestas; cada una abre la cita completa.
+// Sin dependencias: CSS para el desplazamiento y <dialog> nativo (Esc y foco resueltos por el navegador).
+// Se pausa al pasar el mouse o al enfocar. Reduced motion: filas quietas con scroll horizontal.
+import { Image } from 'astro:assets';
+import { recomendaciones } from '../data/recomendaciones';
+
+const mitad = Math.ceil(recomendaciones.length / 2);
+const filas = [recomendaciones.slice(0, mitad), recomendaciones.slice(mitad)];
+const COPIAS = 4; // el bucle se desplaza un 25%: una copia exacta
+---
+
+<section class="recomendaciones pt-24 lg:pt-[var(--section-spacing)]" aria-labelledby="titulo-recomendaciones">
+  <div class="contenedor">
+    <h2 id="titulo-recomendaciones" class="etiqueta-tecnica etiqueta-tecnica-plana">Recomendaciones</h2>
+    <p class="subtitular mt-4 max-w-[22ch]">Lo que dicen quienes trabajaron conmigo.</p>
+  </div>
+
+  <div class="carrusel mt-10">
+    {
+      filas.map((fila, f) => (
+        <div class:list={['fila', { inversa: f % 2 === 1 }]}>
+          {Array.from({ length: COPIAS }, (_, copia) =>
+            fila.map((r) => (
+              <button
+                type="button"
+                class="capsula"
+                data-abre={r.id}
+                aria-haspopup="dialog"
+                aria-hidden={copia > 0 ? 'true' : undefined}
+                tabindex={copia > 0 ? -1 : undefined}
+              >
+                <Image src={r.foto} alt="" width={56} height={56} class="capsula-foto" />
+                <span class="capsula-texto">
+                  <span class="capsula-nombre">{r.nombre}</span>
+                  <span class="capsula-rol">{r.rolCorto}</span>
+                </span>
+                {copia === 0 && <span class="sr-only">: leer recomendación</span>}
+              </button>
+            )),
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  {
+    recomendaciones.map((r) => (
+      <dialog class="cita tarjeta-estructural" id={`rec-${r.id}`} aria-labelledby={`rec-${r.id}-nombre`}>
+        <span class="crosshair crosshair-ai" aria-hidden="true" />
+        <span class="crosshair crosshair-ad" aria-hidden="true" />
+        <span class="crosshair crosshair-bi" aria-hidden="true" />
+        <span class="crosshair crosshair-bd" aria-hidden="true" />
+        <div class="cita-cuerpo">
+        <form method="dialog">
+          <button class="cerrar" aria-label="Cerrar">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </form>
+        <blockquote class="cita-texto" lang={r.idioma}>
+          {r.texto.map((p) => (
+            <p>{p}</p>
+          ))}
+        </blockquote>
+        <div class="cita-autor">
+          <Image src={r.foto} alt="" width={56} height={56} class="cita-foto" />
+          <div>
+            <p id={`rec-${r.id}-nombre`} class="font-semibold leading-tight">
+              {r.nombre}
+            </p>
+            <p class="mt-0.5 text-[0.875rem] leading-snug text-tenue">{r.rol}</p>
+            <p class="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-violeta">
+              {r.relacion}, {r.fecha}
+            </p>
+          </div>
+        </div>
+        </div>
+      </dialog>
+    ))
+  }
+</section>
+
+<style>
+  /* ── Franja: rayado diagonal fino entre dos líneas, bordes desvanecidos ── */
+  .carrusel {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 2.5rem;
+    overflow: hidden;
+    border-block: 1px solid var(--ui-border);
+    background-image: repeating-linear-gradient(
+      315deg,
+      var(--ui-border) 0 1px,
+      transparent 1px 10px
+    );
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .fila {
+    display: flex;
+    width: max-content;
+    animation: desplazar 70s linear infinite;
+  }
+  .fila.inversa {
+    animation-direction: reverse;
+  }
+  .carrusel:hover .fila,
+  .carrusel:focus-within .fila {
+    animation-play-state: paused;
+  }
+
+  .capsula {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-right: 1.25rem; /* margen y no gap: así las 4 copias miden exactamente lo mismo */
+    padding: 0.4rem 1.75rem 0.4rem 0.4rem;
+    border: 1px solid var(--ui-border-hover);
+    border-radius: 999px;
+    background: rgb(var(--c-card));
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.25s var(--ease),
+      transform 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+  .capsula:hover,
+  .capsula:focus-visible {
+    border-color: rgb(var(--c-violet));
+    border-style: dashed;
+    transform: scale(1.04);
+    box-shadow: 0 10px 24px -14px rgb(var(--c-violet) / 0.6);
+  }
+  .capsula:active {
+    transform: scale(0.97);
+  }
+
+  .capsula-foto {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 999px;
+    object-fit: cover;
+    filter: grayscale(1);
+    box-shadow: 0 0 0 1px rgb(var(--c-text));
+    transition: box-shadow 0.25s var(--ease);
+  }
+  .capsula:hover .capsula-foto,
+  .capsula:focus-visible .capsula-foto {
+    box-shadow: 0 0 0 1.5px rgb(var(--c-violet));
+  }
+  .capsula-texto {
+    display: grid;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .capsula-nombre {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .capsula-rol {
+    font-size: 0.8125rem;
+    color: rgb(var(--c-dim));
+  }
+
+  /* ── Detalle ── */
+  /* .tarjeta-estructural trae position: relative, que le quita al <dialog> modal su position: fixed
+     y lo manda al principio del documento (por eso saltaba arriba). Se restituye acá. */
+  .cita {
+    position: fixed;
+    inset: 0;
+    width: min(36rem, calc(100vw - 2.5rem));
+    max-height: calc(100dvh - 3rem);
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    color: rgb(var(--c-text));
+    background: rgb(var(--c-card));
+    border: 1px solid rgb(var(--c-violet) / 0.55);
+    box-shadow: 0 30px 80px -30px rgb(var(--c-violet) / 0.5);
+  }
+  .cita[open] {
+    animation: citaEntra 0.25s var(--ease-spring);
+  }
+  .cita::backdrop {
+    background: rgb(var(--c-bg) / 0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  /* El padding vive adentro: así un clic sobre la tarjeta nunca tiene como destino al <dialog>. */
+  .cita-cuerpo {
+    padding: 2.5rem 2rem 2rem;
+  }
+  @media (min-width: 40rem) {
+    .cita-cuerpo {
+      padding: 3rem 3rem 2.5rem;
+    }
+  }
+
+  .cerrar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: rgb(var(--c-dim));
+    transition:
+      color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+  .cerrar:hover {
+    color: rgb(var(--c-text));
+    background: rgb(var(--c-surface));
+  }
+  .cerrar svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .cita-texto {
+    max-height: 50dvh;
+    overflow-y: auto;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.1875rem, 2.4vw, 1.375rem);
+    line-height: 1.5;
+  }
+  .cita-texto p + p {
+    margin-top: 0.75rem;
+  }
+  .cita-autor {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ui-border);
+  }
+  .cita-foto {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    filter: grayscale(1);
+    box-shadow: 0 0 0 1.5px rgb(var(--c-violet));
+  }
+
+  @keyframes desplazar {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-25%);
+    }
+  }
+  @keyframes citaEntra {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+
+  /* Sin movimiento: una sola copia por fila y scroll horizontal a mano. */
+  @media (prefers-reduced-motion: reduce) {
+    .carrusel {
+      overflow: visible;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .fila {
+      width: auto;
+      animation: none;
+      overflow-x: auto;
+      padding-inline: 1.25rem;
+      padding-block: 0.5rem;
+    }
+    .capsula[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const seccion = document.querySelector('.recomendaciones');
+  seccion?.querySelectorAll<HTMLButtonElement>('[data-abre]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      document.querySelector<HTMLDialogElement>(`#rec-${boton.dataset.abre}`)?.showModal();
+    });
+  });
+  // Clic fuera de la tarjeta (sobre el fondo) cierra.
+  seccion?.querySelectorAll<HTMLDialogElement>('dialog').forEach((dialogo) => {
+    dialogo.addEventListener('click', (evento) => {
+      if (evento.target === dialogo) dialogo.close();
+    });
+  });
+</script>

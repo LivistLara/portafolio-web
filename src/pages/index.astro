@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import FilaCaso from '../components/FilaCaso.astro';
 import CorazonPuntos from '../components/CorazonPuntos.astro';
+import MockupAgenda from '../components/MockupAgenda.astro';
+import Recomendaciones from '../components/Recomendaciones.astro';
 import { destacados } from '../data/casos';
 import { sitio } from '../data/sitio';
 
@@ -59,6 +61,9 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
         desarrollo. Y en el camino, la IA es parte real de mi proceso: construyo agentes, prototipos funcionales y
         automatizaciones que me permiten llegar más lejos y más rápido.
       </p>
+      <div class="reveal mt-10 lg:col-span-2 lg:mt-16" style="--retraso: 200ms">
+        <MockupAgenda />
+      </div>
     </div>
   </section>
 
@@ -92,6 +97,8 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
       {destacados.map((caso) => <FilaCaso caso={caso} />)}
     </ul>
   </section>
+
+  <Recomendaciones />
 
   <section class="contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:pt-[var(--section-spacing)]">
     <div class="reveal">

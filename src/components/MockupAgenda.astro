@@ -1,0 +1,1089 @@
+---
+// Mockup vivo de la agenda de Vexta (vista Día), con la croma del portafolio.
+// Se diseña a 1040px de ancho y se escala entero al contenedor, así la composición no se rompe.
+// Secuencia en bucle: entra un turno nuevo, aparece la confirmación, un paciente pasa a Atendido.
+// Reduced motion: se muestra el estado final, quieto. Fuera de pantalla: se pausa.
+
+type Turno = {
+  hora: string;
+  fila: number; // media hora desde las 08:00
+  duracion?: number;
+  paciente: string;
+  cobertura: string;
+  motivo: string;
+  estado: 'atendido' | 'espera' | 'confirmado' | 'reservado' | 'cancelado';
+  id?: string;
+};
+
+const turnos: Turno[] = [
+  { hora: '08:00', fila: 0, paciente: 'María González', cobertura: 'OSDE 210', motivo: 'Control anual', estado: 'atendido' },
+  { hora: '08:30', fila: 1, paciente: 'Lucía Fernández', cobertura: 'PAMI', motivo: 'Vacunación', estado: 'atendido' },
+  { hora: '09:00', fila: 2, paciente: 'Juan Martínez', cobertura: 'Swiss Medical', motivo: 'Fiebre', estado: 'espera', id: 'cambia' },
+  { hora: '09:30', fila: 3, paciente: 'Camila Núñez', cobertura: 'PAMI', motivo: 'Control de peso', estado: 'confirmado' },
+  { hora: '10:30', fila: 5, paciente: 'Sofía López', cobertura: 'IOMA', motivo: 'Primera consulta', estado: 'reservado', id: 'nuevo' },
+  { hora: '11:00', fila: 6, paciente: 'Diego Álvarez', cobertura: 'Galeno Azul', motivo: 'Apto físico', estado: 'confirmado' },
+  { hora: '11:30', fila: 7, paciente: 'Valentina Díaz', cobertura: 'Swiss Medical', motivo: 'Control', estado: 'confirmado' },
+  { hora: '12:00', fila: 8, paciente: 'Federico Castro', cobertura: 'OSDE 310', motivo: 'Resultados', estado: 'confirmado' },
+  { hora: '12:30', fila: 9, paciente: 'Pedro Giménez', cobertura: 'IOMA', motivo: 'Control', estado: 'cancelado' },
+];
+
+const estados = [
+  { id: 'reservado', nombre: 'Reservado' },
+  { id: 'confirmado', nombre: 'Confirmado' },
+  { id: 'espera', nombre: 'En espera' },
+  { id: 'atendido', nombre: 'Atendido' },
+  { id: 'cancelado', nombre: 'Cancelado' },
+];
+
+// Semana de Dr. Ramírez (Cardiología), 10:00 a 14:30. O = turno dado, L = libre.
+const semana = [
+  { dia: 'Lun 23', patron: 'OOLOOOLOOO' },
+  { dia: 'Mar 24', patron: 'OOOOLOOLOO', hoy: true },
+  { dia: 'Mié 25', patron: 'LOOOOLOOLL' },
+  { dia: 'Jue 26', patron: 'OLOOOOOLOO' },
+  { dia: 'Vie 27', patron: 'OOLLOOOOOL' },
+];
+const horasSemana = ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30'];
+const nombresSemana = ['A. Rodríguez', 'N. Herrera', 'J. Morales', 'R. Benítez', 'M. Torres', 'C. Sosa', 'A. Silva', 'F. Castro', 'S. López', 'D. Díaz', 'L. Paz', 'P. Ruiz'];
+let indiceNombre = 0;
+let indiceLibre = 0;
+const celdasSemana = semana.map((d, columna) =>
+  [...d.patron].map((c, fila) =>
+    c === 'L'
+      ? { libre: true as const, orden: indiceLibre++ }
+      : { libre: false as const, nombre: nombresSemana[indiceNombre++ % nombresSemana.length], pasado: columna === 0 || (d.hoy && fila < 2) },
+  ),
+);
+const libresSemana = indiceLibre;
+
+const horas = ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
+
+// Mini calendario de noviembre 2026 (arranca domingo 1).
+const dias = Array.from({ length: 30 }, (_, i) => i + 1);
+const conDisponibilidad = new Set([2, 3, 5, 9, 10, 12, 16, 17, 19, 23, 26, 30]);
+const llenos = new Set([4, 11, 18, 25]);
+---
+
+<figure class="mockup" role="img" aria-label="Agenda de Vexta en vista Día: entra un turno nuevo y la recepción lo ve confirmado al instante.">
+  <div class="escala" aria-hidden="true">
+    <div class="ventana">
+      <div class="barra">
+        <span class="semaforo"><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="app">
+        <nav class="riel">
+          <span class="logo">V</span>
+          <span class="icono"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></svg></span>
+          <span class="icono activo"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="13" rx="2" /><path d="M3 8h14M7 2v4M13 2v4" /></svg></span>
+          <span class="icono"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.2" /><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></svg></span>
+          <span class="icono"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.5 1.5M13.8 13.8l1.5 1.5M4.7 15.3l1.5-1.5M13.8 6.2l1.5-1.5" /></svg></span>
+        </nav>
+
+        <aside class="panel">
+          <p class="panel-titulo">Filtros</p>
+          <div class="seccion">
+            <p class="rotulo">Profesional</p>
+            <div class="prof-caja">
+              <div class="prof">
+                <span class="avatar"><span class="solo-a">CF</span><span class="solo-b">LR</span></span>
+                <span class="prof-texto">
+                  <span class="solo-a"><b>Dra. Fernández</b><small>Pediatría</small></span>
+                  <span class="solo-b"><b>Dr. Ramírez</b><small>Cardiología</small></span>
+                </span>
+                <svg class="chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" /></svg>
+              </div>
+              <ul class="prof-menu">
+                <li class="actual">Dra. Fernández <small>Pediatría</small></li>
+                <li class="destino">Dr. Ramírez <small>Cardiología</small></li>
+                <li>Dr. Vega <small>Oftalmología</small></li>
+              </ul>
+            </div>
+          </div>
+          <div class="seccion">
+            <p class="rotulo">Noviembre 2026</p>
+            <div class="cal">
+              {['D', 'L', 'M', 'M', 'J', 'V', 'S'].map((d) => <span class="cal-dia">{d}</span>)}
+              {
+                dias.map((d) => (
+                  <span class:list={['cal-num', { hoy: d === 24, libre: conDisponibilidad.has(d), lleno: llenos.has(d), 'en-semana': d >= 23 && d <= 27 }]}>{d}</span>
+                ))
+              }
+            </div>
+          </div>
+          <div class="seccion">
+            <p class="rotulo">Presentismo</p>
+            <ul class="presentismo">
+              {
+                estados.map((e) => (
+                  <li>
+                    <span class="check" style={`--estado: var(--e-${e.id})`} />
+                    {e.nombre}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </aside>
+
+        <main class="principal">
+          <header class="cabecera">
+            <div>
+              <p class="miga">Agenda</p>
+              <p class="fecha"><span class="solo-a">Martes 24 de noviembre</span><span class="solo-b">23 al 27 de noviembre</span></p>
+            </div>
+            <div class="pestanas">
+              <span class="t-dia">Día</span><span class="t-semana">Semana</span><span>Global</span><span>Lista</span>
+            </div>
+          </header>
+
+          <div class="vistas">
+          <div class="vista-dia">
+          <div class="resumen">
+            <span><b class="contador" data-total>8</b> turnos hoy</span>
+            <span><b class="contador" data-atendidos>2</b> atendidos</span>
+            <span><b>1</b> en espera</span>
+          </div>
+
+          <div class="grilla">
+            <div class="horas">{horas.map((h) => <span>{h}</span>)}</div>
+            <div class="columna">
+              {horas.map(() => <span class="celda" />)}
+              <div class="bloqueo" style="--fila: 4">Reunión de equipo</div>
+              {
+                turnos.map((t) => (
+                  <div
+                    class:list={['turno', `es-${t.estado}`]}
+                    data-turno={t.id}
+                    style={`--fila: ${t.fila}; --estado: var(--e-${t.estado})`}
+                  >
+                    <p class="linea-1">
+                      <b>{t.hora}</b>
+                      <span class="paciente">{t.paciente}</span>
+                      <span class="cobertura">{t.cobertura}</span>
+                    </p>
+                    <p class="linea-2">
+                      {t.motivo}, consultorio 2
+                      <span class="etiqueta-estado" data-etiqueta>
+                        {estados.find((e) => e.id === t.estado)?.nombre}
+                      </span>
+                    </p>
+                  </div>
+                ))
+              }
+              <div class="ahora"><i></i></div>
+            </div>
+          </div>
+          </div>
+
+          <div class="vista-semana">
+            <div class="resumen">
+              <span><b>{libresSemana}</b> turnos libres esta semana</span>
+              <span><b>10:00 a 19:00</b> horario de atención</span>
+            </div>
+            <div class="semana">
+              <span></span>
+              {semana.map((d) => <span class:list={['sem-dia', { hoy: d.hoy }]}>{d.dia}</span>)}
+              {
+                horasSemana.map((h, fila) => (
+                  <>
+                    <span class="sem-hora">{h}</span>
+                    {celdasSemana.map((col) => {
+                      const c = col[fila];
+                      return c.libre ? (
+                        <span class="sem-libre" style={`--i: ${c.orden}`}>Libre</span>
+                      ) : (
+                        <span class:list={['sem-turno', { pasado: c.pasado }]}>{c.nombre}</span>
+                      );
+                    })}
+                  </>
+                ))
+              }
+            </div>
+          </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="aviso">
+      <div class="barra barra-chica">
+        <span class="semaforo"><i></i><i></i><i></i></span>
+        <span class="url">turno</span>
+      </div>
+      <div class="aviso-cuerpo">
+        <span class="tilde"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
+        <p class="aviso-titulo">Turno agendado</p>
+        <p class="aviso-detalle">Sofía López, 10:30</p>
+      </div>
+    </div>
+
+    <p class="leyenda">un turno nuevo, sin una llamada ↓</p>
+    <p class="leyenda leyenda-b">cambiás de profesional y ves sus huecos libres ↓</p>
+  </div>
+</figure>
+
+<style>
+  .mockup {
+    --ancho: 1040;
+    --alto: 600;
+    --e-reservado: rgb(var(--c-accent));
+    --e-confirmado: rgb(var(--c-violet));
+    --e-espera: #e0a100;
+    --e-atendido: #16a34a;
+    --e-cancelado: rgb(var(--c-dim) / 0.6);
+    --m-sup: rgb(var(--c-card));
+    --m-sup-2: rgb(var(--c-bg));
+    --m-borde: rgb(var(--c-line) / 0.09);
+    --m-fila: 40px;
+    --escala: 1;
+    position: relative;
+    margin: 0;
+    width: 100%;
+    height: calc(var(--alto) * 1px * var(--escala));
+  }
+
+  .escala {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--ancho) * 1px);
+    height: calc(var(--alto) * 1px);
+    transform: scale(var(--escala));
+    transform-origin: top left;
+    font-size: 12px;
+    line-height: 1.35;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  /* ── Ventana ── */
+  .ventana {
+    position: absolute;
+    inset: 24px 14px 0 0;
+    overflow: hidden;
+    border: 1px solid var(--m-borde);
+    border-radius: 14px;
+    background: var(--m-sup);
+    box-shadow:
+      0 1px 0 rgb(var(--c-line) / 0.04),
+      0 30px 60px -30px rgb(var(--c-violet) / 0.35);
+  }
+
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--m-borde);
+  }
+
+  .semaforo {
+    display: flex;
+    gap: 6px;
+  }
+  .semaforo i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .semaforo i:nth-child(2) { background: #febc2e; }
+  .semaforo i:nth-child(3) { background: #28c840; }
+
+  .url {
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: rgb(var(--c-dim));
+  }
+
+
+
+  .app {
+    display: grid;
+    grid-template-columns: 52px 212px 1fr;
+    height: calc(100% - 40px);
+  }
+
+  /* ── Riel ── */
+  .riel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-right: 1px solid var(--m-borde);
+  }
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: rgb(var(--c-violet));
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .icono {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: rgb(var(--c-dim));
+  }
+  .icono.activo {
+    background: rgb(var(--c-violet) / 0.12);
+    color: rgb(var(--c-violet));
+  }
+  .icono svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  /* ── Panel de filtros ── */
+  .panel {
+    padding: 14px 14px 0;
+    border-right: 1px solid var(--m-borde);
+    background: var(--m-sup-2);
+  }
+  .panel-titulo {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .seccion {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--m-borde);
+  }
+  .rotulo {
+    margin-bottom: 8px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: rgb(var(--c-dim));
+  }
+  .prof {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px;
+    border: 1px solid var(--m-borde);
+    border-radius: 8px;
+    background: var(--m-sup);
+  }
+  .prof-caja {
+    position: relative;
+  }
+  .prof {
+    transition:
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .prof-texto {
+    display: grid;
+    flex: 1;
+  }
+  .fecha > span,
+  .prof-texto > span,
+  .avatar > span {
+    grid-area: 1 / 1;
+  }
+  .chevron {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: rgb(var(--c-dim));
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s var(--ease);
+  }
+  .prof-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 7;
+    padding: 4px;
+    border: 1px solid var(--m-borde);
+    border-radius: 8px;
+    background: var(--m-sup);
+    box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.25);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition:
+      opacity 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+  .prof-menu li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: background-color 0.2s var(--ease);
+  }
+  .prof-menu small {
+    font-size: 10px;
+    color: rgb(var(--c-dim));
+  }
+  .prof-menu .actual {
+    font-weight: 600;
+  }
+  .prof b {
+    display: block;
+    font-weight: 600;
+  }
+  .prof small {
+    font-size: 10.5px;
+    color: rgb(var(--c-dim));
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgb(var(--c-violet) / 0.14);
+    color: rgb(var(--c-violet));
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .cal {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+    font-size: 10.5px;
+  }
+  .cal-dia {
+    color: rgb(var(--c-dim));
+    font-size: 9.5px;
+    padding-bottom: 2px;
+  }
+  .cal-num {
+    position: relative;
+    padding: 3px 0 5px;
+    border-radius: 5px;
+  }
+  .cal-num.libre::after,
+  .cal-num.lleno::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--e-atendido);
+  }
+  .cal-num.lleno::after {
+    background: rgb(var(--c-accent));
+  }
+  .cal-num.en-semana {
+    transition: background-color 0.4s var(--ease);
+  }
+  .cal-num.hoy {
+    background: rgb(var(--c-violet));
+    color: #fff;
+    font-weight: 600;
+  }
+  .presentismo {
+    display: grid;
+    gap: 6px;
+  }
+  .presentismo li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .check {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    background: var(--estado);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+
+  /* ── Principal ── */
+  .principal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px 18px 0;
+  }
+  .cabecera {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .cabecera {
+    padding-right: 250px;
+  }
+  .cabecera > div:first-child {
+    margin-right: 8px;
+  }
+  .miga {
+    font-size: 10.5px;
+    color: rgb(var(--c-dim));
+  }
+  .fecha {
+    display: grid;
+    white-space: nowrap;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .pestanas {
+    display: flex;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--m-sup-2);
+    box-shadow: inset 0 0 0 1px var(--m-borde);
+  }
+  .pestanas span {
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: rgb(var(--c-dim));
+  }
+  .boton-nuevo {
+    white-space: nowrap;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgb(var(--c-violet));
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .resumen {
+    display: flex;
+    gap: 18px;
+    margin: 12px 0 10px;
+    color: rgb(var(--c-dim));
+  }
+  .resumen b {
+    color: rgb(var(--c-text));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Grilla Día ── */
+  .grilla {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    border-top: 1px solid var(--m-borde);
+  }
+  .horas span {
+    display: block;
+    height: var(--m-fila);
+    padding-top: 4px;
+    font-size: 10.5px;
+    color: rgb(var(--c-dim));
+    font-variant-numeric: tabular-nums;
+  }
+  .columna {
+    position: relative;
+  }
+  .celda {
+    display: block;
+    height: var(--m-fila);
+    border-bottom: 1px solid var(--m-borde);
+  }
+  .celda:nth-child(odd) {
+    border-bottom-style: dashed;
+  }
+
+  .turno,
+  .bloqueo {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: calc(var(--fila) * var(--m-fila) + 3px);
+    height: calc(var(--m-fila) - 6px);
+    border-radius: 6px;
+  }
+
+  .turno {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 10px 0 11px;
+    background: var(--m-sup);
+    border: 1px solid var(--m-borde);
+    border-left: 4px solid var(--estado);
+    transition:
+      border-color 0.5s var(--ease),
+      opacity 0.5s var(--ease),
+      transform 0.5s var(--ease-spring);
+  }
+  .linea-1 {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .linea-1 b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .paciente {
+    font-weight: 600;
+  }
+  .cobertura,
+  .linea-2 {
+    font-size: 10.5px;
+    color: rgb(var(--c-dim));
+  }
+  .linea-2 {
+    display: flex;
+    justify-content: space-between;
+  }
+  .etiqueta-estado {
+    color: var(--estado);
+    font-weight: 600;
+    transition: color 0.5s var(--ease);
+  }
+  .es-cancelado {
+    opacity: 0.6;
+  }
+  .es-cancelado .paciente,
+  .es-cancelado .linea-1 b {
+    text-decoration: line-through;
+  }
+
+  .bloqueo {
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font-size: 10.5px;
+    color: rgb(var(--c-dim));
+    border: 1px dashed var(--m-borde);
+    background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgb(var(--c-line) / 0.05) 6px 7px);
+  }
+
+  .ahora {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(3 * var(--m-fila));
+    height: 0;
+    border-top: 1.5px solid rgb(var(--c-accent));
+    z-index: 4;
+  }
+  .ahora i {
+    position: absolute;
+    left: -4px;
+    top: -4.75px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(var(--c-accent));
+  }
+
+  /* ── Vistas: Día y Semana superpuestas, se cruzan con un fundido ── */
+  .vistas {
+    position: relative;
+    flex: 1;
+  }
+  .vista-dia,
+  .vista-semana {
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.5s var(--ease-spring);
+  }
+  .vista-semana {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+  .semana {
+    display: grid;
+    grid-template-columns: 46px repeat(5, 1fr);
+    grid-auto-rows: 36px;
+    gap: 0 6px;
+    border-top: 1px solid var(--m-borde);
+  }
+  .sem-dia {
+    align-self: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgb(var(--c-dim));
+  }
+  .sem-dia.hoy {
+    color: rgb(var(--c-violet));
+  }
+  .sem-hora {
+    padding-top: 4px;
+    font-size: 10.5px;
+    color: rgb(var(--c-dim));
+    font-variant-numeric: tabular-nums;
+  }
+  .sem-turno,
+  .sem-libre {
+    display: flex;
+    align-items: center;
+    margin: 3px 0;
+    padding: 0 8px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sem-turno {
+    border: 1px solid var(--m-borde);
+    border-left: 3px solid var(--e-confirmado);
+    background: var(--m-sup);
+    font-weight: 500;
+  }
+  .sem-turno.pasado {
+    border-left-color: var(--e-atendido);
+    color: rgb(var(--c-dim));
+  }
+  .sem-libre {
+    justify-content: center;
+    border: 1px dashed color-mix(in oklab, var(--e-atendido) 60%, transparent);
+    background: color-mix(in oklab, var(--e-atendido) 9%, transparent);
+    color: var(--e-atendido);
+    font-weight: 600;
+  }
+
+  /* Variantes de texto: a = Dra. Fernández / Día, b = Dr. Ramírez / Semana. */
+  .solo-b {
+    visibility: hidden;
+  }
+  .pestanas .t-dia {
+    background: var(--m-sup);
+    color: rgb(var(--c-text));
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  .pestanas span {
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+
+  /* ── Aviso flotante (como la ventana "deploy" de la referencia) ── */
+  .aviso {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 250px;
+    overflow: hidden;
+    border: 1px solid rgb(var(--c-accent) / 0.55);
+    border-radius: 12px;
+    background: var(--m-sup);
+    box-shadow:
+      0 0 0 6px rgb(var(--c-accent) / 0.08),
+      0 24px 60px -12px rgb(var(--c-accent) / 0.45);
+    z-index: 5;
+  }
+  .barra-chica {
+    height: 30px;
+    gap: 10px;
+  }
+  .barra-chica .semaforo i {
+    width: 8px;
+    height: 8px;
+  }
+  .barra-chica .url {
+    flex: none;
+    text-align: left;
+  }
+  .aviso-cuerpo {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 20px 16px 22px;
+  }
+  .tilde {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    border: 2px solid rgb(var(--c-accent));
+    color: rgb(var(--c-accent));
+  }
+  .tilde svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 0;
+  }
+  .aviso-titulo {
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .aviso-detalle {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: rgb(var(--c-dim));
+  }
+
+  .leyenda {
+    position: absolute;
+    top: 318px;
+    right: 48px;
+    z-index: 6;
+    padding: 7px 12px;
+    border: 1px solid rgb(var(--c-violet) / 0.6);
+    border-radius: 6px;
+    background: var(--m-sup);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: rgb(var(--c-violet));
+    box-shadow: 0 10px 30px -12px rgb(var(--c-violet) / 0.5);
+  }
+
+  /* ── Secuencia: estados que el script alterna sobre .mockup ── */
+  .mockup.animado [data-turno='nuevo'] {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  .mockup.animado .aviso,
+  .mockup.animado .leyenda {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease-spring);
+  }
+  .mockup.animado .tilde svg {
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 0.5s var(--ease) 0.25s;
+  }
+
+  .mockup.paso-1 [data-turno='nuevo'] {
+    opacity: 1;
+    transform: none;
+    animation: turnoNuevo 1.1s ease-out 1;
+  }
+  .mockup.paso-2 .aviso,
+  .mockup.paso-2 .leyenda {
+    opacity: 1;
+    transform: none;
+  }
+  .mockup.paso-2 .leyenda {
+    transition-delay: 0.35s;
+  }
+  .mockup.paso-2 .tilde svg {
+    stroke-dashoffset: 0;
+  }
+
+  /* paso-3: se abre el selector de profesional; elige: se marca Dr. Ramírez */
+  .mockup.paso-3 .prof-menu {
+    opacity: 1;
+    transform: none;
+  }
+  .mockup.paso-3 .prof {
+    border-color: rgb(var(--c-violet) / 0.6);
+    box-shadow: 0 0 0 3px rgb(var(--c-violet) / 0.12);
+  }
+  .mockup.paso-3 .chevron {
+    transform: rotate(180deg);
+  }
+  .mockup.elige .prof-menu .destino {
+    background: rgb(var(--c-violet) / 0.12);
+    color: rgb(var(--c-violet));
+  }
+
+  /* paso-4: Dr. Ramírez, vista Semana */
+  .mockup.paso-4 .solo-a {
+    visibility: hidden;
+  }
+  .mockup.paso-4 .solo-b {
+    visibility: visible;
+  }
+  .mockup.paso-4 .vista-dia {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  .mockup.paso-4 .vista-semana {
+    opacity: 1;
+    transform: none;
+  }
+  .mockup.paso-4 .pestanas .t-dia {
+    background: transparent;
+    color: rgb(var(--c-dim));
+    font-weight: 400;
+    box-shadow: none;
+  }
+  .mockup.paso-4 .pestanas .t-semana {
+    background: var(--m-sup);
+    color: rgb(var(--c-text));
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  .mockup.paso-4 .cal-num.en-semana:not(.hoy) {
+    background: rgb(var(--c-violet) / 0.1);
+  }
+
+  /* paso-5: los huecos libres aparecen escalonados */
+  .mockup.animado .sem-libre {
+    opacity: 0;
+    transform: scale(0.92);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.35s var(--ease-spring);
+    transition-delay: calc(var(--i) * 70ms);
+  }
+  .mockup.paso-5 .sem-libre {
+    opacity: 1;
+    transform: none;
+  }
+  .leyenda-b {
+    top: 2px;
+    right: 24px;
+  }
+  .mockup.animado .leyenda-b {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease-spring);
+  }
+  .mockup.paso-5 .leyenda-b {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.6s;
+  }
+  .mockup:not(.animado) .leyenda-b {
+    display: none;
+  }
+
+  @keyframes turnoNuevo {
+    0% { box-shadow: 0 0 0 0 rgb(var(--c-accent) / 0.55); background: rgb(var(--c-accent) / 0.2); }
+    70% { box-shadow: 0 0 0 10px rgb(var(--c-accent) / 0); background: rgb(var(--c-accent) / 0.07); }
+    100% { box-shadow: 0 0 0 0 rgb(var(--c-accent) / 0); background: var(--m-sup); }
+  }
+
+  /* Contenedor angosto: se diseña a 720px, sin panel de filtros ni pestañas. */
+  .mockup.compacto {
+    --ancho: 720;
+  }
+  .compacto .app {
+    grid-template-columns: 52px 1fr;
+  }
+  .compacto .panel,
+  .compacto .pestanas,
+  .compacto .linea-2 .etiqueta-estado {
+    display: none;
+  }
+  .compacto .cabecera {
+    padding-right: 220px;
+  }
+  .compacto .aviso {
+    width: 210px;
+  }
+  .compacto .leyenda {
+    right: 24px;
+  }
+
+  :global([data-theme='dark']) .mockup {
+    --m-sup: rgb(14 14 16);
+    --m-sup-2: rgb(9 9 10);
+    --e-atendido: #22c55e;
+    --e-espera: #f5b400;
+  }
+  :global([data-theme='dark']) .mockup .cal-num.hoy,
+  :global([data-theme='dark']) .mockup .boton-nuevo,
+  :global([data-theme='dark']) .mockup .logo {
+    color: rgb(3 3 3);
+  }
+</style>
+
+<script>
+  const figura = document.querySelector<HTMLElement>('.mockup');
+
+  if (figura) {
+    const ajustar = () => {
+      const compacto = figura.clientWidth < 700;
+      figura.classList.toggle('compacto', compacto);
+      figura.style.setProperty('--escala', String(Math.min(1, figura.clientWidth / (compacto ? 720 : 1040))));
+    };
+    ajustar();
+    new ResizeObserver(ajustar).observe(figura);
+
+    const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cambia = figura.querySelector<HTMLElement>('[data-turno="cambia"]');
+    const etiqueta = cambia?.querySelector<HTMLElement>('[data-etiqueta]');
+    const total = figura.querySelector<HTMLElement>('[data-total]');
+    const atendidos = figura.querySelector<HTMLElement>('[data-atendidos]');
+
+    const atender = (si: boolean) => {
+      if (!cambia || !etiqueta) return;
+      cambia.style.setProperty('--estado', `var(--e-${si ? 'atendido' : 'espera'})`);
+      etiqueta.textContent = si ? 'Atendido' : 'En espera';
+      if (atendidos) atendidos.textContent = si ? '3' : '2';
+    };
+
+    if (menosMovimiento) {
+      // Estado final, quieto.
+      figura.classList.add('paso-1', 'paso-2');
+      if (total) total.textContent = '9';
+      atender(true);
+    } else {
+      figura.classList.add('animado');
+      let temporizadores: number[] = [];
+      let corriendo = false;
+
+      const ciclo = () => {
+        figura.classList.remove('paso-1', 'paso-2', 'paso-3', 'elige', 'paso-4', 'paso-5');
+        if (total) total.textContent = '8';
+        atender(false);
+        const en = (ms: number, fn: () => void) => temporizadores.push(window.setTimeout(fn, ms));
+        en(1200, () => {
+          figura.classList.add('paso-1');
+          if (total) total.textContent = '9';
+        });
+        en(2000, () => figura.classList.add('paso-2'));
+        en(4200, () => atender(true));
+        en(6600, () => figura.classList.remove('paso-2'));
+        en(7200, () => figura.classList.add('paso-3'));
+        en(8000, () => figura.classList.add('elige'));
+        en(8700, () => figura.classList.remove('paso-3', 'elige'));
+        en(8800, () => figura.classList.add('paso-4'));
+        en(9300, () => figura.classList.add('paso-5'));
+        en(15500, ciclo);
+      };
+
+      const parar = () => {
+        temporizadores.forEach(clearTimeout);
+        temporizadores = [];
+        corriendo = false;
+      };
+
+      new IntersectionObserver(
+        ([entrada]) => {
+          if (entrada.isIntersecting && !corriendo) {
+            corriendo = true;
+            ciclo();
+          } else if (!entrada.isIntersecting) {
+            parar();
+          }
+        },
+        { threshold: 0.3 },
+      ).observe(figura);
+    }
+  }
+</script>

@@ -9,8 +9,8 @@ export const sitio = {
   disponibilidad: 'Abierta a nuevos proyectos',
   // Solo se muestran los que estén cargados.
   contacto: {
-    email: '',
-    linkedin: '',
+    email: 'livistlara@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/livistlara/',
     cv: '',
   },
 };
