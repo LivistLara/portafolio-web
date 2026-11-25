@@ -38,9 +38,9 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
 
 <Base titulo={afirmacion} descripcion={caso.data.bajada}>
   <article>
-    <header class="contenedor pb-12 pt-10 sm:pt-14 lg:pb-16">
+    <header class="contenedor pb-12 pt-14 sm:pt-20 lg:pb-16">
       <a href="/#casos" class="enlace text-base">Volver a los casos</a>
-      <h1 class="titular mt-8 max-w-[20ch] text-[clamp(2.25rem,5.4vw,4.25rem)]">
+      <h1 class="titular mt-8 max-w-[20ch] text-[clamp(2.5rem,6vw,4.75rem)]">
         {afirmacion}{desarrollo && <span class="sr-only">: </span>}
         {
           desarrollo && (
@@ -50,7 +50,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
           )
         }
       </h1>
-      <p class="mt-8 max-w-[62ch] text-xl leading-[1.55]">{caso.data.bajada}</p>
+      <p class="bajada mt-8 max-w-[58ch]">{caso.data.bajada}</p>
       {
         galeria && (
           <Image
@@ -59,19 +59,19 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
             widths={[640, 1024, 1440, 2208]}
             sizes="(min-width: 72rem) 68rem, 100vw"
             loading="eager"
-            class="mt-12 w-full rounded-md border border-linea"
+            class="mt-12 w-full rounded-[var(--radius)] border border-linea"
           />
         )
       }
     </header>
 
-    <div class="selector-lectura sticky top-0 z-10 border-y border-linea bg-guardapolvo/95 backdrop-blur-sm">
+    <div class="selector-lectura nav-vidrio sticky top-0 z-40 border-t border-linea sm:top-[var(--alto-nav)]">
       <div class="contenedor flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
-        <span id="etiqueta-lectura" class="text-base font-semibold">
+        <span id="etiqueta-lectura" class="etiqueta-tecnica etiqueta-tecnica-plana">
           <span class="sm:hidden">Lectura</span>
           <span class="hidden sm:inline">Cómo querés leerlo</span>
         </span>
-        <div role="tablist" aria-labelledby="etiqueta-lectura" class="inline-flex rounded-md bg-papel p-1 shadow-[inset_0_0_0_1px_var(--color-linea)]">
+        <div role="tablist" aria-labelledby="etiqueta-lectura" class="inline-flex rounded-full bg-superficie p-1 shadow-[inset_0_0_0_1px_var(--color-linea)]">
           <button
             type="button"
             role="tab"
@@ -79,7 +79,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
             aria-controls="panel-tecnica"
             aria-selected="true"
             data-modo="tecnica"
-            class="min-h-10 rounded px-4 text-base font-semibold text-tinta-suave hover:text-tinta aria-selected:bg-tinta aria-selected:text-guardapolvo"
+            class="min-h-9 rounded-full px-4 text-[0.9375rem] font-medium transition-colors text-tenue hover:text-tinta aria-selected:bg-tinta aria-selected:text-fondo"
           >
             Técnica
           </button>
@@ -91,12 +91,12 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
             aria-selected="false"
             tabindex="-1"
             data-modo="simple"
-            class="min-h-10 rounded px-4 text-base font-semibold text-tinta-suave hover:text-tinta aria-selected:bg-tinta aria-selected:text-guardapolvo"
+            class="min-h-9 rounded-full px-4 text-[0.9375rem] font-medium transition-colors text-tenue hover:text-tinta aria-selected:bg-tinta aria-selected:text-fondo"
           >
             Simple
           </button>
         </div>
-        <p class="hidden text-base text-tinta-suave sm:block">
+        <p class="hidden text-base text-tenue sm:block">
           <span data-panel="tecnica">Completa, para quienes trabajan en producto.</span>
           <span data-panel="simple">Breve y sin tecnicismos, para cualquier lector.</span>
         </p>
@@ -122,18 +122,18 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
         aria-labelledby="pestana-tecnica"
         data-panel="tecnica"
         tabindex="0"
-        class="scroll-mt-24"
+        class="scroll-mt-40"
       >
-        <h2 class="titulo-panel mb-8 text-base font-semibold text-tinta-suave">Lectura técnica</h2>
+        <h2 class="titulo-panel etiqueta-tecnica etiqueta-tecnica-plana mb-8">Lectura técnica</h2>
         <div class="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,42rem)_17rem] lg:justify-between">
           <aside class="lg:order-2" aria-labelledby="titulo-ficha">
-            <div class="border-t-2 border-tinta pt-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto lg:pr-2">
-              <h2 id="titulo-ficha" class="text-base font-bold">Ficha del caso</h2>
+            <div class="border-t border-tinta pt-4 lg:sticky lg:top-40 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-2">
+              <h2 id="titulo-ficha" class="etiqueta-tecnica etiqueta-tecnica-plana text-tinta">Ficha del caso</h2>
               <dl class="mt-4 grid gap-x-8 gap-y-4 text-base leading-snug sm:grid-cols-2 lg:grid-cols-1">
                 {
                   caso.data.ficha.map((campo) => (
                     <div class="border-t border-linea pt-3">
-                      <dt class="text-sm text-tinta-suave">{campo.etiqueta}</dt>
+                      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-tenue">{campo.etiqueta}</dt>
                       <dd class="mt-0.5">{campo.valor}</dd>
                     </div>
                   ))
@@ -153,9 +153,9 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
         aria-labelledby="pestana-simple"
         data-panel="simple"
         tabindex="0"
-        class="scroll-mt-24"
+        class="scroll-mt-40"
       >
-        <h2 class="titulo-panel mb-8 mt-20 text-base font-semibold text-tinta-suave">Lectura simple</h2>
+        <h2 class="titulo-panel etiqueta-tecnica etiqueta-tecnica-plana mb-8 mt-20">Lectura simple</h2>
         <div class="prosa prosa-simple">
           <Simple />
         </div>
@@ -165,7 +165,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
     {
       galeria && (
         <section class="contenedor mt-24" aria-labelledby="titulo-galeria">
-          <h2 id="titulo-galeria" class="max-w-[24ch] text-3xl font-bold leading-[1.15] tracking-tight">
+          <h2 id="titulo-galeria" class="subtitular max-w-[24ch]">
             {galeria.titulo}
           </h2>
           {verticales.length > 0 && (
@@ -177,9 +177,9 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
                     alt={captura.alt}
                     widths={[360, 560, 1064]}
                     sizes="(min-width: 40rem) 22rem, 100vw"
-                    class="w-full rounded-md border border-linea bg-papel"
+                    class="w-full rounded-[var(--radius)] border border-linea bg-tarjeta"
                   />
-                  <figcaption class="mt-3 text-base leading-snug text-tinta-suave">{captura.pie}</figcaption>
+                  <figcaption class="mt-3 text-base leading-snug text-tenue">{captura.pie}</figcaption>
                 </figure>
               ))}
             </div>
@@ -192,9 +192,9 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
                   alt={captura.alt}
                   widths={[640, 1088, 1440, 2176]}
                   sizes="(min-width: 64rem) 33rem, 100vw"
-                  class="w-full rounded-md border border-linea bg-papel"
+                  class="w-full rounded-[var(--radius)] border border-linea bg-tarjeta"
                 />
-                <figcaption class="mt-3 text-base leading-snug text-tinta-suave">{captura.pie}</figcaption>
+                <figcaption class="mt-3 text-base leading-snug text-tenue">{captura.pie}</figcaption>
               </figure>
             ))}
           </div>
@@ -206,11 +206,15 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
   <nav class="contenedor mt-24" aria-label="Siguiente caso">
     <a
       href={`/casos/${siguiente.slug}/`}
-      class="group -mx-5 block border-y border-linea px-5 py-10 transition-colors duration-150 hover:bg-papel sm:-mx-8 sm:px-8"
+      class="tarjeta-estructural group block p-6 sm:p-10"
     >
-      <span class="block text-base text-tinta-suave">Siguiente caso</span>
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <span class="etiqueta-tecnica">Siguiente caso</span>
       <span
-        class="mt-2 block text-3xl font-bold leading-[1.1] tracking-tight decoration-iodo decoration-4 underline-offset-[6px] group-hover:underline sm:text-4xl"
+        class="mt-5 block max-w-[26ch] text-[clamp(1.75rem,3.6vw,2.5rem)] font-medium leading-[1.04] tracking-[-0.045em]"
       >
         {siguiente.gancho}
       </span>
@@ -233,7 +237,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
   }
 
   function elegir(modo: string) {
-    const pegada = barra ? barra.getBoundingClientRect().top <= 0 : false;
+    const pegada = barra ? barra.getBoundingClientRect().top <= (parseFloat(getComputedStyle(barra).top) || 0) + 1 : false;
     aplicar(modo);
     try {
       localStorage.setItem('lectura', modo);

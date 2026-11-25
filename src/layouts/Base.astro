@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Encabezado from '../components/Encabezado.astro';
 import Pie from '../components/Pie.astro';
+import Efectos from '../components/Efectos.astro';
 import { sitio } from '../data/sitio';
 
 interface Props {
@@ -23,30 +24,36 @@ const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} |
     <meta property="og:title" content={tituloPagina} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#f3f6f4" />
+    <meta name="theme-color" content="#faf8f4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,wght@1,400&display=swap"
     />
     <script is:inline>
       (function () {
         var raiz = document.documentElement;
         var modo = null;
+        var tema = null;
         try {
           modo = new URLSearchParams(location.search).get('lectura') || localStorage.getItem('lectura');
+          tema = localStorage.getItem('tema');
         } catch (e) {}
         raiz.classList.add('js');
         raiz.dataset.lectura = modo === 'simple' ? 'simple' : 'tecnica';
+        // Claro por defecto; el oscuro solo si la persona lo eligió.
+        raiz.dataset.theme = tema === 'dark' ? 'dark' : 'light';
       })();
     </script>
   </head>
   <body class="flex min-h-screen flex-col font-sans antialiased">
+    <div class="fondo-pagina" aria-hidden="true"></div>
+    <div class="brillo-mouse" aria-hidden="true"></div>
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-tinta focus:px-4 focus:py-2 focus:text-guardapolvo"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-tinta focus:px-4 focus:py-2 focus:text-fondo"
     >
       Saltar al contenido
     </a>
@@ -55,5 +62,6 @@ const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} |
       <slot />
     </main>
     <Pie />
+    <Efectos />
   </body>
 </html>

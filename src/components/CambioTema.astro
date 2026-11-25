@@ -1,0 +1,63 @@
+---
+// Alterna claro/oscuro. Arranca en claro; si la persona elige oscuro, se recuerda.
+---
+
+<button
+  type="button"
+  class="cambio-tema grid size-10 place-items-center rounded-full text-tenue transition-colors hover:bg-superficie hover:text-tinta"
+  aria-label="Cambiar a modo oscuro"
+>
+  <svg class="icono-sol size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+  </svg>
+  <svg class="icono-luna size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"></path>
+  </svg>
+</button>
+
+<style>
+  /* Se muestra el ícono del modo al que se va a cambiar. */
+  .icono-sol {
+    display: none;
+  }
+  :global([data-theme-efectivo='dark']) .icono-sol {
+    display: block;
+  }
+  :global([data-theme-efectivo='dark']) .icono-luna {
+    display: none;
+  }
+  .cambio-tema svg {
+    transition: transform 0.5s var(--ease);
+  }
+  .cambio-tema:hover svg {
+    transform: rotate(-20deg);
+  }
+</style>
+
+<script>
+  const raiz = document.documentElement;
+  const botones = document.querySelectorAll<HTMLButtonElement>('.cambio-tema');
+
+  const efectivo = () => (raiz.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  function pintar() {
+    const tema = efectivo();
+    raiz.dataset.themeEfectivo = tema;
+    const etiqueta = tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    botones.forEach((boton) => boton.setAttribute('aria-label', etiqueta));
+  }
+
+  botones.forEach((boton) =>
+    boton.addEventListener('click', () => {
+      const siguiente = efectivo() === 'dark' ? 'light' : 'dark';
+      raiz.dataset.theme = siguiente;
+      try {
+        localStorage.setItem('tema', siguiente);
+      } catch {}
+      pintar();
+    }),
+  );
+
+  pintar();
+</script>

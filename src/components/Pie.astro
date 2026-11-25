@@ -1,43 +1,177 @@
 ---
-import { navegacion, sitio } from '../data/sitio';
+// Pie con cordillera de papel recortado: capas planas que se oscurecen hacia adelante,
+// cada una proyecta una sombra corta sobre la de atrás. Las crestas se generan al compilar
+// (desplazamiento de punto medio con semilla fija), así que el SVG es estático y liviano.
+import { sitio } from '../data/sitio';
 
 const { email, linkedin } = sitio.contacto;
+const anio = new Date().getFullYear();
+
+const ANCHO = 1440;
+const ALTO = 420;
+
+type Pico = { x: number; alto: number; ancho: number };
+type Capa = { semilla: number; base: number; amplitud: number; picos: Pico[]; tinte: number; facetas?: number[] };
+
+function azar(semilla: number) {
+  let s = semilla;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function cresta({ semilla, base, amplitud, picos }: Capa) {
+  const r = azar(semilla);
+  const n = 128;
+  const h = new Array(n + 1).fill(0);
+  h[0] = (r() - 0.5) * amplitud * 0.5;
+  h[n] = (r() - 0.5) * amplitud * 0.5;
+  let paso = n;
+  let escala = amplitud;
+  while (paso > 1) {
+    const medio = paso / 2;
+    for (let i = medio; i < n; i += paso) h[i] = (h[i - medio] + h[i + medio]) / 2 + (r() - 0.5) * escala;
+    escala *= 0.6;
+    paso = medio;
+  }
+  const puntos = h.map((v, i) => {
+    const x = (i / n) * ANCHO;
+    let y = base - v;
+    for (const p of picos) y -= p.alto * Math.max(0, 1 - Math.abs(x - p.x) / p.ancho);
+    return [x, y] as const;
+  });
+  const d = `M0,${ALTO} L${puntos.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L')} L${ANCHO},${ALTO} Z`;
+  return { d, puntos };
+}
+
+// Faceta iluminada: la ladera derecha de un pico (mira al sol), recortada como un papel aparte.
+function faceta(puntos: readonly (readonly [number, number])[], pico: Pico) {
+  const i = Math.round((pico.x / ANCHO) * 128);
+  const tramo = Math.max(4, Math.round(pico.ancho / 11.25 / 1.6));
+  const der = puntos.slice(i, i + tramo + 1);
+  const [ax, ay] = der[0];
+  const [ex, ey] = der[der.length - 1];
+  const [mx, my] = der[Math.floor(der.length / 2)];
+  const f = (n: number) => n.toFixed(1);
+  // Borde interior quebrado, como un corte a tijera.
+  const interior = [
+    [ex - 12, ey + 20],
+    [mx - 4, my + pico.alto * 0.32],
+    [mx - 18, my + pico.alto * 0.42],
+    [ax + 2, ay + pico.alto * 0.6],
+  ];
+  return `M${[...der, ...interior].map(([x, y]) => `${f(x)},${f(y)}`).join(' L')} Z`;
+}
+
+const capas: Capa[] = [
+  { semilla: 11, base: 250, amplitud: 60, tinte: 12, picos: [{ x: 1050, alto: 150, ancho: 270 }, { x: 290, alto: 60, ancho: 300 }] },
+  { semilla: 23, base: 292, amplitud: 70, tinte: 24, picos: [{ x: 430, alto: 84, ancho: 240 }, { x: 1260, alto: 74, ancho: 220 }] },
+  { semilla: 37, base: 324, amplitud: 64, tinte: 38, picos: [{ x: 170, alto: 62, ancho: 200 }, { x: 830, alto: 76, ancho: 260 }] },
+  { semilla: 41, base: 356, amplitud: 56, tinte: 56, picos: [{ x: 382, alto: 128, ancho: 200 }, { x: 640, alto: 46, ancho: 150 }], facetas: [0] },
+  { semilla: 53, base: 392, amplitud: 48, tinte: 76, picos: [{ x: 170, alto: 92, ancho: 180 }, { x: 1150, alto: 136, ancho: 220 }], facetas: [1] },
+  { semilla: 67, base: 414, amplitud: 36, tinte: 100, picos: [{ x: 700, alto: 46, ancho: 300 }, { x: 1380, alto: 40, ancho: 120 }] },
+];
+
+const dibujo = capas.map((capa) => {
+  const { d, puntos } = cresta(capa);
+  return {
+    d,
+    tinte: capa.tinte,
+    facetas: (capa.facetas ?? []).map((i) => faceta(puntos, capa.picos[i])),
+  };
+});
 ---
 
-<footer class="mt-24 border-t border-linea">
-  <div class="contenedor flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 py-10 text-base">
-    <p>
-      <span class="font-bold">{sitio.nombre}</span>
-      <span class="text-tinta-suave">, {sitio.rol[0]} en salud B2B.</span>
-    </p>
-    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+<footer class="pie mt-24">
+  <div class="contenedor flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-10 text-[0.9375rem]">
+    <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
+      <a href="/" class="font-semibold tracking-[-0.02em]">{sitio.nombre}</a>
       {
-        navegacion.map((item) => (
-          <li>
-            <a href={item.href} class="underline-offset-4 hover:underline">
-              {item.texto}
-            </a>
-          </li>
-        ))
+        linkedin && (
+          <a href={linkedin} class="inline-flex items-center gap-1.5 text-tenue transition-colors hover:text-violeta">
+            Hablemos en LinkedIn
+            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"></path>
+            </svg>
+          </a>
+        )
       }
       {
         email && (
-          <li>
-            <a href={`mailto:${email}`} class="underline-offset-4 hover:underline">
-              {email}
-            </a>
-          </li>
+          <a href={`mailto:${email}`} class="text-tenue transition-colors hover:text-violeta">
+            {email}
+          </a>
         )
       }
-      {
-        linkedin && (
-          <li>
-            <a href={linkedin} class="underline-offset-4 hover:underline">
-              LinkedIn
-            </a>
-          </li>
-        )
-      }
-    </ul>
+    </div>
+    <p class="text-tenue">
+      Diseñado y construido por <span class="font-semibold text-tinta">{sitio.nombre}</span>, {anio}
+    </p>
   </div>
+
+  <svg class="cordillera" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <filter id="grano-papel" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
+        <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0" />
+      </filter>
+      <clipPath id="montes">
+        {dibujo.map((capa) => <path d={capa.d} />)}
+      </clipPath>
+    </defs>
+    <circle class="sol reveal" cx="1215" cy="92" r="30"></circle>
+    {
+      dibujo.map((capa, i) => (
+        <g class="capa reveal" style={`--tinte: ${capa.tinte}%; --retraso: ${i * 110}ms`}>
+          <path d={capa.d} />
+          {capa.facetas.map((f) => (
+            <path class="faceta" d={f} />
+          ))}
+        </g>
+      ))
+    }
+    <rect class="grano" width="100%" height="100%" filter="url(#grano-papel)" clip-path="url(#montes)"></rect>
+  </svg>
 </footer>
+
+<style>
+  .pie {
+    --sombra-papel: rgb(40 20 90 / 0.22);
+  }
+  :global([data-theme='dark']) .pie {
+    --sombra-papel: rgb(0 0 0 / 0.7);
+  }
+
+  .cordillera {
+    display: block;
+    width: 100%;
+    height: clamp(13rem, 30vw, 26rem);
+  }
+
+  .capa {
+    fill: color-mix(in oklab, rgb(var(--c-violet)) var(--tinte), rgb(var(--c-bg)));
+    filter: drop-shadow(0 -3px 5px var(--sombra-papel));
+  }
+
+  /* La ladera que recibe la luz del sol coral. */
+  .faceta {
+    fill: color-mix(in oklab, rgb(var(--c-accent)) 90%, rgb(var(--c-bg)));
+    filter: drop-shadow(1px -1px 2px var(--sombra-papel));
+  }
+
+  .sol {
+    fill: rgb(var(--c-accent));
+    filter: drop-shadow(0 -2px 4px var(--sombra-papel));
+  }
+
+  .grano {
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  :global([data-theme='dark']) .grano {
+    opacity: 0.18;
+    mix-blend-mode: normal;
+  }
+</style>

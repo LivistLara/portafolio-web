@@ -1,29 +1,35 @@
 ---
 import { navegacion, sitio } from '../data/sitio';
+import CambioTema from './CambioTema.astro';
 
 const ruta = Astro.url.pathname;
 const esActual = (href: string) => !href.includes('#') && ruta.startsWith(href);
 ---
 
-<header class="border-b border-linea">
-  <div class="contenedor flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 py-5">
-    <a href="/" class="text-xl font-bold tracking-tight hover:text-quirofano">{sitio.nombre}</a>
-    <nav aria-label="Principal">
-      <ul class="flex gap-x-6 text-base sm:gap-x-8">
-        {
-          navegacion.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={esActual(item.href) ? 'page' : undefined}
-                class="inline-block py-2 font-semibold underline-offset-8 decoration-2 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-iodo"
-              >
-                {item.texto}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+<header class="nav-vidrio top-0 z-50 sm:sticky">
+  <div class="contenedor flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-3 sm:h-[var(--alto-nav)] sm:py-0">
+    <a href="/" class="text-[1.0625rem] font-semibold tracking-[-0.03em] transition-opacity hover:opacity-70">
+      {sitio.nombre}
+    </a>
+    <div class="flex items-center gap-x-3 sm:gap-x-6">
+      <nav aria-label="Principal">
+        <ul class="flex gap-x-4 text-[0.9375rem] sm:gap-x-7">
+          {
+            navegacion.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={esActual(item.href) ? 'page' : undefined}
+                  class="inline-block py-2 text-tenue transition-colors hover:text-tinta aria-[current=page]:text-tinta aria-[current=page]:underline aria-[current=page]:decoration-acento aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-[6px]"
+                >
+                  {item.texto}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <CambioTema />
+    </div>
   </div>
 </header>
