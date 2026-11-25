@@ -1,41 +1,121 @@
 @import "tailwindcss";
 
-@theme {
-  --color-guardapolvo: #f3f6f4;
-  --color-papel: #ffffff;
-  --color-tinta: #0e2f2c;
-  --color-tinta-suave: #4a635f;
-  --color-quirofano: #1f6f64;
-  --color-iodo: #f2b632;
-  --color-linea: #c9d6d1;
+/* ════════════════════════════════════════════════════════════════
+   Sistema unificado — fuente: ~/Documents/Design Teardown.md
+   Claro: warm minimal (michalkrzton) · Oscuro: dark precision (danilorojas)
+   Tokens en canales RGB: rgb(var(--c-x)) y rgb(var(--c-x) / .5) sin variables extra.
+   ════════════════════════════════════════════════════════════════ */
 
-  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+:root {
+  --c-bg: 250 248 244; /* #faf8f4 crema cálida */
+  --c-surface: 237 238 230; /* #edeee6 */
+  --c-card: 255 255 255;
+  --c-line: 18 18 18;
+  --c-text: 18 18 18; /* #121212 */
+  --c-dim: 99 99 94; /* #63635e — el #8a8983 del teardown da 3,3:1; este da ≈5,8:1 (AA) */
+  --c-accent: 13 5 235; /* #0d05eb azul eléctrico */
+  --c-accent-fg: 255 255 255;
+  --c-accent-glint: 74 66 255; /* punto medio del shimmer, sigue dando AA con texto blanco */
+
+  --ui-border: rgb(var(--c-line) / 0.1);
+  --ui-border-hover: rgb(var(--c-line) / 0.28);
+  --ui-grid: rgb(var(--c-line) / 0.05);
+  --ui-glow: rgb(var(--c-accent) / 0.07);
+  --ui-crosshair: rgb(var(--c-dim));
+
+  --radius: 1rem;
+  --card-radius: 1.5rem;
+  --section-spacing: 6rem;
+  --alto-nav: 4rem;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1); /* microinteracciones */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1); /* reveals y entradas */
+
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: 3 3 3;
+    --c-surface: 10 10 10;
+    --c-card: 10 10 10;
+    --c-line: 255 255 255;
+    --c-text: 237 237 237;
+    --c-dim: 138 138 138;
+    --c-accent: 255 255 255;
+    --c-accent-fg: 3 3 3;
+    --c-accent-glint: 200 200 204;
+    --ui-border: rgb(var(--c-line) / 0.08);
+    --ui-border-hover: rgb(var(--c-line) / 0.25);
+    --ui-grid: rgb(var(--c-line) / 0.04);
+    --ui-glow: rgb(var(--c-line) / 0.045);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --c-bg: 3 3 3;
+  --c-surface: 10 10 10;
+  --c-card: 10 10 10;
+  --c-line: 255 255 255;
+  --c-text: 237 237 237;
+  --c-dim: 138 138 138;
+  --c-accent: 255 255 255;
+  --c-accent-fg: 3 3 3;
+  --c-accent-glint: 200 200 204;
+  --ui-border: rgb(var(--c-line) / 0.08);
+  --ui-border-hover: rgb(var(--c-line) / 0.25);
+  --ui-grid: rgb(var(--c-line) / 0.04);
+  --ui-glow: rgb(var(--c-line) / 0.045);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fondo: rgb(var(--c-bg));
+  --color-superficie: rgb(var(--c-surface));
+  --color-tarjeta: rgb(var(--c-card));
+  --color-tinta: rgb(var(--c-text));
+  --color-tenue: rgb(var(--c-dim));
+  --color-acento: rgb(var(--c-accent));
+  --color-sobre-acento: rgb(var(--c-accent-fg));
+  --color-linea: var(--ui-border);
+  --color-linea-fuerte: var(--ui-border-hover);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Source Serif 4", Georgia, serif;
 }
 
 @layer base {
   html {
-    background: var(--color-guardapolvo);
-    color: var(--color-tinta);
-    color-scheme: light;
+    background: rgb(var(--c-bg));
+    color: rgb(var(--c-text));
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    font-size: 1.125rem;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
+    transition:
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease);
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-quirofano);
+    outline: 2px solid rgb(var(--c-accent));
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
   ::selection {
-    background: var(--color-iodo);
-    color: var(--color-tinta);
+    background: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-fg));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -48,6 +128,7 @@
     *::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }
@@ -66,71 +147,315 @@
     }
   }
 
-  /* Titular en dos tiempos: la afirmación en tinta, el desarrollo más liviano. */
+  /* ── Tipografía de impacto (site 01): peso medio, tracking negativo extremo ── */
+  .display {
+    font-size: clamp(2.75rem, 8.2vw, 6.5rem);
+    font-weight: 500;
+    letter-spacing: -0.062em;
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+
   .titular {
-    font-weight: 700;
-    letter-spacing: -0.028em;
-    line-height: 1.03;
+    font-weight: 500;
+    letter-spacing: -0.048em;
+    line-height: 0.98;
     text-wrap: balance;
   }
 
   .titular-eco {
     display: block;
-    margin-top: 0.35em;
-    font-weight: 400;
-    color: var(--color-tinta-suave);
+    margin-top: 0.45em;
+    font-weight: 300;
+    letter-spacing: -0.022em;
+    color: rgb(var(--c-dim));
   }
 
-  /* El ámbar se usa solo acá: marca resultados, como un resaltador sobre un apunte. */
+  .subtitular {
+    font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* Cuerpo liviano solo en tamaños de lectura grandes: el contraste con los titulares es intencional. */
+  .bajada {
+    font-size: clamp(1.1875rem, 2vw, 1.375rem);
+    font-weight: 300;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Etiqueta técnica (site 02): metadatos, no decoración ── */
+  .etiqueta-tecnica {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(var(--c-dim));
+    border: 1px solid var(--ui-border);
+    border-radius: 0.375rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .etiqueta-tecnica-plana {
+    border: 0;
+    padding: 0;
+  }
+
+  /* Resultados: un subrayado de acento, en lugar del resaltador ámbar anterior. */
   .resaltado {
-    background: color-mix(in srgb, var(--color-iodo) 52%, transparent);
-    border-radius: 0.2em 0.4em 0.25em 0.35em;
-    padding: 0.04em 0.22em;
+    background: rgb(var(--c-accent) / 0.1);
+    border-radius: 0.3em;
+    padding: 0.04em 0.24em;
     margin-inline: -0.08em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
 
   .enlace {
-    color: var(--color-quirofano);
-    font-weight: 600;
+    color: rgb(var(--c-accent));
+    font-weight: 500;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-thickness 0.2s var(--ease);
   }
 
   .enlace:hover {
-    color: var(--color-tinta);
-    text-decoration-color: var(--color-iodo);
+    text-decoration-thickness: 2px;
   }
 
+  /* ── Botones: CTA con shimmer (site 01) ── */
   .boton {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 0.375rem;
-    background: var(--color-tinta);
-    color: var(--color-guardapolvo);
-    font-weight: 600;
-    transition: background-color 150ms ease;
+    min-height: 2.875rem;
+    padding: 0.5rem 1.375rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: rgb(var(--c-accent-fg));
+    background: linear-gradient(
+      90deg,
+      rgb(var(--c-accent)) 20%,
+      rgb(var(--c-accent-glint)) 50%,
+      rgb(var(--c-accent)) 80%
+    );
+    background-size: 200% auto;
+    animation: ctaShimmer 3.2s linear infinite;
+    transition: transform 0.2s var(--ease);
   }
 
   .boton:hover {
-    background: var(--color-quirofano);
+    transform: translateY(-1px);
+  }
+
+  .boton:active {
+    transform: translateY(0);
   }
 
   .boton-secundario {
     background: transparent;
-    color: var(--color-tinta);
-    box-shadow: inset 0 0 0 2px var(--color-tinta);
+    color: rgb(var(--c-text));
+    box-shadow: inset 0 0 0 1px var(--ui-border-hover);
+    animation: none;
+    transition:
+      box-shadow 0.2s var(--ease),
+      background-color 0.2s var(--ease);
   }
 
   .boton-secundario:hover {
-    background: var(--color-papel);
+    transform: none;
+    background: rgb(var(--c-surface));
+    box-shadow: inset 0 0 0 1px rgb(var(--c-text));
   }
 
-  /* Texto largo de los casos (markdown). */
+  /* ── Disponibilidad con pulse-ring (site 01) ── */
+  .punto-vivo {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: #16a34a;
+  }
+
+  .punto-vivo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: pulseRing 2s var(--ease) infinite;
+  }
+
+  /* ── Tarjeta estructural con crosshair (site 02) ── */
+  .tarjeta-estructural {
+    position: relative;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--card-radius);
+    transition:
+      border-color 0.4s var(--ease),
+      background-color 0.4s var(--ease);
+  }
+
+  .tarjeta-estructural:hover,
+  .tarjeta-estructural:focus-visible {
+    border-color: var(--ui-border-hover);
+    background-color: rgb(var(--c-card));
+  }
+
+  .crosshair {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    color: var(--ui-crosshair);
+    pointer-events: none;
+    transition: transform 0.5s var(--ease);
+  }
+
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+
+  .crosshair::before {
+    left: 5px;
+    top: 0;
+    width: 1px;
+    height: 11px;
+  }
+
+  .crosshair::after {
+    top: 5px;
+    left: 0;
+    width: 11px;
+    height: 1px;
+  }
+
+  .crosshair-ai { top: -6px; left: -6px; }
+  .crosshair-ad { top: -6px; right: -6px; }
+  .crosshair-bi { bottom: -6px; left: -6px; }
+  .crosshair-bd { bottom: -6px; right: -6px; }
+
+  .tarjeta-estructural:hover .crosshair,
+  .tarjeta-estructural:focus-visible .crosshair {
+    transform: scale(1.5) rotate(90deg);
+  }
+
+  /* ── Fondo: grilla 80px (site 02), desvanecida hacia abajo ── */
+  .bg-grilla {
+    background:
+      linear-gradient(to right, var(--ui-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ui-grid) 1px, transparent 1px);
+    background-size: 80px 80px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 30% 0%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 90% 80% at 30% 0%, #000 40%, transparent 100%);
+  }
+
+  /* ── Mouse glow (site 02) ── */
+  .brillo-mouse {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), var(--ui-glow), transparent 40%);
+  }
+
+  .brillo-mouse.activo {
+    opacity: 1;
+  }
+
+  /* ── Nav frosted glass (site 02) ── */
+  .nav-vidrio {
+    background: rgb(var(--c-bg) / 0.8);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  /* ── Typewriter caret (site 01) ── */
+  .caret {
+    display: inline-block;
+    width: 0.06em;
+    height: 0.95em;
+    margin-inline: 0.04em;
+    vertical-align: -0.1em;
+    background: rgb(var(--c-accent));
+    animation: caretBlink 1s steps(1) infinite;
+    transition: opacity 0.6s var(--ease);
+  }
+
+  .caret.apagado {
+    opacity: 0;
+    animation: none;
+  }
+
+  .tipeo-resto {
+    color: transparent;
+  }
+
+  /* ── Entradas: solo si hay JS y la persona no pidió menos movimiento ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .entrada {
+      opacity: 0;
+      transform: translateY(-3px);
+      animation: heroReveal 0.6s var(--ease) forwards;
+      animation-delay: var(--retraso, 0ms);
+    }
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 0.8s var(--ease-spring),
+        transform 0.8s var(--ease-spring);
+      transition-delay: var(--retraso, 0ms);
+    }
+
+    .js .reveal.activo {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boton,
+    .punto-vivo::after {
+      animation: none;
+    }
+
+    .boton {
+      background: rgb(var(--c-accent));
+    }
+
+    .boton-secundario {
+      background: transparent;
+    }
+
+    .caret {
+      display: none;
+    }
+
+    .tipeo-resto {
+      color: inherit;
+    }
+  }
+
+  /* ── Texto largo de los casos (markdown) ── */
   .prosa {
     min-width: 0;
     max-width: 42rem;
@@ -142,12 +467,12 @@
 
   .prosa h2 {
     margin-top: 4.5rem;
-    font-size: 1.875rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
     text-wrap: balance;
-    scroll-margin-top: 6rem;
+    scroll-margin-top: calc(var(--alto-nav) + 5rem);
   }
 
   .prosa > h2:first-child {
@@ -156,8 +481,9 @@
 
   .prosa h3 {
     margin-top: 2.75rem;
-    font-size: 1.3125rem;
-    font-weight: 700;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 1.3;
   }
 
@@ -184,38 +510,45 @@
   }
 
   .prosa li::marker {
-    color: var(--color-quirofano);
+    color: rgb(var(--c-dim));
   }
 
   .prosa strong {
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .prosa a {
-    color: var(--color-quirofano);
+    color: rgb(var(--c-accent));
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
   }
 
   .prosa code {
     padding: 0.1em 0.35em;
-    border-radius: 0.25rem;
-    background: var(--color-papel);
-    font-size: 0.9em;
+    border-radius: 0.3rem;
+    background: rgb(var(--c-surface));
+    font-family: var(--font-mono);
+    font-size: 0.85em;
   }
 
+  /* Citas en serif itálica (site 02): la voz de otra persona se distingue de la propia. */
   .prosa blockquote {
     margin-block: 2.5rem;
     padding-left: 1.5rem;
-    border-left: 4px solid var(--color-iodo);
-    font-size: 1.3125rem;
-    line-height: 1.45;
+    border-left: 2px solid rgb(var(--c-accent));
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.375rem;
+    line-height: 1.5;
   }
 
   .prosa blockquote p + p {
     margin-top: 0.5rem;
-    font-size: 1rem;
-    color: var(--color-tinta-suave);
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: 0.9375rem;
+    color: rgb(var(--c-dim));
   }
 
   .prosa table {
@@ -231,14 +564,19 @@
   .prosa td {
     min-width: 9rem;
     padding: 0.75rem 1rem 0.75rem 0;
-    border-bottom: 1px solid var(--color-linea);
+    border-bottom: 1px solid var(--ui-border);
     text-align: left;
     vertical-align: top;
   }
 
   .prosa th {
-    border-bottom: 2px solid var(--color-tinta);
-    font-weight: 700;
+    border-bottom: 1px solid rgb(var(--c-text));
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--c-dim));
   }
 
   /* "El resultado, primero": la lista que sigue a ese título se lee como resultados. */
@@ -246,14 +584,15 @@
   .prosa h2#el-resultado-primero + p + ul {
     padding-left: 0;
     list-style: none;
-    font-size: 1.3125rem;
+    font-size: 1.25rem;
     line-height: 1.4;
+    letter-spacing: -0.01em;
   }
 
   .prosa h2#el-resultado-primero + ul li,
   .prosa h2#el-resultado-primero + p + ul li {
     padding-block: 0.875rem;
-    border-top: 1px solid var(--color-linea);
+    border-top: 1px solid var(--ui-border);
   }
 
   .prosa h2#el-resultado-primero + ul li + li,
@@ -263,9 +602,10 @@
 
   .prosa h2#el-resultado-primero + ul strong,
   .prosa h2#el-resultado-primero + p + ul strong {
-    background: color-mix(in srgb, var(--color-iodo) 52%, transparent);
-    border-radius: 0.2em 0.4em 0.25em 0.35em;
-    padding: 0.04em 0.22em;
+    font-weight: 600;
+    background: rgb(var(--c-accent) / 0.1);
+    border-radius: 0.3em;
+    padding: 0.04em 0.24em;
     margin-inline: -0.08em;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
@@ -274,19 +614,25 @@
   /* Lectura simple: una columna, cuerpo más grande, primera frase como síntesis. */
   .prosa-simple {
     max-width: 38rem;
-    font-size: 1.3125rem;
-    line-height: 1.55;
+    font-size: 1.25rem;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .prosa-simple strong {
+    font-weight: 500;
   }
 
   .prosa-simple > p:first-child {
     font-size: 1.75rem;
-    line-height: 1.3;
-    letter-spacing: -0.012em;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
     text-wrap: pretty;
   }
 
   .prosa-simple h3 {
-    font-size: 1.3125rem;
+    font-size: 1.25rem;
   }
 
   /* Selector de lectura: sin JS se muestran las dos lecturas, una debajo de la otra. */
@@ -310,4 +656,27 @@
   .js .titulo-panel {
     display: none;
   }
+}
+
+@keyframes heroReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ctaShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  70% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }

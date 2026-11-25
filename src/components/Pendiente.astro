@@ -9,12 +9,12 @@ const { titulo = 'Falta completar' } = Astro.props;
 
 {
   import.meta.env.DEV && (
-    <aside class="rounded-md border-2 border-dashed border-iodo bg-papel px-4 py-3 text-base leading-snug">
-      <p class="font-bold">{titulo}</p>
-      <div class="mt-1 text-tinta-suave">
+    <aside class="rounded-[var(--radius)] border border-dashed border-acento bg-tarjeta px-4 py-3 text-base leading-snug">
+      <p class="font-semibold">{titulo}</p>
+      <div class="mt-1 text-tenue">
         <slot />
       </div>
-      <p class="mt-2 text-sm text-tinta-suave">Esta nota no se publica: solo se ve mientras trabajás en el sitio.</p>
+      <p class="mt-2 text-sm text-tenue">Esta nota no se publica: solo se ve mientras trabajás en el sitio.</p>
     </aside>
   )
 }

@@ -1,0 +1,74 @@
+---
+// Efectos del sistema (Design Teardown): reveal al scroll, brillo del mouse y tipeo del hero.
+// Todo es mejora progresiva: sin JS o con reduced-motion, el contenido se ve completo y quieto.
+---
+
+<script>
+  const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reveal con spring: agrega .activo al entrar en pantalla.
+  const revelables = document.querySelectorAll<HTMLElement>('.reveal');
+  if (menosMovimiento || !('IntersectionObserver' in window)) {
+    revelables.forEach((el) => el.classList.add('activo'));
+  } else {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (!entrada.isIntersecting) continue;
+          entrada.target.classList.add('activo');
+          observador.unobserve(entrada.target);
+        }
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+    );
+    revelables.forEach((el) => observador.observe(el));
+  }
+
+  // Brillo radial que sigue al cursor. Solo con mouse y con movimiento permitido.
+  const brillo = document.querySelector<HTMLElement>('.brillo-mouse');
+  if (brillo && !menosMovimiento && matchMedia('(pointer: fine)').matches) {
+    const raiz = document.documentElement;
+    let pendiente = false;
+    let x = 0;
+    let y = 0;
+    document.addEventListener(
+      'pointermove',
+      (evento) => {
+        x = evento.clientX;
+        y = evento.clientY;
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(() => {
+          raiz.style.setProperty('--mouse-x', `${x}px`);
+          raiz.style.setProperty('--mouse-y', `${y}px`);
+          brillo.classList.add('activo');
+          pendiente = false;
+        });
+      },
+      { passive: true },
+    );
+    document.addEventListener('pointerleave', () => brillo.classList.remove('activo'));
+  }
+
+  // Tipeo: el texto completo ya ocupa su lugar (transparente), así no hay saltos de layout.
+  const tipeo = document.querySelector<HTMLElement>('[data-tipeo]');
+  if (tipeo && !menosMovimiento) {
+    const texto = tipeo.dataset.tipeo ?? '';
+    const escrito = tipeo.querySelector<HTMLElement>('.tipeo-escrito');
+    const resto = tipeo.querySelector<HTMLElement>('.tipeo-resto');
+    const caret = tipeo.querySelector<HTMLElement>('.caret');
+    if (escrito && resto && caret) {
+      escrito.textContent = '';
+      resto.textContent = texto;
+      let i = 0;
+      const escribir = () => {
+        i += 1;
+        escrito.textContent = texto.slice(0, i);
+        resto.textContent = texto.slice(i);
+        if (i < texto.length) setTimeout(escribir, texto[i - 1] === ',' ? 220 : 34);
+        else setTimeout(() => caret.classList.add('apagado'), 2600);
+      };
+      setTimeout(escribir, 750);
+    }
+  }
+</script>

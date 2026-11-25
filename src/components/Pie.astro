@@ -5,16 +5,16 @@ const { email, linkedin } = sitio.contacto;
 ---
 
 <footer class="mt-24 border-t border-linea">
-  <div class="contenedor flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 py-10 text-base">
+  <div class="contenedor flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 py-10 text-[0.9375rem]">
     <p>
-      <span class="font-bold">{sitio.nombre}</span>
-      <span class="text-tinta-suave">, {sitio.rol[0]} en salud B2B.</span>
+      <span class="font-semibold tracking-[-0.02em]">{sitio.nombre}</span>
+      <span class="text-tenue">, {sitio.rol[0]} en salud B2B.</span>
     </p>
     <ul class="flex flex-wrap gap-x-6 gap-y-2">
       {
         navegacion.map((item) => (
           <li>
-            <a href={item.href} class="underline-offset-4 hover:underline">
+            <a href={item.href} class="text-tenue underline-offset-4 transition-colors hover:text-tinta hover:underline">
               {item.texto}
             </a>
           </li>
@@ -23,7 +23,7 @@ const { email, linkedin } = sitio.contacto;
       {
         email && (
           <li>
-            <a href={`mailto:${email}`} class="underline-offset-4 hover:underline">
+            <a href={`mailto:${email}`} class="text-tenue underline-offset-4 transition-colors hover:text-tinta hover:underline">
               {email}
             </a>
           </li>
@@ -32,7 +32,7 @@ const { email, linkedin } = sitio.contacto;
       {
         linkedin && (
           <li>
-            <a href={linkedin} class="underline-offset-4 hover:underline">
+            <a href={linkedin} class="text-tenue underline-offset-4 transition-colors hover:text-tinta hover:underline">
               LinkedIn
             </a>
           </li>

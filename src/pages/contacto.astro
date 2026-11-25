@@ -13,9 +13,17 @@ const faltan = [!email && 'correo', !linkedin && 'LinkedIn', !cv && 'CV'].filter
 ---
 
 <Base titulo="Contacto">
-  <div class="contenedor pb-8 pt-10 sm:pt-14">
-    <h1 class="titular text-[clamp(2.25rem,5.4vw,4.25rem)]">Contacto</h1>
-    <p class="mt-8 max-w-[38rem] text-[1.3125rem] leading-[1.55]">
+  <div class="contenedor pb-8 pt-14 sm:pt-20">
+    {
+      sitio.disponibilidad && (
+        <p class="etiqueta-tecnica mb-8 text-tinta">
+          <span class="punto-vivo" aria-hidden="true" />
+          {sitio.disponibilidad}
+        </p>
+      )
+    }
+    <h1 class="titular text-[clamp(2.5rem,6vw,4.75rem)]">Contacto</h1>
+    <p class="bajada mt-8 max-w-[38rem]">
       Si querés conversar sobre alguno de estos casos o sobre cómo trabajo, escribime.
     </p>
 
@@ -24,7 +32,7 @@ const faltan = [!email && 'correo', !linkedin && 'LinkedIn', !cv && 'CV'].filter
         <dl class="mt-10 max-w-[42rem]">
           {vias.map((via) => (
             <div class="grid gap-x-8 border-t border-linea py-5 last:border-b sm:grid-cols-[8rem_1fr]">
-              <dt class="text-base text-tinta-suave">{via.etiqueta}</dt>
+              <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-tenue sm:pt-2">{via.etiqueta}</dt>
               <dd>
                 <a href={via.href} class="enlace break-words text-xl" download={via.descarga}>
                   {via.texto}

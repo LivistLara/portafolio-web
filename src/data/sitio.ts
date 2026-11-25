@@ -5,6 +5,8 @@ export const sitio = {
     'Product designer especializada en software de salud B2B. Del research al handoff, con IA como parte real del proceso y siete años de formación médica como criterio de diseño.',
   // Ruta dentro de /public, por ejemplo '/lara.jpg'. Vacío: el Home se muestra sin foto.
   foto: '',
+  // Estado con pulse-ring en el hero y en Contacto. Vacío: no se muestra.
+  disponibilidad: 'Abierta a nuevos proyectos',
   // Solo se muestran los que estén cargados.
   contacto: {
     email: '',
