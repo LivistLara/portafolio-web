@@ -4,30 +4,22 @@ import FilaCaso from '../components/FilaCaso.astro';
 import CorazonPuntos from '../components/CorazonPuntos.astro';
 import MockupAgenda from '../components/MockupAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
+import OrbitaProceso from '../components/OrbitaProceso.astro';
 import { destacados } from '../data/casos';
 import { sitio } from '../data/sitio';
 
-const proceso = ['Research', 'Lógica de producto', 'UI', 'Prototipado con IA', 'Handoff'];
 const { cv } = sitio.contacto;
 const eco = 'Del research al handoff, y del prototipo al agente.';
 ---
 
 <Base>
-  <section class="relative">
+  <section class="pantalla relative overflow-x-clip">
     <div class="contenedor relative pb-24 pt-16 sm:pt-24 lg:pb-36 lg:pt-32">
       <div class="grid items-center gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div>
+        <div class="relative z-10">
           <div class="entrada flex flex-wrap items-center gap-2">
-            {
-              sitio.disponibilidad && (
-                <p class="etiqueta-tecnica text-tinta">
-                  <span class="punto-vivo" aria-hidden="true" />
-                  {sitio.disponibilidad}
-                </p>
-              )
-            }
             <ul class="flex flex-wrap gap-2" aria-label="Rol">
-              {sitio.rol.map((parte) => <li class="etiqueta-tecnica">{parte}</li>)}
+              {sitio.rol.map((parte) => <li class="etiqueta-tecnica rounded-none">{parte}</li>)}
             </ul>
           </div>
           <h1 class="display entrada mt-8 max-w-[13ch] lg:text-[clamp(3.5rem,6.4vw,6rem)]" style="--retraso: 120ms">
@@ -49,49 +41,65 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
     </div>
   </section>
 
-  <section class="banda border-y border-linea">
-    <div class="contenedor bajada grid gap-x-16 gap-y-6 py-24 lg:grid-cols-2 lg:py-[var(--section-spacing)]">
-      <p class="reveal">
-        Antes de diseñar interfaces, pasé siete años estudiando medicina. Hoy diseño software de salud B2B, y esa
-        historia se nota en cada decisión: entiendo cómo trabaja un consultorio, cómo circula un paciente y qué
-        palabras usa quien está del otro lado de la pantalla.
-      </p>
-      <p class="reveal" style="--retraso: 120ms">
-        Abordo cada iniciativa de punta a punta, desde el research y la lógica de producto hasta la UI y el handoff a
-        desarrollo. Y en el camino, la IA es parte real de mi proceso: construyo agentes, prototipos funcionales y
-        automatizaciones que me permiten llegar más lejos y más rápido.
-      </p>
-      <div class="reveal mt-10 lg:col-span-2 lg:mt-16" style="--retraso: 200ms">
+  <section class="pantalla banda border-y border-linea">
+    <div class="contenedor pb-24 pt-12 lg:pb-[var(--section-spacing)] lg:pt-16">
+      <div class="reveal xl:-mx-10" style="--retraso: 120ms">
         <MockupAgenda />
+      </div>
+      <ul class="mx-auto mt-12 flex max-w-[60rem] flex-wrap justify-center gap-x-9 gap-y-4 lg:mt-16" aria-label="La salud, entendida desde adentro">
+        {
+          [
+            'Siete años de medicina antes del diseño',
+            'Software de salud B2B',
+            'El recorrido real de un paciente',
+            'El lenguaje de quien usa la pantalla',
+          ].map((item, i) => (
+            <li class="reveal flex items-center gap-2.5 text-[1rem] leading-snug" style={`--retraso: ${i * 90}ms`}>
+              <span class="grid size-6 flex-none place-items-center rounded-full bg-violeta/10 text-violeta" aria-hidden="true">
+                <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 8.5l3 3 6-7" />
+                </svg>
+              </span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="pantalla contenedor py-24 lg:py-10" aria-labelledby="titulo-proceso">
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12">
+      <div>
+      <h2 id="titulo-proceso" class="etiqueta-tecnica etiqueta-tecnica-plana">Cómo trabajo</h2>
+      <ul class="mt-7 grid gap-5" aria-label="Cómo encaro cada iniciativa">
+        {
+          [
+            'De punta a punta, del research al handoff',
+            'Lógica de producto antes que pantallas',
+            'UI resuelta en todos sus estados',
+            'La IA como parte real del proceso',
+            'Agentes, prototipos funcionales y automatizaciones',
+          ].map((item, i) => (
+            <li class="reveal flex items-start gap-3 text-[1.0625rem] leading-snug" style={`--retraso: ${i * 90}ms`}>
+              <span class="mt-px grid size-6 flex-none place-items-center rounded-full bg-violeta/10 text-violeta" aria-hidden="true">
+                <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 8.5l3 3 6-7" />
+                </svg>
+              </span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      </div>
+      <div class="reveal" style="--retraso: 120ms">
+        <OrbitaProceso />
       </div>
     </div>
   </section>
 
-  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-proceso">
-    <h2 id="titulo-proceso" class="etiqueta-tecnica etiqueta-tecnica-plana">Cómo trabajo</h2>
-    <ol class="mt-8 grid gap-y-0 sm:grid-cols-5 sm:gap-x-0">
-      {
-        proceso.map((paso, i) => (
-          <li
-            class="reveal relative border-l border-linea-fuerte pb-7 pl-5 last:pb-0 sm:border-l-0 sm:border-t sm:pb-0 sm:pl-0 sm:pr-6 sm:pt-5"
-            style={`--retraso: ${i * 90}ms`}
-          >
-            <span
-              class="absolute -left-[4px] top-0 size-[7px] rounded-full bg-acento sm:-top-[4px] sm:left-0"
-              aria-hidden="true"
-            />
-            <span class="block font-mono text-xs tabular-nums text-violeta">{String(i + 1).padStart(2, '0')}</span>
-            <span class="mt-1 block text-xl font-medium leading-tight tracking-[-0.03em]">{paso}</span>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="subtitular reveal mt-14 max-w-[20ch]">
-      No solo diseño: <span class="text-violeta">también construyo.</span>
-    </p>
-  </section>
-
-  <section id="casos" class="contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
+  <section id="casos" class="seccion-encaje contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
     <h2 id="titulo-casos" class="etiqueta-tecnica etiqueta-tecnica-plana mb-8">Casos de estudio</h2>
     <ul class="grid gap-6">
       {destacados.map((caso) => <FilaCaso caso={caso} />)}
@@ -100,7 +108,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
 
   <Recomendaciones />
 
-  <section class="contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:pt-[var(--section-spacing)]">
+  <section class="pantalla contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:py-[var(--section-spacing)]">
     <div class="reveal">
       <h2 class="subtitular">Lab</h2>
       <p class="mt-4 max-w-[52ch] text-tenue">

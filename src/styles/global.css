@@ -134,8 +134,8 @@
   /* ── Tipografía de impacto (site 01): peso medio, tracking negativo extremo ── */
   .display {
     font-size: clamp(3rem, 9.4vw, 7.75rem);
-    font-weight: 700;
-    letter-spacing: -0.058em;
+    font-weight: 800;
+    letter-spacing: -0.054em;
     line-height: 0.88;
     text-wrap: balance;
   }
@@ -280,6 +280,33 @@
     border-radius: inherit;
     background: inherit;
     animation: pulseRing 2s var(--ease) infinite;
+  }
+
+  /* ── Secciones a pantalla completa (solo escritorio): al menos un alto de viewport, contenido centrado ── */
+  @media (min-width: 64rem) {
+    .pantalla {
+      min-height: calc(100svh - 4.0625rem); /* el alto visible: la pantalla menos la barra de navegación */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+    }
+  }
+
+  /* Paso de sección a sección: al soltar el scroll, la página encaja al inicio de la sección más cercana.
+     Las secciones más altas que la pantalla (casos) se recorren libres por dentro; el pie encaja al final.
+     Solo escritorio y sin preferencia de movimiento reducido. */
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    html:has(.pantalla) {
+      scroll-snap-type: y mandatory;
+      scroll-padding-top: 4.0625rem;
+    }
+    .pantalla,
+    .seccion-encaje {
+      scroll-snap-align: start;
+    }
+    .pie {
+      scroll-snap-align: end;
+    }
   }
 
   /* ── Tarjeta estructural con crosshair (site 02) ── */
