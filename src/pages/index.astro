@@ -4,9 +4,8 @@ import FilaCaso from '../components/FilaCaso.astro';
 import MultitudHero from '../components/MultitudHero.astro';
 import ComparadorAgenda from '../components/ComparadorAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
-import OrbitaProceso from '../components/OrbitaProceso.astro';
+import RoadmapEtapas from '../components/RoadmapEtapas.astro';
 import EdicionTitular from '../components/EdicionTitular.astro';
-import CheckPapel from '../components/CheckPapel.astro';
 import TimelinePapel from '../components/TimelinePapel.astro';
 import { destacados } from '../data/casos';
 import { sitio } from '../data/sitio';
@@ -17,7 +16,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
 
 <Base>
   <section class="relative overflow-x-clip pb-[var(--alto-multitud)]">
-    <div class="contenedor relative pb-[10.75rem] pt-10 sm:pt-14 lg:pt-14">
+    <div class="contenedor relative pb-[6.5rem] pt-6 sm:pb-[10.75rem] sm:pt-14 lg:pt-14">
       <!-- El texto va por encima de la multitud (z-10): el marco de edición y su barra tienen que seguir clicables. -->
       <div class="relative z-10">
         <div class="entrada flex flex-wrap items-center gap-2">
@@ -58,30 +57,18 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
   </section>
 
   <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-proceso">
-    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12">
-      <!-- En mobile el div se disuelve (contents) y los checks bajan debajo de la órbita. -->
-      <div class="contents lg:block">
-      <h2 id="titulo-proceso" class="etiqueta-tecnica etiqueta-tecnica-plana justify-self-start">Cómo trabajo</h2>
-      <ul class="order-last grid gap-5 lg:order-none lg:mt-7" aria-label="Cómo encaro cada iniciativa">
-        {
-          [
-            'De punta a punta, del research al handoff',
-            'Lógica de producto antes que pantallas',
-            'UI resuelta en todos sus estados',
-            'La IA como parte real del proceso',
-            'Agentes, prototipos funcionales y automatizaciones',
-          ].map((item, i) => (
-            <li class="reveal flex items-start gap-3 text-[1.0625rem] leading-snug" style={`--retraso: ${i * 90}ms`}>
-              <CheckPapel semilla={i + 7} class="mt-px" />
-              {item}
-            </li>
-          ))
-        }
-      </ul>
-      </div>
-      <div class="reveal" style="--retraso: 120ms">
-        <OrbitaProceso />
-      </div>
+    <div class="reveal marco-demo">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Cómo trabajo // ETAPA_POR_ETAPA</p>
+      <h2 id="titulo-proceso" class="subtitular">Cómo resuelvo cada etapa</h2>
+      <p class="mt-3 max-w-[60ch] text-tenue">
+        Así avanza un proyecto, día a día. Las etapas se superponen para avanzar en paralelo y agilizar procesos. Conoce y
+        despliega cada etapa.
+      </p>
+      <RoadmapEtapas />
     </div>
   </section>
 

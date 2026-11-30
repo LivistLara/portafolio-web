@@ -316,7 +316,7 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
     texto.closest('h1')?.addEventListener('animationend', ubicar);
     new ResizeObserver(ubicar).observe(contenedor);
 
-    const empezar = (origen: { x: number; y: number } | null) => {
+    const empezar = (origen: { x: number; y: number } | null, enfocar = true) => {
       if (editando) return;
       editando = true;
       ubicar();
@@ -346,6 +346,9 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
       texto.spellcheck = false;
       texto.setAttribute('role', 'textbox');
       texto.setAttribute('aria-label', 'Titular');
+      // Apertura automática: se muestra el marco y la barra sin tomar el foco (no abre el teclado en mobile
+      // ni le roba el foco a quien ya está navegando). El primer clic en el texto ya escribe.
+      if (!enfocar) return;
       texto.focus({ preventScroll: true });
       // Cursor en el punto del clic (como en una herramienta de diseño), sin seleccionar todo: la selección
       // pintaba bloques sólidos que tapaban la diferencia entre la tinta y el acento. Sin punto, al final.
@@ -403,6 +406,18 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
       // Un clic de teclado no tiene posición (detail 0): el marco arranca desde el centro.
       empezar(e.detail > 0 ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
     });
+
+    // A los 2 s el editor se despliega solo, una vez, para mostrar que el titular se puede editar.
+    // Solo si la persona no interactuó todavía, la pestaña está visible y el hero sigue a la vista.
+    let interactuo = false;
+    ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => (interactuo = true), { once: true, capture: true }));
+    setTimeout(() => {
+      if (editando || interactuo || document.visibilityState !== 'visible') return;
+      const r = edicion.getBoundingClientRect();
+      const caja = texto.getBoundingClientRect();
+      if (caja.bottom < 0 || caja.top > innerHeight) return;
+      empezar({ x: caja.left - r.left + caja.width / 2, y: caja.top - r.top + caja.height / 2 }, false);
+    }, 2000);
 
     texto.addEventListener('input', ubicar);
     texto.addEventListener('keydown', (e) => {
