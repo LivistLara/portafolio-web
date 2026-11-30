@@ -1,0 +1,1109 @@
+---
+// Multitud del hero: personas dibujadas a mano (Open Peeps, CC0) que caminan de un lado a otro sobre una loma de
+// papel recortado. De a una por vez, dos personas se frenan cerca del centro y tienen una conversación corta
+// (src/data/conversaciones.ts): una plantea un problema, la otra le recomienda a Lara y la primera lo da por
+// resuelto. Un hilo punteado con un mensaje que viaja las une. Va como último hijo del hero (position: relative)
+// y ocupa todo el ancho.
+//
+// Las personas salen del sprite público /peeps/peeps.svg (npm run peeps), que se pide recién cuando el navegador
+// está ocioso: si falla, queda la loma sola y sin mensajes. El script es TypeScript puro: un solo bucle de
+// requestAnimationFrame que escribe transforms (todo con reloj virtual: si se pausa, nada salta al volver).
+import { conversaciones } from '../data/conversaciones';
+import { perfil } from '../lib/papel';
+
+// Loma: la cresta se genera al compilar (punto medio con semilla), igual que `.lejana` del pie.
+// El viewBox se estira al contenedor (preserveAspectRatio="none"), así que las unidades son relativas.
+const ANCHO = 1440;
+const ALTO = 400;
+const CRESTA = ALTO * 0.38; // la cresta queda al ~38% desde arriba
+const h = perfil(97, 40);
+const n = h.length - 1;
+const puntos = h.map((v, i) => `${((i / n) * ANCHO).toFixed(1)},${(CRESTA - v).toFixed(1)}`);
+const loma = `M0,${ALTO} L${puntos.join(' L')} L${ANCHO},${ALTO} Z`;
+---
+
+<div class="multitud" aria-hidden="true" data-multitud data-conversaciones={JSON.stringify(conversaciones)}>
+  <!-- La escena recorta y tiene su propio contexto de apilado: ninguna persona (ni la que habla, z 1000) pasa por encima de los globos. -->
+  <div class="multitud-escena">
+    <svg class="multitud-loma" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none"><path d={loma}></path></svg>
+    <div class="multitud-gente"></div>
+  </div>
+  <!-- Fuera de la escena a propósito: la escena recorta, y el globo y el hilo salen por arriba de la cabeza. -->
+  <div class="multitud-burbujas">
+    <svg class="multitud-hilo">
+      <path class="hilo-curva"></path>
+      <circle class="hilo-anillo" r="6"></circle>
+      <circle class="hilo-anillo" r="6"></circle>
+      <g class="hilo-sobre">
+        <rect width="22" height="15" rx="3"></rect>
+        <path d="M2 3.5 L11 9.5 L20 3.5"></path>
+      </g>
+      <g class="hilo-punto">
+        <circle r="4"></circle>
+        <circle r="1.5"></circle>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="sr-only">
+  <h2>Lo que se dicen</h2>
+  <ul>
+    {
+      conversaciones.map((c) => (
+        <li>
+          <p>{c.problema}</p>
+          <p>{c.recomendacion}</p>
+          <p>{c.gracias}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style is:global>
+  /* Los colores se animan entre el tono de profundidad y el coral del que habla. */
+  @property --peep-trazo {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+  @property --peep-relleno {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+  @property --peep-ropa {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+
+  .multitud {
+    --tono-loma: color-mix(in oklab, rgb(var(--c-violet)) 6%, rgb(var(--c-bg)));
+    --sombra-loma: rgb(40 20 90 / 0.22);
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--alto-multitud, clamp(12rem, 34svh, 22rem));
+    pointer-events: none;
+  }
+  :root[data-theme='dark'] .multitud {
+    --tono-loma: color-mix(in oklab, rgb(var(--c-violet)) 10%, rgb(var(--c-bg)));
+    --sombra-loma: rgb(0 0 0 / 0.7);
+  }
+
+  .multitud-escena {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1; /* por debajo del texto del hero (z 10); adentro, cada persona tiene su z propio */
+    isolation: isolate;
+  }
+  .multitud-loma {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--tono-loma);
+    filter: drop-shadow(0 -2px 3px var(--sombra-loma));
+  }
+  .multitud-gente {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease);
+  }
+  .multitud-gente.listo {
+    opacity: 1;
+  }
+
+  /* Sprite: tamaño cero pero renderizable (en display:none los filtros no se resuelven). El filtro del
+     contorno se evalúa acá y no dentro de cada <use>, por eso el halo es de un solo color: el de la loma. */
+  .multitud-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    --peep-halo: var(--tono-loma);
+  }
+
+  .persona {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    /* La ropa sigue al relleno, salvo en quien hace de odontólogo (.bata). */
+    --peep-ropa: var(--peep-relleno);
+    transition:
+      --peep-trazo 0.4s var(--ease),
+      --peep-relleno 0.4s var(--ease),
+      --peep-ropa 0.4s var(--ease);
+  }
+  /* Bata blanca (en oscuro, un blanco apagado) y estetoscopio, que viene oculto en el sprite. */
+  .persona.bata {
+    --peep-ropa: rgb(var(--c-card));
+    --peep-esteto: inline;
+  }
+  :root[data-theme='dark'] .persona.bata {
+    --peep-ropa: color-mix(in oklab, rgb(var(--c-text)) 85%, rgb(var(--c-bg)));
+  }
+  .persona-bob {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+  }
+  .persona-fig {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform: scaleX(var(--dir, 1)) scale(var(--esc, 1));
+    transform-origin: 50% 100%;
+    transition: transform 0.5s var(--ease-spring);
+  }
+
+  /* Globos, hilo y mensajes: por encima de la escena entera y también del texto del hero (z 10), porque el globo
+     sube hasta ahí; no reciben puntero, así que el marco de edición del titular sigue clicable. */
+  .multitud-burbujas {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+  }
+  .burbuja {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 2rem));
+    will-change: transform;
+  }
+  @media (max-width: 39.999rem) {
+    .burbuja {
+      max-width: calc(100vw - 32px);
+    }
+  }
+  .burbuja-caja {
+    position: relative;
+    padding: 0.75rem 1rem;
+    background: rgb(var(--c-card));
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 28px -14px rgb(var(--c-text) / 0.35);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  .burbuja-caja.visible {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.45s var(--ease-spring),
+      transform 0.45s var(--ease-spring);
+  }
+  /* Salida: solo opacidad, 200 ms; la transformación se queda donde estaba. */
+  .burbuja-caja.visible.sale {
+    opacity: 0;
+    transition: opacity 0.2s var(--ease);
+  }
+  .burbuja-texto {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: 0;
+    color: rgb(var(--c-text));
+  }
+  .burbuja-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .burbuja-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: rgb(var(--c-text));
+    background: color-mix(in oklab, rgb(var(--c-accent)) 18%, rgb(var(--c-card)));
+  }
+  .burbuja-badge svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .burbuja-cola {
+    position: absolute;
+    left: 0;
+    bottom: -6.5px;
+    width: 12px;
+    height: 12px;
+    background: rgb(var(--c-card));
+    border-right: 1px solid var(--ui-border);
+    border-bottom: 1px solid var(--ui-border);
+    transform: rotate(45deg);
+  }
+
+  /* Hilo de la conversación: un solo SVG en coordenadas de la multitud (puede dibujar fuera de su caja). */
+  .multitud-hilo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .hilo-curva {
+    display: none;
+    fill: none;
+    stroke: rgb(var(--c-accent));
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 3 6;
+  }
+  .hilo-anillo {
+    display: none;
+    fill: none;
+    stroke: rgb(var(--c-accent));
+    stroke-width: 1.5;
+  }
+  .hilo-sobre,
+  .hilo-punto {
+    display: none;
+  }
+  /* Mira: el aro punteado que rodea la cabeza de quien está en la conversación. */
+  .hilo-mira {
+    fill: none;
+    stroke: rgb(var(--c-accent));
+    stroke-width: 2;
+  }
+
+  /* Tilde de "Resuelto": va pegado a la cabeza de A (hijo de .persona-bob: sube con el saltito y nunca se espeja). */
+  .persona-ok {
+    position: absolute;
+    left: 60%;
+    top: 9%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 999px;
+    background: rgb(var(--c-accent));
+    box-shadow:
+      0 0 0 2px rgb(var(--c-card)),
+      0 3px 10px rgb(var(--c-accent) / 0.45);
+    transform: scale(0);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .persona-ok.visible {
+    transform: scale(1);
+  }
+  /* El tilde va en tinta sobre el coral: el blanco sobre coral da 2,8:1; la tinta, más de 6:1 en ambos temas. */
+  .persona-ok svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: rgb(var(--c-accent-fg));
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hilo-sobre {
+    filter: drop-shadow(0 2px 6px rgb(var(--c-accent) / 0.45));
+  }
+  .hilo-sobre rect {
+    fill: rgb(var(--c-card));
+    stroke: rgb(var(--c-accent));
+    stroke-width: 1.5;
+  }
+  .hilo-sobre path {
+    fill: none;
+    stroke: rgb(var(--c-accent));
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hilo-punto {
+    filter: drop-shadow(0 0 6px rgb(var(--c-accent) / 0.7));
+  }
+  .hilo-punto circle:first-child {
+    fill: rgb(var(--c-accent));
+  }
+  .hilo-punto circle:last-child {
+    fill: rgb(var(--c-card));
+  }
+</style>
+
+<script>
+  import type { Conversacion } from '../data/conversaciones';
+
+  type Fase = 'camina' | 'frena' | 'habla' | 'arranca';
+  type Paso = 'frenaA' | 'hilo' | 'mensaje' | 'recomendacion' | 'respuesta' | 'gracias' | 'cierre';
+
+  interface Burbuja {
+    el: HTMLElement;
+    caja: HTMLElement;
+    cola: HTMLElement;
+    w: number;
+    h: number;
+    alza: number; // cuánto sube para no pisar a otro globo
+    y: number; // posición vertical final (con el alza), para que el siguiente la esquive
+    izq: number;
+  }
+
+  interface Persona {
+    el: HTMLElement;
+    bob: HTMLElement;
+    uso: SVGUseElement;
+    sym: number;
+    coral: boolean; // camina con relleno coral suave
+    d: number;
+    dir: 1 | -1;
+    x: number;
+    par: number; // desplazamiento por paralaje del cuadro actual
+    fx: number; // posición como fracción del ancho (escena quieta)
+    w: number;
+    h: number;
+    top: number;
+    vel: number;
+    k: number; // 0 = quieta, 1 = a velocidad plena
+    prog: number;
+    fase: Fase;
+    f: number;
+    phi: number;
+    hopT0: number; // instante (reloj virtual) del saltito; -1 = sin saltito
+    hopY: number;
+    burbuja: Burbuja | null;
+    anim: Animation | null;
+    mira: { el: SVGCircleElement; t0: number; fin: number } | null; // aro de la conversación (fin = -1 mientras dura)
+    ok: HTMLElement | null; // tilde de Resuelto
+  }
+
+  interface Conv {
+    datos: Conversacion;
+    A: Persona;
+    B: Persona | null;
+    paso: Paso;
+    t0: number;
+    tPaso: number;
+    aMostrada: number; // instante en que A mostró su problema (-1 = todavía no)
+    hastaA: number; // hasta cuándo se queda el problema de A
+    hasta: number; // fin de la espera del paso actual
+    solido: boolean; // el hilo ya es de línea continua
+    cierraEn: number; // cuándo empieza a desvanecerse el hilo (-1 = no)
+    fallo: boolean; // no apareció B
+  }
+
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const rand = (a: number, b: number) => lerp(a, b, Math.random());
+  const suave = (t: number) => t * t * (3 - 2 * t);
+  const acotar = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  const entraSale = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  const sale = (u: number) => 1 - Math.pow(1 - u, 3);
+
+  const SIMBOLOS = 20;
+  const BATAS = [10, 17]; // símbolos con torso de bata (ver scripts/peeps.mjs)
+  const RELACION = 240 / 324;
+  const GLOW = 'drop-shadow(0 0 10px rgb(var(--c-accent) / 0.35))';
+  const GLOW_CERO = 'drop-shadow(0 0 10px rgb(var(--c-accent) / 0))';
+
+  const trazoDe = (d: number) => `color-mix(in oklab, rgb(var(--c-violet)) ${lerp(18, 85, d).toFixed(1)}%, rgb(var(--c-bg)))`;
+  const rellenoDe = (d: number) => `color-mix(in oklab, rgb(var(--c-violet)) ${lerp(3, 12, d).toFixed(1)}%, rgb(var(--c-bg)))`;
+  const coralDe = (d: number) => `color-mix(in oklab, rgb(var(--c-accent)) ${lerp(8, 22, d).toFixed(1)}%, rgb(var(--c-bg)))`;
+
+  const SVG_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"></path></svg>';
+
+  type Limpiar = () => void;
+  type Raiz = HTMLElement & { __limpiar?: Limpiar };
+
+  function iniciar(raiz: Raiz) {
+    raiz.__limpiar?.();
+
+    const gente = raiz.querySelector<HTMLElement>('.multitud-gente')!;
+    const capaBurbujas = raiz.querySelector<HTMLElement>('.multitud-burbujas')!;
+    const hiloCurva = raiz.querySelector<SVGPathElement>('.hilo-curva')!;
+    const anillosEl = [...raiz.querySelectorAll<SVGCircleElement>('.hilo-anillo')];
+    const sobre = raiz.querySelector<SVGGElement>('.hilo-sobre')!;
+    const punto = raiz.querySelector<SVGGElement>('.hilo-punto')!;
+    const conversaciones: Conversacion[] = JSON.parse(raiz.dataset.conversaciones ?? '[]');
+    const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const puntero = !menosMovimiento && matchMedia('(pointer: fine)').matches;
+    const control = new AbortController();
+    const { signal } = control;
+
+    let W = raiz.clientWidth;
+    let H = raiz.clientHeight;
+    const personas: Persona[] = [];
+    const anillos = anillosEl.map((el) => ({ el, p: null as Persona | null, t0: 0 }));
+    let conv: Conv | null = null;
+    let sprite: HTMLElement | null = null;
+    let raf = 0;
+    let ultimo = 0;
+    let t = 0; // reloj virtual: se detiene con el bucle, así nada salta al volver
+    let proximaConv = 1.5;
+    let reintento = 0;
+    let indice = 0;
+    let mx = 0;
+    let mxObjetivo = 0;
+    let visible = true;
+    let observadorVisible: IntersectionObserver | null = null;
+    let destruido = false;
+
+    const cantidad = () => (W < 640 ? 15 : 32);
+    const movil = () => W < 640;
+    const esBata = (p: Persona) => BATAS.includes(p.sym);
+
+    // ── Personas ─────────────────────────────────────────────────────────────
+
+    function medir(p: Persona) {
+      p.h = lerp(0.42, 0.98, p.d) * H;
+      p.w = p.h * RELACION;
+      p.top = lerp(0.42, 1.08, p.d) * H - p.h;
+      Object.assign(p.el.style, { width: `${p.w}px`, height: `${p.h}px`, top: `${p.top}px`, zIndex: p.fase === 'camina' ? String(Math.round(p.d * 100)) : '1000' });
+      if (p.fase === 'camina') p.el.style.filter = p.d < 0.3 ? `blur(${((0.3 - p.d) * 4).toFixed(2)}px)` : '';
+    }
+
+    function pintar(p: Persona) {
+      p.el.style.setProperty('--peep-trazo', trazoDe(p.d));
+      p.el.style.setProperty('--peep-relleno', p.coral ? coralDe(p.d) : rellenoDe(p.d));
+    }
+
+    function ponerSimbolo(p: Persona, sym: number) {
+      p.sym = sym;
+      p.uso.setAttribute('href', `#peep-${sym}`);
+    }
+
+    // Sortea símbolo, profundidad y dirección; entra por el borde hacia el que NO camina.
+    function sortear(p: Persona, enBorde: boolean) {
+      p.d = Math.random();
+      p.dir = Math.random() < 0.5 ? 1 : -1;
+      p.vel = lerp(16, 58, p.d) * rand(0.8, 1.2);
+      p.f = 1.5 + p.vel * 0.02;
+      p.phi = rand(0, Math.PI * 2);
+      p.coral = Math.random() < 0.18;
+      p.ok?.remove(); // al reaparecer es otra persona: sin tilde
+      p.ok = null;
+      // Con bata, algo más seguido que al azar parejo: así casi siempre hay una a mano para el odontólogo.
+      ponerSimbolo(p, Math.random() < 0.2 ? BATAS[Math.floor(Math.random() * BATAS.length)] : Math.floor(Math.random() * SIMBOLOS));
+      p.el.style.setProperty('--dir', String(p.dir));
+      medir(p);
+      pintar(p);
+      if (enBorde) p.x = p.dir > 0 ? -p.w - rand(0, 160) : W + rand(0, 160);
+      else p.x = rand(-p.w * 0.5, W - p.w * 0.5);
+      p.fx = W ? p.x / W : 0;
+    }
+
+    function crear(): Persona {
+      const el = document.createElement('div');
+      el.className = 'persona';
+      const bob = document.createElement('div');
+      bob.className = 'persona-bob';
+      bob.innerHTML = '<svg class="persona-fig" viewBox="0 0 240 324" aria-hidden="true"><use href="#peep-0"></use></svg>';
+      el.append(bob);
+      const p: Persona = {
+        el,
+        bob,
+        uso: bob.querySelector('use')!,
+        sym: 0,
+        coral: false,
+        d: 0,
+        dir: 1,
+        x: 0,
+        par: 0,
+        fx: 0,
+        w: 0,
+        h: 0,
+        top: 0,
+        vel: 0,
+        k: 1,
+        prog: 0,
+        fase: 'camina',
+        f: 2,
+        phi: 0,
+        hopT0: -1,
+        hopY: 0,
+        burbuja: null,
+        anim: null,
+        mira: null,
+        ok: null,
+      };
+      sortear(p, false);
+      gente.append(el);
+      personas.push(p);
+      return p;
+    }
+
+    function ajustarCantidad() {
+      while (personas.length < cantidad()) crear();
+      while (personas.length > cantidad()) {
+        const i = personas.findLastIndex((p) => p.fase === 'camina' && p !== conv?.A && p !== conv?.B);
+        if (i < 0) break;
+        personas[i].el.remove();
+        personas.splice(i, 1);
+      }
+    }
+
+    // ── Dibujo ───────────────────────────────────────────────────────────────
+
+    const centro = (p: Persona) => p.x + p.w / 2;
+
+    function dibujar(p: Persona) {
+      p.par = -mx * p.d * W * 0.02;
+      p.el.style.transform = `translate3d(${(p.x + p.par).toFixed(1)}px,0,0)`;
+      const s = Math.sin(t * Math.PI * p.f + p.phi);
+      const y = -Math.abs(s) * (1.5 + 2.5 * p.d) * p.k + p.hopY;
+      p.bob.style.transform = `translate3d(0,${y.toFixed(2)}px,0) rotate(${(s * 0.7 * p.k).toFixed(2)}deg)`;
+      if (p.burbuja) posicionar(p);
+    }
+
+    // Cabeza de la persona (coordenadas de la multitud). Con la escala 1.08 desde los pies, sube ~6% del alto.
+    const cabezaX = (p: Persona) => p.x + p.par + p.w / 2;
+    const cabezaY = (p: Persona) => p.top - 0.06 * p.h + p.hopY;
+
+    function posicionar(p: Persona) {
+      const b = p.burbuja!;
+      const cx = cabezaX(p);
+      b.izq = acotar(cx - b.w / 2, 16, Math.max(16, W - 16 - b.w));
+      b.y = cabezaY(p) - 14 - b.h - b.alza;
+      b.el.style.transform = `translate3d(${b.izq.toFixed(1)}px,${b.y.toFixed(1)}px,0)`;
+      b.cola.style.transform = `translateX(${(acotar(cx - b.izq, 16, b.w - 16) - 6).toFixed(1)}px) rotate(45deg)`;
+    }
+
+    // ── Globos ───────────────────────────────────────────────────────────────
+
+    function mostrarBurbuja(p: Persona, texto: string, badge = false) {
+      const el = document.createElement('div');
+      el.className = 'burbuja';
+      const caja = document.createElement('div');
+      caja.className = 'burbuja-caja';
+      const parrafo = document.createElement('p');
+      parrafo.className = 'burbuja-texto';
+      parrafo.textContent = texto;
+      if (badge) {
+        const fila = document.createElement('div');
+        fila.className = 'burbuja-fila';
+        const insignia = document.createElement('span');
+        insignia.className = 'burbuja-badge';
+        insignia.innerHTML = `${SVG_CHECK}Resuelto`;
+        fila.append(insignia, parrafo);
+        caja.append(fila);
+      } else {
+        caja.append(parrafo);
+      }
+      const cola = document.createElement('span');
+      cola.className = 'burbuja-cola';
+      caja.append(cola);
+      el.append(caja);
+      capaBurbujas.append(el);
+
+      const b: Burbuja = { el, caja, cola, w: el.offsetWidth, h: el.offsetHeight, alza: 0, y: 0, izq: 0 };
+      p.burbuja = b;
+      posicionar(p);
+      // Si pisa horizontalmente a otro globo, sube justo por encima de él (más 8px).
+      for (const o of personas) {
+        const ob = o.burbuja;
+        if (!ob || o === p) continue;
+        if (b.izq < ob.izq + ob.w && b.izq + b.w > ob.izq) b.alza = Math.max(b.alza, b.y + b.h + 8 - ob.y);
+      }
+      posicionar(p);
+      void caja.offsetWidth;
+      caja.classList.add('visible');
+    }
+
+    function ocultarBurbuja(p: Persona) {
+      const b = p.burbuja;
+      if (!b) return;
+      p.burbuja = null;
+      b.caja.classList.add('sale');
+      setTimeout(() => b.el.remove(), 260);
+    }
+
+    // ── Quien habla o escucha: se frena, se pinta de coral y se agranda un poco ──
+
+    function activar(p: Persona, quieta: boolean, bata: boolean) {
+      p.fase = quieta ? 'habla' : 'frena';
+      if (quieta) p.k = 0;
+      p.prog = 0;
+      p.anim?.cancel();
+      p.el.style.zIndex = '1000';
+      p.el.style.filter = GLOW;
+      p.el.style.setProperty('--esc', '1.08');
+      // Tinta plena: trazo de texto y relleno de tarjeta. El destaque es el aro, no el color.
+      p.el.style.setProperty('--peep-relleno', 'rgb(var(--c-card))');
+      p.el.style.setProperty('--peep-trazo', 'rgb(var(--c-text))');
+      p.el.classList.toggle('bata', bata);
+      ponerMira(p);
+    }
+
+    function soltar(p: Persona) {
+      ocultarBurbuja(p);
+      if (p.mira) p.mira.fin = t;
+      p.fase = 'arranca';
+      p.prog = 0;
+      pintar(p);
+      p.el.style.setProperty('--esc', '1');
+      p.el.classList.remove('bata');
+      // Se queda un resplandor coral que se apaga en 3 s.
+      p.el.style.filter = '';
+      p.anim = p.el.animate?.([{ filter: GLOW }, { filter: GLOW_CERO }], { duration: 3000, easing: 'ease-out' }) ?? null;
+    }
+
+    // ── Hilo, mensaje y anillos (un solo SVG encima de todo) ─────────────────
+
+    interface Curva {
+      x0: number;
+      y0: number;
+      cx: number;
+      cy: number;
+      x1: number;
+      y1: number;
+    }
+
+    function curvaEntre(a: Persona, b: Persona): Curva {
+      const x0 = cabezaX(a);
+      const y0 = cabezaY(a) - 2;
+      const x1 = cabezaX(b);
+      const y1 = cabezaY(b) - 2;
+      // El arco se curva hacia arriba: el punto de control queda por encima de la más alta de las dos cabezas.
+      const arco = acotar(Math.abs(x1 - x0) * 0.22 + 14, 24, 90);
+      return { x0, y0, cx: (x0 + x1) / 2, cy: Math.min(y0, y1) - arco * 1.8, x1, y1 };
+    }
+
+    const bez = (c: Curva, s: number) => {
+      const u = 1 - s;
+      return { x: u * u * c.x0 + 2 * u * s * c.cx + s * s * c.x1, y: u * u * c.y0 + 2 * u * s * c.cy + s * s * c.y1 };
+    };
+
+    const ocultar = (el: Element) => ((el as SVGElement).style.display = 'none');
+    const mostrar = (el: Element) => ((el as SVGElement).style.display = 'block');
+
+    function lanzarAnillo(p: Persona) {
+      const libre = anillos.find((a) => !a.p) ?? anillos[0];
+      libre.p = p;
+      libre.t0 = t;
+    }
+
+    function ponerMira(p: Persona) {
+      if (p.mira) p.mira.el.remove();
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('class', 'hilo-mira');
+      el.style.opacity = '0';
+      raiz.querySelector('.multitud-hilo')!.append(el);
+      p.mira = { el, t0: t, fin: -1 };
+    }
+
+    function dibujarMiras() {
+      for (const p of personas) {
+        const m = p.mira;
+        if (!m) continue;
+        let alfa = 1;
+        let R = p.w * 0.27;
+        if (!menosMovimiento) {
+          const u = sale(acotar((t - m.t0) / 0.5, 0, 1)); // se cierra de 2,2R a R mientras aparece
+          R *= lerp(2.2, 1, u);
+          alfa = u;
+          if (m.fin >= 0) {
+            const v = (t - m.fin) / 0.3;
+            if (v >= 1) {
+              m.el.remove();
+              p.mira = null;
+              continue;
+            }
+            alfa *= 1 - v;
+          }
+        }
+        const cx = cabezaX(p);
+        const cy = cabezaY(p) + 0.25 * p.h;
+        m.el.setAttribute('cx', cx.toFixed(1));
+        m.el.setAttribute('cy', cy.toFixed(1));
+        m.el.setAttribute('r', R.toFixed(1));
+        m.el.setAttribute('stroke-dasharray', `${(R * 0.5).toFixed(1)} ${(R * 0.285).toFixed(1)}`);
+        m.el.setAttribute('transform', `rotate(${((menosMovimiento ? 0 : t * 1.2) * 57.2958).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`);
+        m.el.style.opacity = alfa.toFixed(2);
+      }
+    }
+
+    function ponerCheck(p: Persona) {
+      p.ok?.remove();
+      const el = document.createElement('span');
+      el.className = 'persona-ok';
+      el.innerHTML = SVG_CHECK;
+      p.bob.append(el);
+      p.ok = el;
+      void el.offsetWidth;
+      el.classList.add('visible');
+    }
+
+    function dibujarHilo() {
+      dibujarMiras();
+      const c = conv;
+      if (!c?.B || c.paso === 'frenaA') {
+        ocultar(hiloCurva);
+        ocultar(sobre);
+        ocultar(punto);
+      } else {
+        const curva = curvaEntre(c.A, c.B);
+        // Dibujo progresivo: el tramo [0, u] de la curva sale de subdividir la cuadrática.
+        const u = c.paso === 'hilo' ? sale(acotar((t - c.tPaso) / 0.5, 0, 1)) : 1;
+        const px = lerp(curva.x0, curva.cx, u);
+        const py = lerp(curva.y0, curva.cy, u);
+        const fin = bez(curva, u);
+        hiloCurva.setAttribute('d', `M${curva.x0.toFixed(1)},${curva.y0.toFixed(1)} Q${px.toFixed(1)},${py.toFixed(1)} ${fin.x.toFixed(1)},${fin.y.toFixed(1)}`);
+        mostrar(hiloCurva);
+        let opacidad = 1;
+        if (c.solido) opacidad = 0.35;
+        if (c.cierraEn >= 0) opacidad *= 1 - acotar((t - c.cierraEn) / 0.4, 0, 1);
+        hiloCurva.style.opacity = String(opacidad);
+        hiloCurva.style.strokeDasharray = c.solido ? 'none' : '';
+        hiloCurva.style.strokeDashoffset = String((-t * 14).toFixed(1));
+
+        if (c.paso === 'mensaje') {
+          const s = entraSale(acotar((t - c.tPaso) / 0.85, 0, 1));
+          const q = bez(curva, s);
+          sobre.setAttribute('transform', `translate(${(q.x - 11).toFixed(1)},${(q.y - 7.5).toFixed(1)})`);
+          mostrar(sobre);
+        } else ocultar(sobre);
+
+        if (c.paso === 'respuesta') {
+          const s = 1 - entraSale(acotar((t - c.tPaso) / 0.7, 0, 1));
+          const q = bez(curva, s);
+          punto.setAttribute('transform', `translate(${q.x.toFixed(1)},${q.y.toFixed(1)})`);
+          mostrar(punto);
+        } else ocultar(punto);
+      }
+
+      for (const a of anillos) {
+        if (!a.p) {
+          ocultar(a.el);
+          continue;
+        }
+        const u = menosMovimiento ? 1 : (t - a.t0) / 0.6;
+        if (u >= 1) {
+          a.p = null;
+          ocultar(a.el);
+          continue;
+        }
+        a.el.setAttribute('cx', cabezaX(a.p).toFixed(1));
+        a.el.setAttribute('cy', (cabezaY(a.p) - 2).toFixed(1));
+        a.el.setAttribute('r', lerp(6, 34, sale(u)).toFixed(1));
+        a.el.style.opacity = String((0.8 * (1 - u)).toFixed(2));
+        mostrar(a.el);
+      }
+    }
+
+    // ── Conversaciones ───────────────────────────────────────────────────────
+
+    const holdProblema = (texto: string) => 2.6 + (0.035 * Math.max(0, texto.length - 40));
+    const holdRecomendacion = (texto: string) => 3 + (0.035 * Math.max(0, texto.length - 40));
+
+    function elegirA(datos: Conversacion): { p: Persona; bata: boolean } | null {
+      const lado = indice % 2; // alterna entre la mitad izquierda y la derecha del centro
+      const [lo, hi] = lado === 0 ? [0.25, 0.6] : [0.4, 0.75];
+      const enBanda = personas.filter((p) => p.fase === 'camina' && p.d > 0.5 && centro(p) > W * lo && centro(p) < W * hi);
+      if (datos.quien === 'odontologo') {
+        // Mejor una figura que ya lleva bata; si no hay, se le cambia el símbolo a una de la banda.
+        const medio = W * ((lo + hi) / 2);
+        const batas = personas
+          .filter((p) => p.fase === 'camina' && p.d > 0.5 && esBata(p) && centro(p) > W * 0.08 && centro(p) < W * 0.92)
+          .sort((a, b) => Math.abs(centro(a) - medio) - Math.abs(centro(b) - medio));
+        if (batas.length) return { p: batas[0], bata: true };
+        if (!enBanda.length) return null;
+        const p = enBanda[Math.floor(Math.random() * enBanda.length)];
+        ponerSimbolo(p, BATAS[Math.floor(Math.random() * BATAS.length)]);
+        return { p, bata: true };
+      }
+      if (!enBanda.length) return null;
+      return { p: enBanda[Math.floor(Math.random() * enBanda.length)], bata: false };
+    }
+
+    function elegirB(a: Persona): Persona | null {
+      const [min, max] = movil() ? [120, 260] : [220, 520];
+      const candidatas = personas.filter((p) => {
+        if (p === a || p.fase !== 'camina' || p.d <= 0.5) return false;
+        const c = centro(p);
+        const dist = Math.abs(c - centro(a));
+        return c > 24 && c < W - 24 && dist >= min && dist <= max;
+      });
+      return candidatas.length ? candidatas[Math.floor(Math.random() * candidatas.length)] : null;
+    }
+
+    function empezarConv(): boolean {
+      if (!conversaciones.length) return false;
+      const datos = conversaciones[indice % conversaciones.length];
+      const a = elegirA(datos);
+      if (!a) return false;
+      activar(a.p, false, a.bata);
+      conv = { datos, A: a.p, B: null, paso: 'frenaA', t0: t, tPaso: t, aMostrada: -1, hastaA: 0, hasta: 0, solido: false, cierraEn: -1, fallo: false };
+      return true;
+    }
+
+    function terminarConv() {
+      const c = conv!;
+      ocultar(hiloCurva);
+      ocultar(sobre);
+      ocultar(punto);
+      if (c.A.fase !== 'camina' && c.A.fase !== 'arranca') soltar(c.A);
+      if (c.B && c.B.fase !== 'camina' && c.B.fase !== 'arranca') soltar(c.B);
+      if (!c.fallo) indice++;
+      conv = null;
+      proximaConv = t + 1.5;
+    }
+
+    function pasoConv() {
+      const c = conv!;
+      const { A } = c;
+      // Mientras no esté A quieta, no hay globo.
+      if (c.paso === 'frenaA') {
+        if (A.fase === 'habla' && c.aMostrada < 0) {
+          c.aMostrada = t;
+          c.hastaA = t + holdProblema(c.datos.problema);
+          mostrarBurbuja(A, c.datos.problema);
+        }
+        // B se elige a los ~1.2 s y, si no aparece en 1.5 s más, A dice lo suyo y se sigue.
+        if (!c.B && !c.fallo && t >= c.t0 + 1.2) {
+          const b = elegirB(A);
+          if (b) {
+            c.B = b;
+            activar(b, false, false);
+          } else if (t > c.t0 + 2.7) c.fallo = true;
+        }
+        if (c.fallo) {
+          if (c.aMostrada >= 0 && t >= c.hastaA) {
+            c.paso = 'cierre';
+            c.tPaso = t;
+            c.cierraEn = -1;
+            terminarConv();
+          }
+          return;
+        }
+        if (c.B && c.aMostrada >= 0 && c.B.fase === 'habla' && t >= c.t0 + 2.6) {
+          c.paso = 'hilo';
+          c.tPaso = t;
+        }
+      } else if (c.paso === 'hilo') {
+        // El hilo se dibuja en 0,5 s; el mensaje sale cuando A ya dijo su problema.
+        if (t >= c.tPaso + 0.5 && t >= c.hastaA) {
+          ocultarBurbuja(A);
+          c.paso = 'mensaje';
+          c.tPaso = t;
+        }
+      } else if (c.paso === 'mensaje') {
+        if (t >= c.tPaso + 0.85) {
+          lanzarAnillo(c.B!);
+          c.solido = true;
+          c.paso = 'recomendacion';
+          c.tPaso = t;
+          c.hasta = t + holdRecomendacion(c.datos.recomendacion);
+          mostrarBurbuja(c.B!, c.datos.recomendacion);
+        }
+      } else if (c.paso === 'recomendacion') {
+        if (t >= c.hasta) {
+          ocultarBurbuja(c.B!);
+          c.paso = 'respuesta';
+          c.tPaso = t;
+        }
+      } else if (c.paso === 'respuesta') {
+        if (t >= c.tPaso + 0.7) {
+          lanzarAnillo(A);
+          A.hopT0 = t;
+          c.paso = 'gracias';
+          c.tPaso = t;
+          c.hasta = t + 2.2;
+          mostrarBurbuja(A, c.datos.gracias, true);
+          ponerCheck(A);
+        }
+      } else if (c.paso === 'gracias') {
+        if (t >= c.hasta) {
+          ocultarBurbuja(A);
+          c.paso = 'cierre';
+          c.tPaso = t;
+          c.cierraEn = t;
+          soltar(A);
+          soltar(c.B!);
+        }
+      } else if (c.paso === 'cierre') {
+        if (t >= c.tPaso + 0.4) terminarConv();
+      }
+    }
+
+    // ── Bucle ────────────────────────────────────────────────────────────────
+
+    function paso(dt: number) {
+      t += dt;
+      mx += (mxObjetivo - mx) * (1 - Math.exp(-dt * 5));
+      if (conv) pasoConv();
+      else if (t >= proximaConv && t >= reintento) {
+        if (!empezarConv()) reintento = t + 0.5;
+      }
+      for (const p of personas) {
+        if (p.fase === 'frena') {
+          p.prog = Math.min(1, p.prog + dt / 0.6);
+          p.k = 1 - suave(p.prog);
+          if (p.prog >= 1) {
+            p.fase = 'habla';
+            p.k = 0;
+          }
+        } else if (p.fase === 'arranca') {
+          p.prog = Math.min(1, p.prog + dt / 0.6);
+          p.k = suave(p.prog);
+          if (p.prog >= 1) {
+            p.fase = 'camina';
+            p.k = 1;
+            p.el.style.zIndex = String(Math.round(p.d * 100));
+          }
+        }
+        if (p.hopT0 >= 0) {
+          const u = (t - p.hopT0) / 0.5;
+          p.hopY = u < 1 ? -14 * Math.sin(Math.PI * u) : 0;
+          if (u >= 1) p.hopT0 = -1;
+        }
+        p.x += p.dir * p.vel * p.k * dt;
+        if (p.fase === 'camina' && ((p.dir > 0 && p.x > W + 24) || (p.dir < 0 && p.x < -p.w - 24))) sortear(p, true);
+        dibujar(p);
+      }
+      dibujarHilo();
+    }
+
+    function cuadro(ahora: number) {
+      raf = requestAnimationFrame(cuadro);
+      const dt = Math.min(0.1, (ahora - ultimo) / 1000);
+      ultimo = ahora;
+      paso(dt);
+    }
+
+    function actualizarBucle() {
+      const debe = visible && !document.hidden && !menosMovimiento && !!sprite && !destruido;
+      if (debe && !raf) {
+        ultimo = performance.now();
+        raf = requestAnimationFrame(cuadro);
+      } else if (!debe && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+
+    // ── Escena quieta (movimiento reducido): conversación a mitad de camino ──
+
+    function escenaQuieta() {
+      for (const p of personas) {
+        p.k = 0;
+        p.x = p.fx * W;
+        p.par = 0;
+        p.el.style.transform = `translate3d(${p.x.toFixed(1)}px,0,0)`;
+        if (p.burbuja) posicionar(p);
+      }
+      dibujarHilo();
+    }
+
+    function armarQuieta() {
+      for (const p of personas) {
+        p.k = 0;
+        p.d = Math.min(p.d, 0.7);
+        medir(p);
+        pintar(p);
+        p.fx = Math.random() * 0.9 - 0.05;
+      }
+      const [a, b] = personas;
+      a.d = 0.8;
+      b.d = 0.75;
+      for (const [p, fx] of [[a, 0.3], [b, 0.62]] as const) {
+        medir(p);
+        pintar(p);
+        p.fx = fx - p.w / W / 2;
+        p.x = p.fx * W;
+      }
+      const datos = conversaciones[0];
+      if (datos) {
+        activar(a, true, false);
+        activar(b, true, false);
+        conv = { datos, A: a, B: b, paso: 'recomendacion', t0: 0, tPaso: 0, aMostrada: 0, hastaA: 0, hasta: 0, solido: true, cierraEn: -1, fallo: false };
+        escenaQuieta();
+        mostrarBurbuja(b, datos.recomendacion);
+      }
+      escenaQuieta();
+    }
+
+    // ── Tamaño y entradas ────────────────────────────────────────────────────
+
+    const observadorTamano = new ResizeObserver(() => {
+      W = raiz.clientWidth;
+      H = raiz.clientHeight;
+      if (!sprite) return;
+      ajustarCantidad();
+      for (const p of personas) medir(p);
+      if (menosMovimiento) escenaQuieta();
+    });
+    observadorTamano.observe(raiz);
+
+    observadorVisible = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        actualizarBucle();
+      },
+      { threshold: 0 },
+    );
+    observadorVisible.observe(raiz);
+
+    document.addEventListener('visibilitychange', actualizarBucle, { signal });
+    if (puntero) {
+      addEventListener('pointermove', (e) => (mxObjetivo = (e.clientX / innerWidth - 0.5) * 2), { passive: true, signal });
+    }
+
+    // ── Carga del sprite ─────────────────────────────────────────────────────
+
+    const cargar = () => {
+      fetch('/peeps/peeps.svg')
+        .then((r) => (r.ok ? r.text() : Promise.reject()))
+        .then((svg) => {
+          if (destruido) return;
+          sprite = document.createElement('div');
+          sprite.className = 'multitud-sprite';
+          sprite.innerHTML = svg;
+          raiz.querySelector('.multitud-escena')!.prepend(sprite);
+          W = raiz.clientWidth;
+          H = raiz.clientHeight;
+          ajustarCantidad();
+          if (menosMovimiento) armarQuieta();
+          requestAnimationFrame(() => gente.classList.add('listo'));
+          actualizarBucle();
+        })
+        .catch(() => {});
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(cargar);
+    else setTimeout(cargar, 200);
+
+    raiz.__limpiar = () => {
+      destruido = true;
+      control.abort();
+      observadorTamano.disconnect();
+      observadorVisible?.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      personas.forEach((p) => p.anim?.cancel());
+      gente.replaceChildren();
+      capaBurbujas.querySelectorAll('.burbuja, .hilo-mira').forEach((b) => b.remove());
+      sprite?.remove();
+    };
+  }
+
+  const raiz = document.querySelector<Raiz>('[data-multitud]');
+  if (raiz) {
+    iniciar(raiz);
+    document.addEventListener('astro:before-swap', () => raiz.__limpiar?.(), { once: true });
+  }
+</script>

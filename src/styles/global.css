@@ -28,6 +28,7 @@
   --card-radius: 1.5rem;
   --section-spacing: 9rem;
   --alto-nav: 4rem;
+  --alto-multitud: clamp(12rem, 34svh, 22rem); /* alto de la multitud del hero; también es el espacio que reserva */
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1); /* microinteracciones */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1); /* reveals y entradas */
@@ -54,6 +55,12 @@
   --ui-grid: rgb(var(--c-line) / 0.045);
   --ui-glow: rgb(var(--c-accent) / 0.06);
   color-scheme: dark;
+}
+
+@media (max-width: 39.999rem) {
+  :root {
+    --alto-multitud: clamp(10rem, 30svh, 14rem);
+  }
 }
 
 @theme inline {
@@ -280,33 +287,6 @@
     border-radius: inherit;
     background: inherit;
     animation: pulseRing 2s var(--ease) infinite;
-  }
-
-  /* ── Secciones a pantalla completa (solo escritorio): al menos un alto de viewport, contenido centrado ── */
-  @media (min-width: 64rem) {
-    .pantalla {
-      min-height: calc(100svh - 4.0625rem); /* el alto visible: la pantalla menos la barra de navegación */
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-content: center;
-    }
-  }
-
-  /* Paso de sección a sección: al soltar el scroll, la página encaja al inicio de la sección más cercana.
-     Las secciones más altas que la pantalla (casos) se recorren libres por dentro; el pie encaja al final.
-     Solo escritorio y sin preferencia de movimiento reducido. */
-  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-    html:has(.pantalla) {
-      scroll-snap-type: y mandatory;
-      scroll-padding-top: 4.0625rem;
-    }
-    .pantalla,
-    .seccion-encaje {
-      scroll-snap-align: start;
-    }
-    .pie {
-      scroll-snap-align: end;
-    }
   }
 
   /* ── Tarjeta estructural con crosshair (site 02) ── */

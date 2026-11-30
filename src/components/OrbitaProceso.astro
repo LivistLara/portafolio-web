@@ -53,26 +53,7 @@ const total = etapas.length;
 
 // Núcleo de papel recortado: discos superpuestos con borde cortado a tijera (radio con ondulación
 // suave + quiebres chicos), generados al compilar con semilla fija. Mismo lenguaje que el pie.
-function azar(semilla: number) {
-  let v = semilla;
-  return () => {
-    v = (v * 16807) % 2147483647;
-    return (v - 1) / 2147483646;
-  };
-}
-function disco(semilla: number, radio: number, irregular: number) {
-  const r = azar(semilla);
-  const ondas = [2, 3, 5].map((k) => ({ k, fase: r() * Math.PI * 2, amp: (r() * 0.6 + 0.4) / k }));
-  const n = 54;
-  const pts: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const onda = ondas.reduce((s, o) => s + Math.sin(a * o.k + o.fase) * o.amp, 0);
-    const rr = radio * (1 + irregular * onda * 0.55 + (r() - 0.5) * irregular * 0.35);
-    pts.push(`${(100 + Math.cos(a) * rr).toFixed(1)},${(100 + Math.sin(a) * rr).toFixed(1)}`);
-  }
-  return `M${pts.join(' L')} Z`;
-}
+import { disco } from '../lib/papel';
 const capasPapel = [
   { d: disco(7, 90, 0.16), tinte: 'color-mix(in oklab, rgb(var(--c-violet)) 14%, rgb(var(--c-bg)))', giro: 1 },
   { d: disco(19, 72, 0.2), tinte: 'color-mix(in oklab, rgb(var(--c-violet)) 32%, rgb(var(--c-bg)))', giro: -1 },
@@ -168,6 +149,15 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     place-items: center;
     touch-action: manipulation;
   }
+  /* Mobile: el anillo es chico (radio ≈ 130px), así que va arriba, pegado al título, y el alto que
+     sobra queda abajo para la tarjeta, que cuelga del nodo superior. 42rem alcanza para la más larga
+     (Research) en 360–430px sin pisar los checks que siguen. */
+  @media (max-width: 63.99rem) {
+    .orbita {
+      --centro: calc(var(--radio) + 2.75rem);
+      height: 42rem;
+    }
+  }
 
   /* ── Núcleo de papel ── */
   .orbita {
@@ -181,7 +171,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .nucleo {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: var(--centro, 50%);
     width: 11rem;
     height: 11rem;
     margin: -5.5rem 0 0 -5.5rem;
@@ -211,7 +201,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .anillo {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: var(--centro, 50%);
     width: calc(var(--radio) * 2);
     height: calc(var(--radio) * 2);
     transform: translate(-50%, -50%);
@@ -232,7 +222,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .nodo {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: var(--centro, 50%);
     width: 0;
     height: 0;
     pointer-events: auto;
@@ -613,14 +603,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     }).observe(orbita);
 
     // Recorrido automático: abre una etapa, la deja leer, la cierra, deja girar la órbita y abre la siguiente.
-    // Arranca sin tarjeta y recién empieza tras 3 s con la órbita a la vista (al menos la mitad en pantalla);
+    // Arranca sin tarjeta y recién empieza tras 2 s con la órbita a la vista (al menos la mitad en pantalla);
     // cada vez que se vuelve a la sección, vuelve a arrancar así. Se detiene con el mouse encima o el foco
     // adentro y por 8 s después de un clic.
     // Sin recorrido con movimiento reducido (contenido que cambia solo).
     const ABIERTA = 4200;
     const CERRADA = 1400;
     const ESPERA_TRAS_CLIC = 8000;
-    const ESPERA_INICIAL = 3000;
+    const ESPERA_INICIAL = 2000;
     let reloj = 0;
     let enSeccion = false;
     let desde = 0;

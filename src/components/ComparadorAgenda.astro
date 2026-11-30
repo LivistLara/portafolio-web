@@ -1,0 +1,366 @@
+---
+// Comparador antes/después de la agenda: a la izquierda del divisor el wireframe en blanco y negro,
+// a la derecha la interfaz final (el mockup animado). Se arrastra desde cualquier punto,
+// un toque salta el divisor, y el asa es un slider accesible por teclado.
+import MockupAgenda from './MockupAgenda.astro';
+---
+
+<div class="comparador" data-comparador style="--pos: 20%">
+  <div class="capa capa-final">
+    <MockupAgenda />
+  </div>
+  <div class="capa capa-wire" aria-hidden="true" inert>
+    <MockupAgenda variante="wireframe" />
+  </div>
+
+  <span class="etiqueta-tecnica rotulo rotulo-izq" data-rotulo="izq" aria-hidden="true">Wireframe</span>
+  <span class="etiqueta-tecnica rotulo rotulo-der" data-rotulo="der" aria-hidden="true">Interfaz final</span>
+
+  <div class="divisor" aria-hidden="true"></div>
+
+  <p class="pista" aria-hidden="true">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13M4.5 5L1.5 8l3 3M11.5 5l3 3-3 3" /></svg>
+    Arrastrá para comparar
+  </p>
+
+  <div
+    class="asa"
+    role="slider"
+    tabindex="0"
+    aria-label="Comparar wireframe e interfaz final"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="20"
+    aria-valuetext="20% wireframe"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 7l-5.5 5 5.5 5z" />
+      <path d="M14 7l5.5 5-5.5 5z" />
+    </svg>
+  </div>
+</div>
+
+<style is:global>
+  /* Registrada para poder animar el divisor con transition (salto y nudge). */
+  @property --pos {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 20%;
+  }
+</style>
+
+<style>
+  .comparador {
+    position: relative;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .comparador.salto {
+    transition: --pos var(--dur, 300ms) var(--ease-spring);
+  }
+  .comparador.arrastrando,
+  .comparador.arrastrando .asa {
+    cursor: grabbing;
+  }
+
+  /* Capas complementarias: cada una se recorta en el divisor (los extras negativos dejan
+     pasar la inclinación y las sombras del mockup). */
+  .capa-final {
+    clip-path: inset(-300px -300px -300px var(--pos));
+  }
+  .capa-wire {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(-300px calc(100% - var(--pos)) -300px -300px);
+  }
+
+  /* ── Divisor y asa ── */
+  .divisor {
+    position: absolute;
+    /* Acotado al marco de la ventana del mockup (el script mide --v-top / --v-alto, siguiendo la inclinación). */
+    top: var(--v-top, calc(24px * var(--escala, 1)));
+    height: var(--v-alto, calc(576px * var(--escala, 1)));
+    left: var(--pos);
+    z-index: 3;
+    width: 2px;
+    transform: translateX(-50%);
+    background: rgb(var(--c-card));
+    box-shadow:
+      0 0 0 1px rgb(var(--c-text) / 0.08),
+      0 0 14px rgb(var(--c-text) / 0.22);
+    pointer-events: none;
+  }
+  .asa {
+    position: absolute;
+    top: calc(var(--v-top, calc(24px * var(--escala, 1))) + var(--v-alto, calc(576px * var(--escala, 1))) / 2); /* centro del marco */
+    left: var(--pos);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--ui-border);
+    border-radius: 50%;
+    background: rgb(var(--c-card));
+    box-shadow: 0 6px 18px -6px rgb(var(--c-text) / 0.35);
+    color: rgb(var(--c-text));
+    cursor: grab;
+    touch-action: none;
+    transform: translate(-50%, -50%) scale(var(--escala-asa, 1));
+    transition:
+      transform 0.25s var(--ease-spring),
+      border-color 0.2s var(--ease, ease);
+  }
+  .asa svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .asa:hover {
+    --escala-asa: 1.06;
+    border-color: var(--ui-border-hover);
+  }
+  .asa:focus-visible {
+    border-radius: 50%;
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 3px;
+  }
+  .arrastrando .asa,
+  .asa:active {
+    --escala-asa: 0.96;
+    cursor: grabbing;
+  }
+
+  /* ── Rótulos de las esquinas ── */
+  .rotulo {
+    position: absolute;
+    bottom: 0.75rem;
+    z-index: 2;
+    background: rgb(var(--c-card));
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease, ease);
+  }
+  .rotulo-izq { left: 0.75rem; }
+  .rotulo-der { right: 0.75rem; }
+  .rotulo[data-oculto] { opacity: 0; }
+
+  /* ── Pista de uso ── */
+  .pista {
+    position: absolute;
+    top: calc(var(--v-top, calc(24px * var(--escala, 1))) + var(--v-alto, calc(576px * var(--escala, 1))) / 2 + 34px);
+    left: var(--pos);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--ui-border-hover);
+    border-radius: 999px;
+    background: rgb(var(--c-card));
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgb(var(--c-text));
+    opacity: 0;
+    transform: translate(-50%, 6px);
+    pointer-events: none;
+    transition:
+      opacity 0.4s var(--ease, ease),
+      transform 0.5s var(--ease-spring);
+  }
+  .pista svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .con-pista .pista {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 640px) {
+    /* En el celu la pista va a la derecha del asa para no salirse por la izquierda. */
+    .pista {
+      top: calc(var(--v-top, calc(24px * var(--escala, 1))) + var(--v-alto, calc(576px * var(--escala, 1))) / 2);
+      left: calc(var(--pos) + 34px);
+      transform: translate(0, calc(-50% + 6px));
+    }
+    .con-pista .pista { transform: translate(0, -50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .comparador.salto { transition-duration: 0s; }
+    .asa, .pista, .rotulo { transition: none; }
+  }
+</style>
+
+<script>
+  const limitar = (v: number) => Math.min(100, Math.max(0, v));
+
+  document.querySelectorAll<HTMLElement>('[data-comparador]').forEach((raiz) => {
+    const asa = raiz.querySelector<HTMLElement>('[role="slider"]')!;
+    const rotuloIzq = raiz.querySelector<HTMLElement>('[data-rotulo="izq"]')!;
+    const rotuloDer = raiz.querySelector<HTMLElement>('[data-rotulo="der"]')!;
+    const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let pos = 20;
+    let interactuo = false;
+    let temporizadores: number[] = [];
+
+    const pintar = () => {
+      const ancho = raiz.clientWidth;
+      const x = (pos / 100) * ancho;
+      // Cada rótulo se apaga cuando el divisor lo tapa.
+      rotuloIzq.toggleAttribute('data-oculto', x < rotuloIzq.offsetLeft + rotuloIzq.offsetWidth + 10);
+      rotuloDer.toggleAttribute('data-oculto', x > rotuloDer.offsetLeft - 10);
+    };
+
+    const fijar = (valor: number, animar = 0) => {
+      pos = limitar(valor);
+      raiz.classList.toggle('salto', animar > 0);
+      if (animar > 0) raiz.style.setProperty('--dur', `${animar}ms`);
+      raiz.style.setProperty('--pos', `${pos}%`);
+      const entero = Math.round(pos);
+      asa.setAttribute('aria-valuenow', String(entero));
+      asa.setAttribute('aria-valuetext', `${entero}% wireframe`);
+      pintar();
+    };
+
+    const posDesde = (clientX: number) => {
+      const caja = raiz.getBoundingClientRect();
+      return ((clientX - caja.left) / caja.width) * 100;
+    };
+
+    // Pista: se va con la primera interacción o a los 4 s.
+    const ocultarPista = () => {
+      interactuo = true;
+      temporizadores.forEach(clearTimeout);
+      temporizadores = [];
+      raiz.classList.remove('con-pista');
+    };
+
+    // ── Puntero: arrastrar desde cualquier lado; un toque sin arrastre salta el divisor ──
+    let idPuntero: number | null = null;
+    let inicioX = 0;
+    let inicioY = 0;
+    let arrastrando = false;
+
+    const empezarArrastre = (e: PointerEvent) => {
+      arrastrando = true;
+      raiz.classList.add('arrastrando');
+      raiz.setPointerCapture(e.pointerId);
+      ocultarPista();
+    };
+
+    raiz.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || idPuntero !== null) return;
+      idPuntero = e.pointerId;
+      inicioX = e.clientX;
+      inicioY = e.clientY;
+      if (asa.contains(e.target as Node)) {
+        empezarArrastre(e);
+        fijar(posDesde(e.clientX));
+      }
+    });
+
+    raiz.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== idPuntero) return;
+      if (!arrastrando) {
+        const dx = Math.abs(e.clientX - inicioX);
+        const dy = Math.abs(e.clientY - inicioY);
+        if (dx < 4 || dx < dy) return;
+        empezarArrastre(e);
+      }
+      fijar(posDesde(e.clientX));
+    });
+
+    const soltar = (e: PointerEvent) => {
+      if (e.pointerId !== idPuntero) return;
+      if (!arrastrando && e.type === 'pointerup') {
+        ocultarPista();
+        fijar(posDesde(e.clientX), 300);
+      }
+      idPuntero = null;
+      arrastrando = false;
+      raiz.classList.remove('arrastrando');
+    };
+    raiz.addEventListener('pointerup', soltar);
+    raiz.addEventListener('pointercancel', soltar);
+
+    // ── Teclado ──
+    asa.addEventListener('keydown', (e) => {
+      const paso = e.shiftKey ? 10 : 5;
+      let destino: number | null = null;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') destino = pos - paso;
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') destino = pos + paso;
+      else if (e.key === 'Home') destino = 0;
+      else if (e.key === 'End') destino = 100;
+      if (destino === null) return;
+      e.preventDefault();
+      ocultarPista();
+      fijar(destino, 150);
+    });
+
+    // ── Primera vez a la vista: se muestra la pista y el asa da un empujoncito ──
+    new IntersectionObserver(
+      ([entrada], observador) => {
+        if (!entrada.isIntersecting) return;
+        observador.disconnect();
+        if (interactuo) return;
+        raiz.classList.add('con-pista');
+        const en = (ms: number, fn: () => void) => temporizadores.push(window.setTimeout(fn, ms));
+        if (!menosMovimiento) {
+          en(350, () => fijar(28, 550));
+          en(900, () => fijar(20, 550));
+        }
+        en(4000, ocultarPista);
+      },
+      { threshold: 0.5 },
+    ).observe(raiz);
+
+    // Marco de la ventana: el divisor y el asa se acotan a su borde superior e inferior, con la inclinación.
+    const ventana = raiz.querySelector<HTMLElement>('.capa-final .ventana');
+    let vTop = NaN;
+    let vAlto = NaN;
+    const medirMarco = () => {
+      if (!ventana) return;
+      const caja = raiz.getBoundingClientRect();
+      const v = ventana.getBoundingClientRect();
+      const top = Math.round((v.top - caja.top) * 10) / 10;
+      const alto = Math.round(v.height * 10) / 10;
+      if (top === vTop && alto === vAlto) return;
+      vTop = top;
+      vAlto = alto;
+      raiz.style.setProperty('--v-top', `${top}px`);
+      raiz.style.setProperty('--v-alto', `${alto}px`);
+    };
+    let enPantalla = false;
+    const bucle = () => {
+      if (!enPantalla) return;
+      medirMarco();
+      requestAnimationFrame(bucle);
+    };
+    new IntersectionObserver(([entrada]) => {
+      const antes = enPantalla;
+      enPantalla = entrada.isIntersecting;
+      if (enPantalla && !antes) bucle();
+    }).observe(raiz);
+
+    new ResizeObserver(pintar).observe(raiz);
+    pintar();
+    medirMarco();
+  });
+</script>

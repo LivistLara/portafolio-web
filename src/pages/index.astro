@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import FilaCaso from '../components/FilaCaso.astro';
-import CorazonPuntos from '../components/CorazonPuntos.astro';
-import MockupAgenda from '../components/MockupAgenda.astro';
+import MultitudHero from '../components/MultitudHero.astro';
+import ComparadorAgenda from '../components/ComparadorAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
 import OrbitaProceso from '../components/OrbitaProceso.astro';
+import EdicionTitular from '../components/EdicionTitular.astro';
+import CheckPapel from '../components/CheckPapel.astro';
 import { destacados } from '../data/casos';
 import { sitio } from '../data/sitio';
 
@@ -13,38 +15,36 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
 ---
 
 <Base>
-  <section class="pantalla relative overflow-x-clip">
-    <div class="contenedor relative pb-24 pt-16 sm:pt-24 lg:pb-36 lg:pt-32">
-      <div class="grid items-center gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div class="relative z-10">
-          <div class="entrada flex flex-wrap items-center gap-2">
-            <ul class="flex flex-wrap gap-2" aria-label="Rol">
-              {sitio.rol.map((parte) => <li class="etiqueta-tecnica rounded-none">{parte}</li>)}
-            </ul>
-          </div>
-          <h1 class="display entrada mt-8 max-w-[13ch] lg:text-[clamp(3.5rem,6.4vw,6rem)]" style="--retraso: 120ms">
-            Diseño productos de salud <span class="text-tinta/45">que la gente realmente usa.</span>
-            <span class="sr-only">{eco}</span>
-            <span
-              class="titular-eco max-w-[26ch] text-[clamp(1.375rem,2.8vw,2rem)] font-medium leading-[1.2] tracking-[-0.03em]"
-              data-tipeo={eco}
-              aria-hidden="true"
-            >
-              <span class="tipeo-escrito">{eco}</span><span class="caret"></span><span class="tipeo-resto"></span>
-            </span>
-          </h1>
+  <section class="relative overflow-x-clip pb-[var(--alto-multitud)]">
+    <div class="contenedor relative pb-[10.75rem] pt-10 sm:pt-14 lg:pt-14">
+      <!-- El texto va por encima de la multitud (z-10): el marco de edición y su barra tienen que seguir clicables. -->
+      <div class="relative z-10">
+        <div class="entrada flex flex-wrap items-center gap-2">
+          <ul class="flex flex-wrap gap-2" aria-label="Rol">
+            {sitio.rol.map((parte) => <li class="etiqueta-tecnica rounded-none">{parte}</li>)}
+          </ul>
         </div>
-        <div class="entrada -mx-5 sm:mx-0 lg:-my-16" style="--retraso: 320ms">
-          <CorazonPuntos />
-        </div>
+        <h1 class="display entrada mt-8 text-[clamp(3.625rem,calc(9.4vw_+_0.625rem),8.375rem)] lg:text-[clamp(4.125rem,calc(6.4vw_+_0.625rem),6.625rem)]" style="--retraso: 120ms">
+          <span data-titular-texto>Diseño productos de salud <span class="titular-acento">que la gente realmente usa.</span></span>
+          <span class="sr-only">{eco}</span>
+          <span
+            class="titular-eco text-[clamp(1.375rem,2.8vw,2rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:whitespace-nowrap"
+            data-tipeo={eco}
+            aria-hidden="true"
+          >
+            <span class="tipeo-escrito">{eco}</span><span class="caret"></span><span class="tipeo-resto"></span>
+          </span>
+        </h1>
+        <EdicionTitular />
       </div>
     </div>
+    <MultitudHero />
   </section>
 
-  <section class="pantalla banda border-y border-linea">
+  <section class="banda border-y border-linea">
     <div class="contenedor pb-24 pt-12 lg:pb-[var(--section-spacing)] lg:pt-16">
       <div class="reveal xl:-mx-10" style="--retraso: 120ms">
-        <MockupAgenda />
+        <ComparadorAgenda />
       </div>
       <ul class="mx-auto mt-12 flex max-w-[60rem] flex-wrap justify-center gap-x-9 gap-y-4 lg:mt-16" aria-label="La salud, entendida desde adentro">
         {
@@ -55,11 +55,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
             'El lenguaje de quien usa la pantalla',
           ].map((item, i) => (
             <li class="reveal flex items-center gap-2.5 text-[1rem] leading-snug" style={`--retraso: ${i * 90}ms`}>
-              <span class="grid size-6 flex-none place-items-center rounded-full bg-violeta/10 text-violeta" aria-hidden="true">
-                <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3.5 8.5l3 3 6-7" />
-                </svg>
-              </span>
+              <CheckPapel semilla={i + 1} />
               {item}
             </li>
           ))
@@ -68,11 +64,12 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
     </div>
   </section>
 
-  <section class="pantalla contenedor py-24 lg:py-10" aria-labelledby="titulo-proceso">
+  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-proceso">
     <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12">
-      <div>
-      <h2 id="titulo-proceso" class="etiqueta-tecnica etiqueta-tecnica-plana">Cómo trabajo</h2>
-      <ul class="mt-7 grid gap-5" aria-label="Cómo encaro cada iniciativa">
+      <!-- En mobile el div se disuelve (contents) y los checks bajan debajo de la órbita. -->
+      <div class="contents lg:block">
+      <h2 id="titulo-proceso" class="etiqueta-tecnica etiqueta-tecnica-plana justify-self-start">Cómo trabajo</h2>
+      <ul class="order-last grid gap-5 lg:order-none lg:mt-7" aria-label="Cómo encaro cada iniciativa">
         {
           [
             'De punta a punta, del research al handoff',
@@ -82,11 +79,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
             'Agentes, prototipos funcionales y automatizaciones',
           ].map((item, i) => (
             <li class="reveal flex items-start gap-3 text-[1.0625rem] leading-snug" style={`--retraso: ${i * 90}ms`}>
-              <span class="mt-px grid size-6 flex-none place-items-center rounded-full bg-violeta/10 text-violeta" aria-hidden="true">
-                <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3.5 8.5l3 3 6-7" />
-                </svg>
-              </span>
+              <CheckPapel semilla={i + 7} class="mt-px" />
               {item}
             </li>
           ))
@@ -99,7 +92,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
     </div>
   </section>
 
-  <section id="casos" class="seccion-encaje contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
+  <section id="casos" class="contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
     <h2 id="titulo-casos" class="etiqueta-tecnica etiqueta-tecnica-plana mb-8">Casos de estudio</h2>
     <ul class="grid gap-6">
       {destacados.map((caso) => <FilaCaso caso={caso} />)}
@@ -108,7 +101,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
 
   <Recomendaciones />
 
-  <section class="pantalla contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:py-[var(--section-spacing)]">
+  <section class="contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:py-[var(--section-spacing)]">
     <div class="reveal">
       <h2 class="subtitular">Lab</h2>
       <p class="mt-4 max-w-[52ch] text-tenue">

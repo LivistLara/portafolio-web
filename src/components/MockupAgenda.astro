@@ -3,6 +3,10 @@
 // Se diseña a 1040px de ancho y se escala entero al contenedor, así la composición no se rompe.
 // Secuencia en bucle: entra un turno nuevo, aparece la confirmación, un paciente pasa a Atendido.
 // Reduced motion: se muestra el estado final, quieto. Fuera de pantalla: se pausa.
+// variante="wireframe": misma geometría en blanco y negro, estática, para el comparador (ComparadorAgenda).
+
+const { variante = 'completa' } = Astro.props;
+const esWireframe = variante === 'wireframe';
 
 type Turno = {
   hora: string;
@@ -64,7 +68,13 @@ const conDisponibilidad = new Set([2, 3, 5, 9, 10, 12, 16, 17, 19, 23, 26, 30]);
 const llenos = new Set([4, 11, 18, 25]);
 ---
 
-<figure class="mockup" role="img" aria-label="Agenda de Vexta en vista Día: entra un turno nuevo y la recepción lo ve confirmado al instante.">
+<figure
+  class:list={['mockup', { wireframe: esWireframe }]}
+  role={esWireframe ? undefined : 'img'}
+  aria-label={esWireframe ? undefined : 'Agenda de Vexta en vista Día: entra un turno nuevo y la recepción lo ve confirmado al instante.'}
+  aria-hidden={esWireframe ? 'true' : undefined}
+  inert={esWireframe}
+>
   <div class="escala" aria-hidden="true">
     <div class="ventana">
       <div class="barra">
@@ -118,7 +128,7 @@ const llenos = new Set([4, 11, 18, 25]);
                 estados.map((e) => (
                   <li>
                     <span class="check" style={`--estado: var(--e-${e.id})`} />
-                    {e.nombre}
+                    <span class="txt">{e.nombre}</span>
                   </li>
                 ))
               }
@@ -149,7 +159,7 @@ const llenos = new Set([4, 11, 18, 25]);
             <div class="horas">{horas.map((h) => <span>{h}</span>)}</div>
             <div class="columna">
               {horas.map(() => <span class="celda" />)}
-              <div class="bloqueo" style="--fila: 4">Reunión de equipo</div>
+              <div class="bloqueo" style="--fila: 4"><span class="txt">Reunión de equipo</span></div>
               {
                 turnos.map((t) => (
                   <div
@@ -163,7 +173,7 @@ const llenos = new Set([4, 11, 18, 25]);
                       <span class="cobertura">{t.cobertura}</span>
                     </p>
                     <p class="linea-2">
-                      {t.motivo}, consultorio 2
+                      <span class="motivo">{t.motivo}, consultorio 2</span>
                       <span class="etiqueta-estado" data-etiqueta>
                         {estados.find((e) => e.id === t.estado)?.nombre}
                       </span>
@@ -1016,16 +1026,226 @@ const llenos = new Set([4, 11, 18, 25]);
   :global([data-theme='dark']) .mockup .logo {
     color: rgb(3 3 3);
   }
+
+  /* ══ Variante wireframe ══
+     Misma geometría que el mockup (para que calce bajo el divisor del comparador), pero en
+     trazo fino y barras grises: sin color, sin sombras, sin degradados, sin movimiento. */
+  .mockup.wireframe {
+    --w-trazo: rgb(var(--c-text) / 0.55);
+    --w-suave: rgb(var(--c-text) / 0.2);
+    --w-barra: rgb(var(--c-text) / 0.14);
+    --m-sup: rgb(var(--c-card));
+    --m-sup-2: rgb(var(--c-card));
+    --m-borde: var(--w-suave);
+  }
+  .mockup.wireframe,
+  .mockup.wireframe *,
+  .mockup.wireframe *::before,
+  .mockup.wireframe *::after {
+    transition: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Estructura: ventana, riel, panel */
+  .wireframe .ventana { border-color: var(--w-trazo); }
+  .wireframe .barra { border-bottom-color: var(--w-trazo); }
+  .wireframe .riel,
+  .wireframe .panel { border-right-color: var(--w-trazo); }
+  .wireframe .panel { background: transparent; }
+  .wireframe .semaforo i {
+    background: transparent;
+    border: 1px solid var(--w-trazo);
+  }
+  .wireframe .logo {
+    background: transparent;
+    color: transparent !important;
+    border: 1px solid var(--w-trazo);
+  }
+  .wireframe .icono {
+    background: transparent;
+    border: 1px solid var(--w-trazo);
+  }
+  .wireframe .icono svg { visibility: hidden; }
+  .wireframe .icono.activo {
+    background: transparent;
+    outline: 1px solid var(--w-trazo);
+    outline-offset: 2px;
+  }
+  .wireframe .avatar {
+    background: transparent;
+    color: transparent !important;
+    border: 1px solid var(--w-trazo);
+  }
+  .wireframe .prof {
+    background: transparent;
+    border-color: var(--w-trazo);
+  }
+  .wireframe .chevron { stroke: var(--w-trazo); }
+  .wireframe .prof-menu,
+  .wireframe .leyenda,
+  .wireframe .vista-semana { display: none; }
+
+  /* Rótulos estructurales: texto real en mono, chico */
+  .wireframe .rotulo,
+  .wireframe .cal-dia,
+  .wireframe .horas span {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: rgb(var(--c-text) / 0.6);
+  }
+  .wireframe .rotulo {
+    line-height: calc(10.5px * 1.35); /* alturas de línea del original, para que todo calce */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .wireframe .cal-dia { line-height: calc(9.5px * 1.35); }
+  .wireframe .fecha {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: calc(17px * 1.35); /* misma altura de línea que el título del mockup */
+    color: rgb(var(--c-text) / 0.85);
+  }
+  /* El ancho del título fija dónde arrancan las pestañas: se iguala al del mockup. */
+  .wireframe .cabecera > div:first-child { min-width: 193.6px; }
+
+  /* Todo el resto del texto: barras grises redondeadas del ancho aproximado del texto */
+  .wireframe :is(.panel-titulo, .miga, .url, .aviso-titulo, .aviso-detalle, .resumen > span, .presentismo .txt, .paciente, .cobertura, .linea-1 b, .motivo, .bloqueo .txt, .prof b, .prof small) {
+    color: transparent !important;
+    background: var(--w-barra);
+    clip-path: inset(0.36em 0 0.36em 0 round 99px);
+    text-decoration: none !important;
+  }
+  .wireframe :is(.panel-titulo, .miga, .prof b) { width: fit-content; }
+  .wireframe .prof small { display: inline-block; }
+  .wireframe .resumen b { color: transparent !important; }
+  .wireframe .paciente { background: rgb(var(--c-text) / 0.2); }
+
+  /* Calendario: cada número es una barrita chica; hoy va enmarcado */
+  .wireframe .cal-num {
+    background: transparent !important;
+    color: transparent !important;
+  }
+  .wireframe .cal-num::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 1px);
+    width: 9px;
+    height: 5px;
+    margin: -2.5px 0 0 -4.5px;
+    border-radius: 99px;
+    background: var(--w-barra);
+  }
+  .wireframe .cal-num.hoy {
+    outline: 1px solid var(--w-trazo);
+    outline-offset: -1px;
+  }
+  .wireframe .cal-num.libre::after { background: var(--w-trazo); }
+  .wireframe .cal-num.lleno::after {
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    background: transparent;
+    border: 1px solid var(--w-trazo);
+  }
+  .wireframe .check {
+    background: transparent;
+    border: 1px solid var(--w-trazo);
+    box-shadow: none;
+  }
+
+  /* Pestañas: control segmentado con barras adentro */
+  .wireframe .pestanas {
+    background: transparent;
+    outline: 1px solid var(--w-trazo);
+  }
+  .wireframe .pestanas span {
+    position: relative;
+    background: transparent;
+    color: transparent !important;
+  }
+  .wireframe .pestanas span::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 99px;
+    background: var(--w-barra);
+  }
+  .wireframe .pestanas .t-dia { outline: 1px solid var(--w-trazo); }
+
+  /* Grilla: turnos como cajas de trazo, estado como píldora vacía */
+  .wireframe .turno {
+    background: transparent;
+    border: 1px solid var(--w-trazo);
+    padding-left: 14px;
+  }
+  .wireframe .es-cancelado {
+    opacity: 1;
+    border-style: dashed;
+  }
+  .wireframe .bloqueo {
+    background: none;
+    border: 1px dashed var(--w-trazo);
+  }
+  .wireframe .etiqueta-estado {
+    position: relative;
+    padding: 0 7px;
+    margin: 0 -7px;
+    border-radius: 99px;
+    outline: 1px solid var(--w-trazo);
+    outline-offset: -1px;
+    color: transparent !important;
+  }
+  .wireframe .etiqueta-estado::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 99px;
+    background: var(--w-barra);
+  }
+  .wireframe .ahora { border-top: 1px dashed var(--w-trazo); }
+  .wireframe .ahora i { background: var(--w-trazo); }
+
+  /* Aviso flotante */
+  .wireframe .aviso {
+    background: rgb(var(--c-card));
+    border: 1px solid var(--w-trazo);
+  }
+  .wireframe .tilde {
+    border: 1px solid var(--w-trazo);
+    color: transparent;
+  }
+  .wireframe .tilde svg { visibility: hidden; }
 </style>
 
 <script>
-  const figura = document.querySelector<HTMLElement>('.mockup');
+  const figura = document.querySelector<HTMLElement>('.mockup:not(.wireframe)');
+  // Copias wireframe (comparador): comparten escala, layout compacto e inclinación, pero no se animan.
+  const gemelas = [...document.querySelectorAll<HTMLElement>('.mockup.wireframe')];
 
   if (figura) {
     const ajustar = () => {
       const compacto = figura.clientWidth < 700;
-      figura.classList.toggle('compacto', compacto);
-      figura.style.setProperty('--escala', String(Math.min(1.15, figura.clientWidth / (compacto ? 720 : 1040))));
+      const escala = String(Math.min(1.15, figura.clientWidth / (compacto ? 720 : 1040)));
+      for (const f of [figura, ...gemelas]) {
+        f.classList.toggle('compacto', compacto);
+        f.style.setProperty('--escala', escala);
+      }
+      // El comparador acota su divisor al marco de la ventana (que arranca 24px abajo, a escala).
+      figura.closest<HTMLElement>('[data-comparador]')?.style.setProperty('--escala', escala);
     };
     ajustar();
     new ResizeObserver(ajustar).observe(figura);
@@ -1045,7 +1265,7 @@ const llenos = new Set([4, 11, 18, 25]);
       const paso = () => {
         actual += (objetivo - actual) * 0.07;
         if (Math.abs(objetivo - actual) < 0.001) actual = objetivo;
-        figura.style.setProperty('--avance', actual.toFixed(4));
+        for (const f of [figura, ...gemelas]) f.style.setProperty('--avance', actual.toFixed(4));
         if (actual !== objetivo) requestAnimationFrame(paso);
         else animando = false;
       };
@@ -1059,7 +1279,7 @@ const llenos = new Set([4, 11, 18, 25]);
       addEventListener('resize', pedir);
       medir();
       actual = objetivo;
-      figura.style.setProperty('--avance', actual.toFixed(4));
+      for (const f of [figura, ...gemelas]) f.style.setProperty('--avance', actual.toFixed(4));
     }
 
     const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;

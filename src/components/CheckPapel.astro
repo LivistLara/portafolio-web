@@ -1,0 +1,55 @@
+---
+// Marca de check sobre un disquito de papel recortado (mismo corte que el núcleo de la órbita).
+// La semilla cambia el recorte, así una lista no repite siempre el mismo círculo.
+import { disco } from '../lib/papel';
+
+interface Props {
+  semilla?: number;
+  class?: string;
+}
+
+const { semilla = 1, class: clase } = Astro.props;
+const d = disco(semilla * 13 + 3, 84, 0.22);
+---
+
+<span class:list={['check-papel', clase]} aria-hidden="true">
+  <svg class="hoja" viewBox="0 0 200 200"><path d={d} /></svg>
+  <svg class="tilde" viewBox="0 0 200 200"><path d="M62 106l28 28 52-64" /></svg>
+</span>
+
+<style>
+  .check-papel {
+    --sombra-papel: rgb(40 20 90 / 0.3);
+    position: relative;
+    display: block;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  /* Oscuro: sobre casi negro la sombra no se ve, así que el recorte se lee por el tono (más violeta)
+     y por un filo de luz arriba a la izquierda, como el canto del papel. */
+  :global([data-theme='dark']) .check-papel {
+    --sombra-papel: rgb(0 0 0 / 0.9);
+    --tono-hoja: color-mix(in oklab, rgb(var(--c-violet)) 30%, rgb(var(--c-bg)));
+    --filo: rgb(var(--c-violet) / 0.55);
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  /* La sombra va en el <svg> y no en el path: así se mide en px de pantalla, no en unidades del viewBox. */
+  .hoja {
+    fill: var(--tono-hoja, color-mix(in oklab, rgb(var(--c-violet)) 16%, rgb(var(--c-bg))));
+    filter: drop-shadow(-0.6px -0.6px 0 var(--filo, transparent)) drop-shadow(1px 1.5px 0.5px var(--sombra-papel));
+  }
+  .tilde path {
+    fill: none;
+    stroke: rgb(var(--c-violet));
+    stroke-width: 20;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
