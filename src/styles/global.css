@@ -348,6 +348,36 @@
     transform: scale(1.5) rotate(90deg);
   }
 
+  /* Rótulo apoyado sobre el borde superior del marco: tapa la línea con el fondo. */
+  .rotulo-borde {
+    position: absolute;
+    top: 0;
+    left: clamp(1rem, 4vw, 3.5rem);
+    z-index: 1;
+    transform: translateY(-50%);
+    background: rgb(var(--c-bg));
+    pointer-events: none;
+  }
+
+  /* ── Marco de demo: contenedor con crosshairs en las esquinas (como las tarjetas) ── */
+  .marco-demo {
+    position: relative;
+    padding: clamp(1rem, 4vw, 3.5rem);
+    border: 1px solid var(--ui-border);
+    background-color: rgb(var(--c-card) / 0.4);
+    transition: border-color 0.4s var(--ease);
+  }
+
+  .marco-demo:hover,
+  .marco-demo:focus-within {
+    border-color: var(--ui-border-hover);
+  }
+
+  .marco-demo:hover .crosshair,
+  .marco-demo:focus-within .crosshair {
+    transform: scale(1.5) rotate(90deg);
+  }
+
   /* ── Fondo de página: degradé + grilla 80px, fijos; el contenido se desplaza encima ── */
   .fondo-pagina {
     position: fixed;
@@ -422,6 +452,14 @@
     color: transparent;
   }
 
+  /* Eco del hero: texto slate sutil con el caret coral de escritura, siempre visible. */
+  .titular-eco.eco-slate {
+    color: var(--color-slate-400);
+  }
+  .eco-slate .caret {
+    background: rgb(var(--c-accent));
+  }
+
   /* ── Entradas: solo si hay JS y la persona no pidió menos movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
     .js .entrada {
@@ -462,6 +500,12 @@
 
     .caret {
       display: none;
+    }
+
+    /* Con menos movimiento el caret del hero queda fijo, sin titilar. */
+    .eco-slate .caret {
+      display: inline-block;
+      animation: none;
     }
 
     .tipeo-resto {

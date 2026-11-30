@@ -7,8 +7,8 @@
 // el texto con un Range. El texto editable se marca con [data-titular-texto] y la frase de acento con
 // .titular-acento. Va dentro de un contenedor con position: relative.
 const rellenos = [
-  { id: 'tenue', nombre: 'Tenue', valor: 'rgb(var(--c-text) / 0.45)' },
   { id: 'violeta', nombre: 'Violeta', valor: 'rgb(var(--c-violet))' },
+  { id: 'tenue', nombre: 'Tenue', valor: 'rgb(var(--c-text) / 0.45)' },
   { id: 'tinta', nombre: 'Tinta', valor: 'rgb(var(--c-text))' },
 ];
 const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
@@ -259,7 +259,7 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
     color: currentColor;
   }
   :global(.titular-acento) {
-    color: var(--relleno-acento, rgb(var(--c-text) / 0.45));
+    color: var(--relleno-acento, rgb(var(--c-violet)));
     transition: color 0.4s var(--ease);
   }
 
