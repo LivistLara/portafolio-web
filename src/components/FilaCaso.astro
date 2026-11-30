@@ -1,29 +1,102 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import type { Destacado } from '../data/casos';
+import { galerias } from '../data/capturas';
 
 interface Props {
   caso: Destacado;
+  // Posición en el bento (solo desde lg). Sin variante, la tarjeta se comporta como antes.
+  variante?: 'ancha' | 'alta' | 'chica';
 }
 
-const { caso } = Astro.props;
+const { caso, variante } = Astro.props;
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/casos/**/*.png', { eager: true });
+const portada = galerias[caso.slug]?.portada;
+const imagenPortada = portada ? archivos[`../assets/casos/${caso.slug}/${portada.archivo}.png`]?.default : undefined;
+
+// El <li> es el item de la grilla: ahí va la ubicación.
+const ubicacion = {
+  ancha: 'lg:col-span-2 lg:col-start-1 lg:row-start-1',
+  alta: 'lg:col-start-3 lg:row-span-2 lg:row-start-1',
+  chica: '',
+}[variante ?? 'chica'];
+const celdaChica = caso.slug === 'web-institucional' ? 'lg:col-start-1 lg:row-start-2' : 'lg:col-start-2 lg:row-start-2';
+const li = variante === 'chica' ? celdaChica : variante ? ubicacion : '';
+
+// Layout de la tarjeta desde lg.
+const tarjeta = {
+  ancha: 'lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 lg:p-8',
+  alta: 'lg:flex lg:h-full lg:flex-col lg:gap-y-0 lg:p-8',
+  chica: 'lg:flex lg:h-full lg:flex-col lg:gap-y-0 lg:p-7',
+  base: 'lg:grid-cols-[minmax(0,1fr)_19rem]',
+}[variante ?? 'base'];
+
+const gancho = {
+  ancha: 'lg:text-[2rem]',
+  alta: 'lg:text-[1.75rem]',
+  chica: 'lg:text-[1.5rem]',
+  base: '',
+}[variante ?? 'base'];
+
+// alta y chica: el texto "se aplana" para que la métrica y el enlace sean hermanos en la columna.
+const texto = variante === 'alta' || variante === 'chica' ? 'lg:contents' : '';
+const resumen = variante === 'chica' ? 'lg:hidden' : variante === 'alta' ? 'lg:line-clamp-4' : 'lg:line-clamp-3';
+const enlace = variante === 'alta' || variante === 'chica' ? 'lg:order-last lg:mt-auto lg:self-start lg:pt-6' : '';
+const metricas = {
+  ancha: 'lg:pb-0',
+  alta: 'lg:mt-6 lg:self-stretch',
+  chica: 'lg:mt-5 lg:self-stretch lg:[&>li:nth-child(n+2)]:hidden',
+  base: 'lg:pb-1',
+}[variante ?? 'base'];
+const sizes = {
+  ancha: '(min-width: 1024px) 40rem, 100vw',
+  alta: '(min-width: 1024px) 24rem, 100vw',
+  chica: '(min-width: 1024px) 24rem, 100vw',
+  base: '(min-width: 1024px) 40rem, 100vw',
+}[variante ?? 'base'];
 ---
 
-<li class="reveal">
+<li class:list={['reveal', li]}>
   <a
     href={`/casos/${caso.slug}/`}
-    class="tarjeta-estructural group grid gap-x-12 gap-y-6 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_19rem]"
+    class:list={['tarjeta-estructural group isolate grid gap-x-12 gap-y-6 p-6 sm:p-10', tarjeta]}
   >
     <span class="crosshair crosshair-ai" aria-hidden="true"></span>
     <span class="crosshair crosshair-ad" aria-hidden="true"></span>
     <span class="crosshair crosshair-bi" aria-hidden="true"></span>
     <span class="crosshair crosshair-bd" aria-hidden="true"></span>
-    <div>
-      <p class="etiqueta-tecnica">{caso.contexto}</p>
-      <h3 class="mt-5 text-[clamp(1.75rem,3.6vw,2.5rem)] font-semibold leading-[1.04] tracking-[-0.045em] text-balance">
+    {
+      imagenPortada ? (
+        <span class="portada-tarjeta" aria-hidden="true">
+          <Image
+            src={imagenPortada}
+            alt=""
+            aria-hidden="true"
+            widths={[600, 900]}
+            sizes={sizes}
+            loading="lazy"
+            decoding="async"
+            class="portada-tarjeta-img"
+          />
+        </span>
+      ) : (
+        <span class="portada-tarjeta portada-tarjeta-vacia" aria-hidden="true" />
+      )
+    }
+    <div class:list={[texto]}>
+      <p class="etiqueta-tecnica self-start">{caso.contexto}</p>
+      <h3
+        class:list={[
+          'mt-5 text-[clamp(1.75rem,3.6vw,2.5rem)] font-semibold leading-[1.04] tracking-[-0.045em] text-balance',
+          gancho,
+        ]}
+      >
         {caso.gancho}
       </h3>
-      <p class="mt-4 max-w-[58ch] text-tenue">{caso.resumen}</p>
-      <p class="mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-medium text-violeta">
+      <p class:list={['mt-4 max-w-[58ch] text-tenue', resumen]}>{caso.resumen}</p>
+      <p class:list={['mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-medium text-violeta', enlace]}>
         Leer el caso
         <svg
           class="size-4 transition-transform duration-300 group-hover:translate-x-1"
@@ -37,7 +110,7 @@ const { caso } = Astro.props;
         </svg>
       </p>
     </div>
-    <ul class="flex flex-col gap-3 self-end text-[0.9375rem] leading-snug lg:pb-1">
+    <ul class:list={['flex flex-col gap-3 self-end text-[0.9375rem] leading-snug', metricas]}>
       {
         caso.metricas.map((metrica) => (
           <li class="border-t border-linea pt-3">

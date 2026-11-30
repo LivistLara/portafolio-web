@@ -3,9 +3,9 @@
 // cada una proyecta una sombra corta sobre la de atrás. Las crestas se generan al compilar
 // (desplazamiento de punto medio con semilla fija), así que el SVG es estático y liviano.
 import { sitio } from '../data/sitio';
+import { perfil } from '../lib/papel';
 
 const { email, linkedin } = sitio.contacto;
-const anio = new Date().getFullYear();
 
 const ANCHO = 1440;
 const ALTO = 420;
@@ -13,28 +13,9 @@ const ALTO = 420;
 type Pico = { x: number; alto: number; ancho: number };
 type Capa = { semilla: number; base: number; amplitud: number; picos: Pico[]; tinte: number; facetas?: number[] };
 
-function azar(semilla: number) {
-  let s = semilla;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
 function cresta({ semilla, base, amplitud, picos }: Capa) {
-  const r = azar(semilla);
-  const n = 128;
-  const h = new Array(n + 1).fill(0);
-  h[0] = (r() - 0.5) * amplitud * 0.5;
-  h[n] = (r() - 0.5) * amplitud * 0.5;
-  let paso = n;
-  let escala = amplitud;
-  while (paso > 1) {
-    const medio = paso / 2;
-    for (let i = medio; i < n; i += paso) h[i] = (h[i - medio] + h[i + medio]) / 2 + (r() - 0.5) * escala;
-    escala *= 0.6;
-    paso = medio;
-  }
+  const h = perfil(semilla, amplitud);
+  const n = h.length - 1;
   const puntos = h.map((v, i) => {
     const x = (i / n) * ANCHO;
     let y = base - v;
@@ -73,6 +54,24 @@ const capas: Capa[] = [
   { semilla: 67, base: 414, amplitud: 36, tinte: 100, picos: [{ x: 700, alto: 46, ancho: 300 }, { x: 1380, alto: 40, ancho: 120 }] },
 ];
 
+// Loma lejana: sube por detrás del texto del pie hasta el final de la sección anterior,
+// así la cordillera arranca antes y el pie no queda como un bloque pegado abajo.
+const lejana = (() => {
+  const h = perfil(83, 80);
+  const n = h.length - 1;
+  // Dos lomas suaves de base, picos angulosos encima (como los de la cordillera) y el corte irregular.
+  const loma = (x: number, c: number, a: number, w: number) => a * Math.exp(-(((x - c) / w) ** 2));
+  const pico = (x: number, c: number, a: number, w: number) => a * Math.max(0, 1 - Math.abs(x - c) / w);
+  const pts = h.map((v, i) => {
+    const x = (i / n) * ANCHO;
+    const y =
+      108 - v * 0.6 - loma(x, 330, 40, 300) - loma(x, 1080, 26, 260) -
+      pico(x, 250, 34, 110) - pico(x, 470, 20, 80) - pico(x, 760, 16, 90) - pico(x, 1010, 30, 120) - pico(x, 1320, 22, 90);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  return `M0,121 L${pts.join(' L')} L${ANCHO},121 Z`;
+})();
+
 const dibujo = capas.map((capa) => {
   const { d, puntos } = cresta(capa);
   return {
@@ -83,32 +82,51 @@ const dibujo = capas.map((capa) => {
 });
 ---
 
-<footer class="pie mt-24">
-  <div class="contenedor flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-10 text-[0.9375rem]">
-    <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
-      <a href="/" class="font-semibold tracking-[-0.02em]">{sitio.nombre}</a>
+<footer class="pie mt-16">
+  <div class="lejana" aria-hidden="true">
+    <svg viewBox={`0 0 ${ANCHO} 120`} preserveAspectRatio="none"><path d={lejana} /></svg>
+  </div>
+  <!-- Contacto: el enlace "Contacto" del menú ancla acá. Titular grande a la izquierda, botones a la derecha. -->
+  <section
+    id="contacto"
+    tabindex="-1"
+    class="contenedor flex flex-col gap-8 pb-10 pt-4 outline-none lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-6"
+    aria-labelledby="titulo-contacto"
+  >
+    <div>
+      <p class="etiqueta-tecnica etiqueta-tecnica-plana">Contacto</p>
+      <h2
+        id="titulo-contacto"
+        class="mt-4 max-w-[14ch] text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-[0.98] tracking-[-0.05em] text-balance"
+      >
+        ¿Hablamos de tu próximo producto?
+      </h2>
+    </div>
+    <div class="flex flex-wrap gap-3 lg:flex-none">
       {
-        linkedin && (
-          <a href={linkedin} class="inline-flex items-center gap-1.5 text-tenue transition-colors hover:text-violeta">
-            Hablemos en LinkedIn
-            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"></path>
+        email && (
+          <a href={`mailto:${email}`} class="boton gap-2">
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"></rect>
+              <path d="m2.25 4 5.75 4.5L13.75 4"></path>
             </svg>
+            Escríbeme
           </a>
         )
       }
       {
-        email && (
-          <a href={`mailto:${email}`} class="text-tenue transition-colors hover:text-violeta">
-            {email}
+        linkedin && (
+          <a href={linkedin} class="boton boton-secundario gap-1.5" target="_blank" rel="noopener noreferrer">
+            LinkedIn
+            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"></path>
+            </svg>
+            <span class="sr-only">(se abre en una pestaña nueva)</span>
           </a>
         )
       }
     </div>
-    <p class="text-tenue">
-      Diseñado y construido por <span class="font-semibold text-tinta">{sitio.nombre}</span>, {anio}
-    </p>
-  </div>
+  </section>
 
   <svg class="cordillera" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -138,6 +156,42 @@ const dibujo = capas.map((capa) => {
 <style>
   .pie {
     --sombra-papel: rgb(40 20 90 / 0.22);
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Detrás del texto: arranca 9rem por encima del pie y queda tapada abajo por la cordillera. */
+  .lejana {
+    --tono: color-mix(in oklab, rgb(var(--c-violet)) 6%, rgb(var(--c-bg)));
+    position: absolute;
+    inset: -9rem 0 0;
+    z-index: -1;
+    display: grid;
+    grid-template-rows: 7.5rem 1fr;
+    filter: drop-shadow(0 -2px 3px var(--sombra-papel));
+    pointer-events: none;
+  }
+  /* Oscuro: la sombra no se ve sobre casi negro; la loma se despega solo por tono. */
+  :global([data-theme='dark']) .lejana {
+    --tono: color-mix(in oklab, rgb(var(--c-violet)) 10%, rgb(var(--c-bg)));
+  }
+  /* Desktop: la loma sube más para asomar por el borde inferior de la sección anterior
+     (pasa por detrás del contenido: main va encima). */
+  @media (min-width: 64rem) {
+    .lejana {
+      inset: -15rem 0 0;
+    }
+  }
+  .lejana svg {
+    display: block;
+    width: 100%;
+    height: 7.5rem;
+    overflow: visible;
+    fill: var(--tono);
+  }
+  .lejana::after {
+    content: '';
+    background: var(--tono);
   }
   :global([data-theme='dark']) .pie {
     --sombra-papel: rgb(0 0 0 / 0.7);

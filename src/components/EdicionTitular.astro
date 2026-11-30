@@ -1,0 +1,483 @@
+---
+// Titular editable, al estilo de una herramienta de diseño: al pasar el mouse aparece el contorno con la etiqueta
+// "Hacé clic para editar"; al hacer clic el marco sale desde el punto del clic y se ajusta al texto, con tiradores,
+// la medida en px y una barra con el relleno de la segunda frase y "Listo". Nada se guarda: al recargar vuelve.
+//
+// La interfaz vive fuera del <h1> (un botón adentro ensuciaría el nombre del encabezado) y se posiciona midiendo
+// el texto con un Range. El texto editable se marca con [data-titular-texto] y la frase de acento con
+// .titular-acento. Va dentro de un contenedor con position: relative.
+const rellenos = [
+  { id: 'violeta', nombre: 'Violeta', valor: 'rgb(var(--c-violet))' },
+  { id: 'tenue', nombre: 'Tenue', valor: 'rgb(var(--c-text) / 0.45)' },
+  { id: 'tinta', nombre: 'Tinta', valor: 'rgb(var(--c-text))' },
+];
+const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
+---
+
+<div class="edicion" data-edicion>
+  <button type="button" class="edicion-disparador" aria-label="Editar el titular">
+    <span class="edicion-etiqueta" aria-hidden="true">Hacé clic para editar</span>
+  </button>
+
+  <div class="edicion-marco" aria-hidden="true" hidden>
+    {tiradores.map((t) => <span class={`tirador tirador-${t}`} />)}
+    <span class="edicion-medida"></span>
+  </div>
+
+  <div class="edicion-barra" role="toolbar" aria-label="Edición del titular" hidden>
+    <span class="edicion-rotulo">Relleno</span>
+    <span class="edicion-colores" role="radiogroup" aria-label="Color de la segunda frase">
+      {
+        rellenos.map((r, i) => (
+          <button
+            type="button"
+            role="radio"
+            class="muestra"
+            aria-label={r.nombre}
+            aria-checked={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-valor={r.valor}
+            style={`--muestra: ${r.valor}`}
+          />
+        ))
+      }
+    </span>
+    <span class="edicion-separador" aria-hidden="true"></span>
+    <button type="button" class="edicion-listo">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+      Listo
+    </button>
+  </div>
+</div>
+
+<style>
+  .edicion {
+    --x: 0px;
+    --y: 0px;
+    --w: 0px;
+    --h: 0px;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    z-index: 20;
+    pointer-events: none;
+    font-family: var(--font-sans);
+    letter-spacing: normal;
+  }
+
+  /* ── Reposo: el botón cubre el titular; al pasar o enfocar, contorno y etiqueta ── */
+  .edicion-disparador {
+    position: absolute;
+    inset: -0.75rem;
+    pointer-events: auto;
+    cursor: text;
+    border: 1px solid transparent;
+    border-radius: 0.125rem;
+    transition: border-color 0.2s var(--ease);
+  }
+  .edicion-etiqueta {
+    position: absolute;
+    left: -1px;
+    bottom: calc(100% + 0.375rem);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: rgb(var(--c-bg));
+    background: rgb(var(--c-violet));
+    opacity: 0;
+    transition: opacity 0.2s var(--ease);
+  }
+  @media (hover: hover) {
+    .edicion-disparador:hover {
+      border-color: rgb(var(--c-violet) / 0.7);
+    }
+    .edicion-disparador:hover .edicion-etiqueta {
+      opacity: 1;
+    }
+  }
+  .edicion-disparador:focus-visible {
+    outline: none;
+    border-color: rgb(var(--c-violet));
+  }
+  .edicion-disparador:focus-visible .edicion-etiqueta {
+    opacity: 1;
+  }
+  .edicion.editando .edicion-disparador {
+    display: none;
+  }
+
+  /* ── Edición: el marco con tiradores ── */
+  .edicion-marco {
+    position: absolute;
+    left: -0.75rem;
+    top: -0.75rem;
+    width: calc(100% + 1.5rem);
+    height: calc(100% + 1.5rem);
+    border: 1px solid rgb(var(--c-violet));
+    transition:
+      left 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
+      top 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
+      width 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
+      height 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
+      opacity 0.2s var(--ease);
+  }
+  .edicion-marco.despegando {
+    transition: none;
+    opacity: 0.4;
+  }
+  .tirador {
+    position: absolute;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0 0 -0.25rem;
+    background: rgb(var(--c-card));
+    border: 1px solid rgb(var(--c-violet));
+  }
+  .tirador-ai { left: 0; top: 0; }
+  .tirador-ac { left: 50%; top: 0; }
+  .tirador-ad { left: 100%; top: 0; }
+  .tirador-mi { left: 0; top: 50%; }
+  .tirador-md { left: 100%; top: 50%; }
+  .tirador-bi { left: 0; top: 100%; }
+  .tirador-bc { left: 50%; top: 100%; }
+  .tirador-bd { left: 100%; top: 100%; }
+
+  .edicion-medida {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.625rem);
+    transform: translateX(-50%);
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--c-bg));
+    background: rgb(var(--c-violet));
+  }
+
+  /* ── Barra: relleno y Listo, arriba del marco ── */
+  .edicion-barra {
+    position: absolute;
+    left: -0.75rem;
+    bottom: calc(100% + 1.75rem);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+    pointer-events: auto;
+    white-space: nowrap;
+    background: rgb(var(--c-card));
+    border: 1px solid var(--ui-border-hover);
+    border-radius: 0.75rem;
+    box-shadow: 0 18px 40px -18px rgb(var(--c-violet) / 0.45);
+    animation: barraEntra 0.25s 0.12s var(--ease-spring) backwards;
+  }
+  .edicion-barra[hidden],
+  .edicion-marco[hidden] {
+    display: none;
+  }
+  .edicion-rotulo {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgb(var(--c-dim));
+  }
+  .edicion-colores {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .muestra {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .muestra::after {
+    content: '';
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 999px;
+    background: var(--muestra);
+    box-shadow: inset 0 0 0 1px var(--ui-border);
+  }
+  .muestra[aria-checked='true'] {
+    box-shadow: inset 0 0 0 1px rgb(var(--c-text) / 0.8);
+  }
+  .muestra:focus-visible,
+  .edicion-listo:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 2px;
+  }
+  .edicion-separador {
+    width: 1px;
+    height: 1.25rem;
+    background: var(--ui-border-hover);
+  }
+  .edicion-listo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 1.75rem;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgb(var(--c-bg));
+    background: rgb(var(--c-violet));
+    cursor: pointer;
+  }
+  .edicion-listo svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* El texto que se edita (vive en el <h1>, por eso :global). */
+  :global([data-titular-texto]) {
+    caret-color: rgb(var(--c-violet));
+    outline: none;
+  }
+  /* Selección: violeta translúcido y el texto conserva su color (tinta o acento). El ::selection global
+     es coral opaco con texto de contraste y volvía idénticas las dos frases. */
+  :global([data-titular-texto]::selection),
+  :global([data-titular-texto] *::selection) {
+    background: rgb(var(--c-violet) / 0.28);
+    color: currentColor;
+  }
+  :global(.titular-acento) {
+    color: var(--relleno-acento, rgb(var(--c-violet)));
+    transition: color 0.4s var(--ease);
+  }
+
+  @keyframes barraEntra {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .edicion-marco,
+    .edicion-barra,
+    :global(.titular-acento) {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const edicion = document.querySelector<HTMLElement>('[data-edicion]');
+  const texto = document.querySelector<HTMLElement>('[data-titular-texto]');
+  const contenedor = edicion?.offsetParent as HTMLElement | null;
+
+  if (edicion && texto && contenedor) {
+    const disparador = edicion.querySelector<HTMLButtonElement>('.edicion-disparador')!;
+    const marco = edicion.querySelector<HTMLElement>('.edicion-marco')!;
+    const medida = edicion.querySelector<HTMLElement>('.edicion-medida')!;
+    const barra = edicion.querySelector<HTMLElement>('.edicion-barra')!;
+    const listo = edicion.querySelector<HTMLButtonElement>('.edicion-listo')!;
+    const muestras = [...edicion.querySelectorAll<HTMLButtonElement>('.muestra')];
+    const original = texto.innerHTML;
+    const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let editando = false;
+
+    // Caja ajustada al texto (unión de las líneas), relativa al contenedor.
+    const ubicar = () => {
+      const rango = document.createRange();
+      rango.selectNodeContents(texto);
+      const r = rango.getBoundingClientRect();
+      const c = contenedor.getBoundingClientRect();
+      if (!r.width) return;
+      edicion.style.setProperty('--x', `${r.left - c.left}px`);
+      edicion.style.setProperty('--y', `${r.top - c.top}px`);
+      edicion.style.setProperty('--w', `${r.width}px`);
+      edicion.style.setProperty('--h', `${r.height}px`);
+      medida.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+    };
+
+    ubicar();
+    document.fonts?.ready.then(ubicar);
+    addEventListener('resize', ubicar);
+    texto.closest('h1')?.addEventListener('animationend', ubicar);
+    new ResizeObserver(ubicar).observe(contenedor);
+
+    const empezar = (origen: { x: number; y: number } | null, enfocar = true) => {
+      if (editando) return;
+      editando = true;
+      ubicar();
+      edicion.classList.add('editando');
+      marco.hidden = false;
+      barra.hidden = false;
+
+      // El marco sale de un cuadradito en el punto del clic y se ajusta al texto.
+      if (origen && !menosMovimiento) {
+        marco.classList.add('despegando');
+        Object.assign(marco.style, {
+          left: `${origen.x - 10}px`,
+          top: `${origen.y - 10}px`,
+          width: '20px',
+          height: '20px',
+        });
+        void marco.offsetWidth;
+        marco.classList.remove('despegando');
+        marco.removeAttribute('style');
+      }
+
+      // Apertura automática: solo el marco y la barra. El texto se vuelve editable recién con un clic,
+      // así un lector de pantalla sigue anunciando el titular y nadie lo edita sin querer.
+      if (!enfocar) return;
+      try {
+        texto.contentEditable = 'plaintext-only';
+      } catch {
+        texto.contentEditable = 'true';
+      }
+      texto.spellcheck = false;
+      texto.setAttribute('role', 'textbox');
+      texto.setAttribute('aria-label', 'Titular');
+      // Apertura automática: se muestra el marco y la barra sin tomar el foco (no abre el teclado en mobile
+      // ni le roba el foco a quien ya está navegando). El primer clic en el texto ya escribe.
+      texto.focus({ preventScroll: true });
+      // Cursor en el punto del clic (como en una herramienta de diseño), sin seleccionar todo: la selección
+      // pintaba bloques sólidos que tapaban la diferencia entre la tinta y el acento. Sin punto, al final.
+      const sel = getSelection();
+      let rango: Range | null = null;
+      if (origen) {
+        const px = origen.x + edicion.getBoundingClientRect().left;
+        const py = origen.y + edicion.getBoundingClientRect().top;
+        const pos = document.caretPositionFromPoint?.(px, py);
+        if (pos) {
+          rango = document.createRange();
+          rango.setStart(pos.offsetNode, pos.offset);
+        } else rango = document.caretRangeFromPoint?.(px, py) ?? null;
+        if (rango && !texto.contains(rango.startContainer)) rango = null;
+      }
+      if (!rango) {
+        rango = document.createRange();
+        rango.selectNodeContents(texto);
+        rango.collapse(false);
+      }
+      rango.collapse(true);
+      sel?.removeAllRanges();
+      sel?.addRange(rango);
+    };
+
+    const terminar = (devolverFoco: boolean) => {
+      if (!editando) return;
+      editando = false;
+      texto.contentEditable = 'false';
+      texto.removeAttribute('contenteditable');
+      texto.removeAttribute('role');
+      texto.removeAttribute('aria-label');
+      // Vacío vuelve a lo que había. Si se borró la frase de acento, la segunda mitad de las palabras
+      // vuelve a serlo (como el original: afirmación + remate), así el Relleno sigue teniendo dónde actuar.
+      const escrito = texto.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+      if (!escrito) texto.innerHTML = original;
+      else if (!texto.querySelector('.titular-acento')) {
+        const palabras = escrito.split(' ');
+        const corte = Math.ceil(palabras.length / 2);
+        const acento = document.createElement('span');
+        acento.className = 'titular-acento';
+        acento.textContent = palabras.slice(corte).join(' ');
+        texto.replaceChildren(palabras.slice(0, corte).join(' ') + (acento.textContent ? ' ' : ''), acento);
+      }
+      getSelection()?.removeAllRanges();
+      edicion.classList.remove('editando');
+      marco.hidden = true;
+      barra.hidden = true;
+      ubicar();
+      if (devolverFoco) disparador.focus({ preventScroll: true });
+    };
+
+    disparador.addEventListener('click', (e) => {
+      const r = edicion.getBoundingClientRect();
+      // Un clic de teclado no tiene posición (detail 0): el marco arranca desde el centro.
+      empezar(e.detail > 0 ? { x: e.clientX - r.left, y: e.clientY - r.top } : null);
+    });
+
+    // A los 2 s el editor se despliega solo, una vez, para mostrar que el titular se puede editar.
+    // Solo si la persona no interactuó todavía, la pestaña está visible y el hero sigue a la vista.
+    let interactuo = false;
+    ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => (interactuo = true), { once: true, capture: true }));
+    setTimeout(() => {
+      if (editando || interactuo || document.visibilityState !== 'visible') return;
+      const r = edicion.getBoundingClientRect();
+      const caja = texto.getBoundingClientRect();
+      if (caja.bottom < 0 || caja.top > innerHeight) return;
+      empezar({ x: caja.left - r.left + caja.width / 2, y: caja.top - r.top + caja.height / 2 }, false);
+    }, 2000);
+
+    // Si el editor se abrió solo, el primer clic en el texto lo vuelve editable y pone el cursor ahí.
+    texto.addEventListener('pointerdown', (e) => {
+      if (!editando || texto.isContentEditable) return;
+      const r = edicion.getBoundingClientRect();
+      editando = false;
+      empezar({ x: e.clientX - r.left, y: e.clientY - r.top });
+    });
+
+    texto.addEventListener('input', ubicar);
+    texto.addEventListener('keydown', (e) => {
+      if (!editando) return;
+      // Mientras se compone una letra (acentos con tecla muerta, IME), Enter confirma la letra: no cierra.
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        terminar(true);
+      }
+    });
+
+    // Las muestras y Listo no le sacan el foco al texto.
+    [...muestras, listo].forEach((b) => b.addEventListener('pointerdown', (e) => e.preventDefault()));
+    listo.addEventListener('click', () => terminar(true));
+
+    const elegir = (i: number) => {
+      muestras.forEach((m, j) => {
+        m.setAttribute('aria-checked', String(i === j));
+        m.tabIndex = i === j ? 0 : -1;
+      });
+      texto.style.setProperty('--relleno-acento', muestras[i].dataset.valor ?? '');
+      // Con todo seleccionado, el resaltado de selección tapa el color: se deja el cursor al final.
+      const sel = getSelection();
+      if (sel && !sel.isCollapsed && texto.contains(sel.anchorNode)) sel.collapseToEnd();
+    };
+    muestras.forEach((m, i) => {
+      m.addEventListener('click', () => elegir(i));
+      m.addEventListener('keydown', (e) => {
+        const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!paso) return;
+        e.preventDefault();
+        const j = (i + paso + muestras.length) % muestras.length;
+        elegir(j);
+        muestras[j].focus();
+      });
+    });
+
+    // Un clic en cualquier otro lado termina la edición; Tab hacia afuera también.
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const t = e.target as Node;
+        if (editando && !edicion.contains(t) && !texto.contains(t)) terminar(false);
+      },
+      true,
+    );
+    texto.addEventListener('blur', (e) => {
+      const hacia = e.relatedTarget as Node | null;
+      if (editando && hacia && !edicion.contains(hacia)) terminar(false);
+    });
+  }
+</script>

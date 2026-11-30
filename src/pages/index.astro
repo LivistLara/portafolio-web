@@ -1,130 +1,101 @@
 ---
 import Base from '../layouts/Base.astro';
 import FilaCaso from '../components/FilaCaso.astro';
-import CorazonPuntos from '../components/CorazonPuntos.astro';
-import MockupAgenda from '../components/MockupAgenda.astro';
+import MultitudHero from '../components/MultitudHero.astro';
+import ComparadorAgenda from '../components/ComparadorAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
+import Laboratorios from '../components/Laboratorios.astro';
+import RoadmapEtapas from '../components/RoadmapEtapas.astro';
+import EdicionTitular from '../components/EdicionTitular.astro';
+import TimelinePapel from '../components/TimelinePapel.astro';
 import { destacados } from '../data/casos';
 import { sitio } from '../data/sitio';
 
-const proceso = ['Research', 'Lógica de producto', 'UI', 'Prototipado con IA', 'Handoff'];
-const { cv } = sitio.contacto;
 const eco = 'Del research al handoff, y del prototipo al agente.';
 ---
 
 <Base>
-  <section class="relative">
-    <div class="contenedor relative pb-24 pt-16 sm:pt-24 lg:pb-36 lg:pt-32">
-      <div class="grid items-center gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div>
-          <div class="entrada flex flex-wrap items-center gap-2">
-            {
-              sitio.disponibilidad && (
-                <p class="etiqueta-tecnica text-tinta">
-                  <span class="punto-vivo" aria-hidden="true" />
-                  {sitio.disponibilidad}
-                </p>
-              )
-            }
-            <ul class="flex flex-wrap gap-2" aria-label="Rol">
-              {sitio.rol.map((parte) => <li class="etiqueta-tecnica">{parte}</li>)}
-            </ul>
-          </div>
-          <h1 class="display entrada mt-8 max-w-[13ch] lg:text-[clamp(3.5rem,6.4vw,6rem)]" style="--retraso: 120ms">
-            Diseño productos de salud <span class="text-tinta/45">que la gente realmente usa.</span>
-            <span class="sr-only">{eco}</span>
-            <span
-              class="titular-eco max-w-[26ch] text-[clamp(1.375rem,2.8vw,2rem)] font-medium leading-[1.2] tracking-[-0.03em]"
-              data-tipeo={eco}
-              aria-hidden="true"
-            >
-              <span class="tipeo-escrito">{eco}</span><span class="caret"></span><span class="tipeo-resto"></span>
-            </span>
-          </h1>
+  <section class="relative overflow-x-clip pb-[var(--alto-multitud)]">
+    <div class="contenedor relative pb-[6.5rem] pt-6 sm:pb-[10.75rem] sm:pt-14 lg:pt-14">
+      <!-- El texto va por encima de la multitud (z-10): el marco de edición y su barra tienen que seguir clicables. -->
+      <div class="relative z-10">
+        <div class="entrada flex flex-wrap items-center gap-2">
+          <ul class="flex flex-wrap gap-2" aria-label="Rol">
+            {sitio.rol.map((parte) => <li class="etiqueta-tecnica rounded-none">{parte}</li>)}
+          </ul>
         </div>
-        <div class="entrada -mx-5 sm:mx-0 lg:-my-16" style="--retraso: 320ms">
-          <CorazonPuntos />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="banda border-y border-linea">
-    <div class="contenedor bajada grid gap-x-16 gap-y-6 py-24 lg:grid-cols-2 lg:py-[var(--section-spacing)]">
-      <p class="reveal">
-        Antes de diseñar interfaces, pasé siete años estudiando medicina. Hoy diseño software de salud B2B, y esa
-        historia se nota en cada decisión: entiendo cómo trabaja un consultorio, cómo circula un paciente y qué
-        palabras usa quien está del otro lado de la pantalla.
-      </p>
-      <p class="reveal" style="--retraso: 120ms">
-        Abordo cada iniciativa de punta a punta, desde el research y la lógica de producto hasta la UI y el handoff a
-        desarrollo. Y en el camino, la IA es parte real de mi proceso: construyo agentes, prototipos funcionales y
-        automatizaciones que me permiten llegar más lejos y más rápido.
-      </p>
-      <div class="reveal mt-10 lg:col-span-2 lg:mt-16" style="--retraso: 200ms">
-        <MockupAgenda />
-      </div>
-    </div>
-  </section>
-
-  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-proceso">
-    <h2 id="titulo-proceso" class="etiqueta-tecnica etiqueta-tecnica-plana">Cómo trabajo</h2>
-    <ol class="mt-8 grid gap-y-0 sm:grid-cols-5 sm:gap-x-0">
-      {
-        proceso.map((paso, i) => (
-          <li
-            class="reveal relative border-l border-linea-fuerte pb-7 pl-5 last:pb-0 sm:border-l-0 sm:border-t sm:pb-0 sm:pl-0 sm:pr-6 sm:pt-5"
-            style={`--retraso: ${i * 90}ms`}
+        <h1 class="display entrada mt-8 text-[clamp(3.9875rem,calc(10.34vw_+_0.6875rem),9.2125rem)] lg:text-[clamp(4.5375rem,calc(7.04vw_+_0.6875rem),7.2875rem)]" style="--retraso: 120ms">
+          <span data-titular-texto>Diseño productos de salud <span class="titular-acento">que la gente realmente usa.</span></span>
+          <span class="sr-only">{eco}</span>
+          <span
+            class="titular-eco eco-slate text-[clamp(1.375rem,2.8vw,2rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:whitespace-nowrap"
+            data-tipeo={eco}
+            aria-hidden="true"
           >
-            <span
-              class="absolute -left-[4px] top-0 size-[7px] rounded-full bg-acento sm:-top-[4px] sm:left-0"
-              aria-hidden="true"
-            />
-            <span class="block font-mono text-xs tabular-nums text-violeta">{String(i + 1).padStart(2, '0')}</span>
-            <span class="mt-1 block text-xl font-medium leading-tight tracking-[-0.03em]">{paso}</span>
-          </li>
-        ))
-      }
-    </ol>
-    <p class="subtitular reveal mt-14 max-w-[20ch]">
-      No solo diseño: <span class="text-violeta">también construyo.</span>
-    </p>
+            <span class="tipeo-escrito">{eco}</span><span class="caret"></span><span class="tipeo-resto"></span>
+          </span>
+        </h1>
+        <EdicionTitular />
+      </div>
+    </div>
+    <MultitudHero />
+  </section>
+
+  <section class="banda border-y border-linea" aria-label="Qué hago, de principio a fin">
+    <div class="contenedor pb-24 pt-14 lg:pb-[var(--section-spacing)] lg:pt-20">
+      <div class="reveal marco-demo" style="--retraso: 120ms">
+        <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+        <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+        <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+        <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+        <!-- Rótulo montado sobre el borde superior del marco, como un metadato técnico. -->
+        <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Qué hago // DE_PRINCIPIO_A_FIN</p>
+        <p class="mb-5 max-w-[60ch] text-tenue lg:mb-6">
+          Diseño y construyo interfaces web y apps mobile nativas para el sector salud, con el criterio de mi formación
+          médica previa.
+        </p>
+        <ComparadorAgenda />
+        <TimelinePapel class="mt-10 lg:mt-14" />
+      </div>
+    </div>
+  </section>
+
+  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-label="Cómo resuelvo cada etapa">
+    <div class="reveal marco-demo">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Cómo trabajo // ETAPA_POR_ETAPA</p>
+      <p class="max-w-[60ch] text-tenue">
+        Así avanza un proyecto, día a día. Las etapas se superponen para avanzar en paralelo y agilizar procesos. Conoce y
+        despliega cada etapa.
+      </p>
+      <RoadmapEtapas />
+    </div>
   </section>
 
   <section id="casos" class="contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
     <h2 id="titulo-casos" class="etiqueta-tecnica etiqueta-tecnica-plana mb-8">Casos de estudio</h2>
-    <ul class="grid gap-6">
-      {destacados.map((caso) => <FilaCaso caso={caso} />)}
+    <ul class="grid gap-6 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(17.5rem,auto))]">
+      {destacados.map((caso, i) => <FilaCaso caso={caso} variante={['ancha', 'alta', 'chica', 'chica'][i] as 'ancha' | 'alta' | 'chica'} />)}
     </ul>
   </section>
 
   <Recomendaciones />
 
-  <section class="contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:pt-[var(--section-spacing)]">
-    <div class="reveal">
-      <h2 class="subtitular">Lab</h2>
-      <p class="mt-4 max-w-[52ch] text-tenue">
-        No solo uso IA: también construyo con ella. Agentes que convierten reuniones en documentación de producto,
-        prototipado asistido y automatizaciones que forman parte de mi forma de trabajar.
+  <section class="contenedor pt-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
+    <div class="reveal marco-demo">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Laboratorios // EXPERIMENTOS</p>
+      <h2 id="titulo-lab" class="sr-only">Laboratorios</h2>
+      <p class="max-w-[60ch] text-tenue">
+        Conoce más a fondo otros trabajos y proyectos: experimentos, portales web y piezas gráficas que no entran en los casos de estudio.
       </p>
-    </div>
-    <div class="reveal" style="--retraso: 120ms">
-      <h2 class="subtitular">Quién soy</h2>
-      <p class="mt-4 max-w-[52ch] text-tenue">
-        Pasé de la medicina al diseño de producto, y del diseño a construir con IA. Ese recorrido poco habitual es,
-        justamente, lo que hoy me permite diseñar software de salud que la gente entiende.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="/contacto/" class="boton">Escribime</a>
-        <a href="/sobre-mi/" class="boton boton-secundario">Conocé más sobre mí</a>
-        {
-          cv && (
-            <a href={cv} class="boton boton-secundario" download>
-              Descargar CV
-            </a>
-          )
-        }
-      </div>
+      <Laboratorios />
     </div>
   </section>
 </Base>

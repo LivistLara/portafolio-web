@@ -4,24 +4,23 @@ import CambioTema from './CambioTema.astro';
 
 const ruta = Astro.url.pathname;
 const esActual = (href: string) => !href.includes('#') && ruta.startsWith(href);
+const claseEnlace =
+  'text-tenue transition-colors hover:text-tinta aria-[current=page]:text-tinta aria-[current=page]:underline aria-[current=page]:decoration-acento aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-[6px]';
 ---
 
-<header class="nav-vidrio top-0 z-50 sm:sticky">
-  <div class="contenedor flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-3 sm:h-[var(--alto-nav)] sm:py-0">
+<header class="encabezado sticky top-0 z-50" data-encabezado>
+  <div class="contenedor flex h-[var(--alto-nav)] items-center justify-between gap-x-8">
     <a href="/" class="text-[1.0625rem] font-semibold tracking-[-0.03em] transition-opacity hover:opacity-70">
       {sitio.nombre}
     </a>
-    <div class="flex items-center gap-x-3 sm:gap-x-6">
-      <nav aria-label="Principal">
-        <ul class="flex gap-x-4 text-[0.9375rem] sm:gap-x-7">
+    <div class="flex items-center gap-x-1 sm:gap-x-6">
+      <!-- Desktop / tablet: enlaces en línea -->
+      <nav aria-label="Principal" class="hidden sm:block">
+        <ul class="flex gap-x-7 text-[0.9375rem]">
           {
             navegacion.map((item) => (
               <li>
-                <a
-                  href={item.href}
-                  aria-current={esActual(item.href) ? 'page' : undefined}
-                  class="inline-block py-2 text-tenue transition-colors hover:text-tinta aria-[current=page]:text-tinta aria-[current=page]:underline aria-[current=page]:decoration-acento aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-[6px]"
-                >
+                <a href={item.href} aria-current={esActual(item.href) ? 'page' : undefined} class:list={['inline-block py-2', claseEnlace]}>
                   {item.texto}
                 </a>
               </li>
@@ -29,7 +28,197 @@ const esActual = (href: string) => !href.includes('#') && ruta.startsWith(href);
           }
         </ul>
       </nav>
+      <!-- El cambio de tema queda siempre a la vista, también en mobile. -->
       <CambioTema />
+      <!-- Mobile: menú hamburguesa -->
+      <button
+        type="button"
+        class="menu-boton sm:hidden"
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+        aria-label="Abrir menú"
+        data-menu-boton
+      >
+        <span class="menu-lineas" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
     </div>
   </div>
+
+  <nav id="menu-mobile" class="menu-panel sm:hidden" aria-label="Principal" data-menu-panel hidden>
+    <ul class="contenedor grid py-2">
+      {
+        navegacion.map((item) => (
+          <li class="border-b border-linea last:border-0">
+            <a
+              href={item.href}
+              aria-current={esActual(item.href) ? 'page' : undefined}
+              class:list={['flex items-center justify-between py-4 text-[1.125rem] font-medium', claseEnlace]}
+            >
+              {item.texto}
+              <svg class="size-4 opacity-50" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </header>
+
+<style>
+  /* Vidrio: arriba de todo, casi transparente con desenfoque y brillo de canto; al hacer scroll gana opacidad
+     y una sombra corta para despegarse del contenido. */
+  .encabezado {
+    background: rgb(var(--c-bg) / 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border-bottom: 1px solid rgb(var(--c-text) / 0.06);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+    transition:
+      background-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+  .encabezado[data-scroll] {
+    background: rgb(var(--c-bg) / 0.6);
+    border-bottom-color: var(--ui-border);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 10px 28px -18px rgb(40 20 90 / 0.28);
+  }
+  :global([data-theme='dark']) .encabezado {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  :global([data-theme='dark']) .encabezado[data-scroll] {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 10px 28px -18px rgb(0 0 0 / 0.8);
+  }
+  /* El estilo con scope le gana a sm:hidden, así que el display va solo debajo de sm. */
+  .menu-boton {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    border-radius: 0.5rem;
+    color: rgb(var(--c-text));
+  }
+  @media (max-width: 39.999rem) {
+    .menu-boton {
+      display: grid;
+    }
+  }
+  .menu-boton:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 2px;
+  }
+  .menu-lineas {
+    position: relative;
+    display: block;
+    width: 1.25rem;
+    height: 0.875rem;
+  }
+  .menu-lineas i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      transform 0.35s var(--ease),
+      opacity 0.2s var(--ease),
+      top 0.35s var(--ease);
+  }
+  .menu-lineas i:nth-child(1) { top: 0; }
+  .menu-lineas i:nth-child(2) { top: calc(50% - 0.75px); }
+  .menu-lineas i:nth-child(3) { top: calc(100% - 1.5px); }
+  /* Abierto: las líneas forman una cruz. */
+  .menu-boton[aria-expanded='true'] .menu-lineas i:nth-child(1) {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  .menu-boton[aria-expanded='true'] .menu-lineas i:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-boton[aria-expanded='true'] .menu-lineas i:nth-child(3) {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
+  }
+
+  .menu-panel[hidden] {
+    display: none;
+  }
+  .menu-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    background: rgb(var(--c-bg) / 0.96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ui-border);
+    box-shadow: 0 18px 32px -24px rgb(40 20 90 / 0.35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-panel:not([hidden]) {
+      animation: menuEntra 0.28s var(--ease);
+    }
+  }
+  @keyframes menuEntra {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+</style>
+
+<script>
+  const encabezado = document.querySelector<HTMLElement>('[data-encabezado]');
+  const boton = encabezado?.querySelector<HTMLButtonElement>('[data-menu-boton]');
+  const panel = encabezado?.querySelector<HTMLElement>('[data-menu-panel]');
+
+  // «Contacto» no lleva a otra página: baja con scroll suave hasta el bloque del pie y le pasa el foco.
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#contacto"]').forEach((enlace) => {
+    enlace.addEventListener('click', (e) => {
+      const destino = document.getElementById('contacto');
+      if (!destino) return;
+      e.preventDefault();
+      const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      destino.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+      destino.focus({ preventScroll: true });
+      history.replaceState(null, '', '#contacto');
+    });
+  });
+
+  // Más opaco apenas se deja el tope de la página.
+  if (encabezado) {
+    const marcar = () => encabezado.toggleAttribute('data-scroll', scrollY > 8);
+    marcar();
+    addEventListener('scroll', marcar, { passive: true });
+  }
+
+  if (encabezado && boton && panel) {
+    const abrir = (si: boolean) => {
+      boton.setAttribute('aria-expanded', String(si));
+      boton.setAttribute('aria-label', si ? 'Cerrar menú' : 'Abrir menú');
+      panel.hidden = !si;
+    };
+    boton.addEventListener('click', () => abrir(panel.hidden));
+    // Elegir un enlace (también anclas de la misma página) cierra el menú.
+    panel.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) abrir(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        abrir(false);
+        boton.focus();
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!panel.hidden && !encabezado.contains(e.target as Node)) abrir(false);
+    });
+    // Si se agranda la ventana a desktop, el menú no queda abierto por detrás.
+    matchMedia('(min-width: 40rem)').addEventListener('change', (m) => m.matches && abrir(false));
+  }
+</script>

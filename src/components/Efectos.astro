@@ -66,7 +66,7 @@
         escrito.textContent = texto.slice(0, i);
         resto.textContent = texto.slice(i);
         if (i < texto.length) setTimeout(escribir, texto[i - 1] === ',' ? 220 : 34);
-        else setTimeout(() => caret.classList.add('apagado'), 2600);
+        // El caret queda titilando: no se apaga al terminar.
       };
       setTimeout(escribir, 750);
     }

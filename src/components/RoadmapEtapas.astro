@@ -1,0 +1,1250 @@
+---
+// Roadmap de un proyecto tipo de 12 semanas: Gantt con una barra por etapa, sobre una hoja de papel blanco recortado.
+// - Con mouse (hover + pointer fino): pasar o enfocar una barra muestra una «ficha» anclada a la barra; clic la fija.
+// - Sin hover (touch): tocar una barra abre un <dialog> nativo con la misma información y navegación entre etapas.
+// - Escala Semanas / Días (60 columnas de días hábiles). Barras, avance y línea «Hoy» van en % de las 12 semanas,
+//   así que cambiar de escala solo cambia la grilla, la cabecera y el ancho mínimo.
+// Sin JS, el gráfico se ve completo (las barras son botones sin efecto); la ficha, el modal y la escala necesitan JS.
+import CheckPapel from './CheckPapel.astro';
+import { etapas, semanas, HOY, progreso } from '../data/etapas';
+import { azar, perfil } from '../lib/papel';
+
+const SEMANAS = 12;
+const DIAS = ['L', 'M', 'M', 'J', 'V'];
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const pct = (v: number) => `${((v / SEMANAS) * 100).toFixed(4)}%`;
+const hitoTexto = { validacion: 'Validación', entrega: 'Entrega' } as const;
+const etiquetaProgreso = (p: number) => (p >= 100 ? 'Completa' : p <= 0 ? 'Por empezar' : `${p}%`);
+const icoX = '<path d="M6 6l12 12M18 6L6 18"/>';
+const icoFlecha = '<path d="M5 12h14M13 6l6 6-6 6"/>';
+const icoOk = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+
+// Hoja de papel: cuatro bordes cortados a tijera (perfil de punto medio, semillas fijas → estable entre builds).
+// viewBox 1000 × 420 estirado con preserveAspectRatio="none"; los lados largos con 64 tramos, los cortos con 32.
+const W = 1000;
+const H = 420;
+const AMP = 11;
+// Borde cortado a mano: ondulación amplia (perfil) + muescas chicas punto a punto, como tijera sobre papel.
+const muesca = azar(4242);
+const corte = (h: number) => h + (muesca() - 0.5) * 3.2;
+const sup = perfil(90210, AMP, 128).map(corte);
+const der = perfil(31337, AMP * 0.8, 64).map(corte);
+const inf = perfil(70001, AMP, 128).map(corte);
+const izq = perfil(123457, AMP * 0.8, 64).map(corte);
+const pts: string[] = [];
+sup.forEach((h, i) => pts.push(`${((i / 128) * W).toFixed(1)},${h.toFixed(2)}`));
+der.forEach((h, i) => i > 0 && pts.push(`${(W + h).toFixed(2)},${((i / 64) * H).toFixed(1)}`));
+inf.forEach((h, i) => i > 0 && pts.push(`${(W - (i / 128) * W).toFixed(1)},${(H + h).toFixed(2)}`));
+izq.forEach((h, i) => i > 0 && i < 64 && pts.push(`${h.toFixed(2)},${(H - (i / 64) * H).toFixed(1)}`));
+const papel = `M${pts.join(' L')} Z`;
+---
+
+<div class="roadmap" data-roadmap data-escala="semanas">
+  <!-- Leyenda de hitos + escala -->
+  <div class="rm-sup">
+    <div class="rm-leyenda" aria-hidden="true">
+      <span class="rm-leyenda-item"><i class="rm-rombo" data-tono="emerald"></i>Validación</span>
+      <span class="rm-leyenda-item"><i class="rm-rombo" data-tono="coral"></i>Entrega</span>
+    </div>
+    <div class="rm-escala" role="radiogroup" aria-label="Escala del roadmap" data-rm-escalas>
+      <span class="rm-escala-ind" aria-hidden="true" data-rm-ind></span>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-rm-escala="dias">Días</button>
+      <button type="button" role="radio" aria-checked="true" tabindex="0" data-rm-escala="semanas">Semanas</button>
+    </div>
+  </div>
+
+  <p class="rm-pista-aviso" aria-hidden="true" data-rm-aviso>Deslizá para ver las 12 semanas →</p>
+
+  <div class="rm-pista" data-rm-pista>
+    <svg class="rm-papel" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d={papel}></path>
+    </svg>
+
+    <div class="rm-scroll" tabindex="-1" data-rm-scroll>
+      <div class="rm-chart" role="group" aria-label="Roadmap de 12 semanas, una barra por etapa" data-rm-chart>
+        <div class="rm-fila rm-cabecera" aria-hidden="true">
+          <div class="rm-izq rm-izq-cabecera"><span class="rm-etiqueta">Etapa</span></div>
+          <div class="rm-pista-semanas">
+            <div class="rm-cab-sem">
+              {Array.from({ length: SEMANAS }, (_, i) => <span class="rm-semana">S{i + 1}</span>)}
+            </div>
+            <div class="rm-cab-dias">
+              {Array.from({ length: SEMANAS * 5 }, (_, i) => <span class="rm-dia">{DIAS[i % 5]}</span>)}
+            </div>
+          </div>
+        </div>
+        {
+          etapas.map((e, i) => {
+            const { desde, hasta } = semanas(e);
+            const p = progreso(e);
+            return (
+              <div class="rm-fila">
+                <div class="rm-izq">
+                  <span class="rm-titulo"><i class="rm-punto" data-tono={e.color} aria-hidden="true"></i>{e.titulo}</span>
+                  <span class="rm-con"><span class="sr-only">Con quién: </span>{e.conQuien}</span>
+                </div>
+                <div class="rm-pista-semanas rm-pista-barras">
+                  <button
+                    type="button"
+                    class="rm-barra"
+                    data-tono={e.color}
+                    style={`left:${pct(e.inicio)};width:${pct(e.duracion)};--p:${p}%;--i:${i}`}
+                    data-rm-barra={i}
+                    tabindex={i === 0 ? 0 : -1}
+                    aria-haspopup="dialog"
+                    aria-label={`${e.titulo}, semanas ${desde} a ${hasta}, ${p}% completa. Ver cómo la encaro`}
+                  >
+                    <span class:list={['rm-progreso', p >= 100 && 'rm-progreso-completo']} aria-hidden="true" />
+                    {p >= 100 && (
+                      <svg class="rm-ok" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icoOk} />
+                    )}
+                    <span class="rm-barra-titulo">{e.titulo}</span>
+                    <svg class="rm-flecha" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icoFlecha} />
+                    {e.hito && <i class="rm-rombo rm-rombo-barra" aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        }
+        <!-- Línea «Hoy» (ilustrativa): encima de las barras, debajo de la ficha. -->
+        <div class="rm-hoy" aria-hidden="true" style={`--x:${pct(HOY)}`}>
+          <span class="rm-hoy-linea"></span>
+          <span class="rm-hoy-pill">Hoy</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ficha (solo mouse): un único elemento reutilizado; el contenido se clona del panel de la etapa. -->
+    <div class="rm-ficha" data-rm-ficha aria-hidden="true">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <div class="rm-ficha-cuerpo" data-rm-ficha-cuerpo></div>
+    </div>
+  </div>
+
+  <!-- Modal (touch): un solo <dialog>; los seis paneles están en el HTML y se muestra el activo. -->
+  <dialog class="rm-dialogo" data-rm-dialogo aria-labelledby={`rm-t-${etapas[0].id}`} aria-describedby={`rm-b-${etapas[0].id}`}>
+    <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+    <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+    <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+    <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+    <button type="button" class="rm-cerrar" data-rm-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" set:html={icoX} />
+    </button>
+    <div class="rm-caja">
+      {
+        etapas.map((e, i) => {
+          const { desde, hasta } = semanas(e);
+          const p = progreso(e);
+          return (
+            <div class="rm-panel" data-rm-panel={i} data-tono={e.color} hidden={i !== 0}>
+              <div class="rm-cab">
+                <p class="etiqueta-tecnica rm-meta">
+                  <span>Etapa {num(i)} · Semanas {desde}–{hasta} · {etiquetaProgreso(p)}</span>
+                  {e.hito && (
+                    <span class="rm-meta-hito">
+                      <i class="rm-rombo" aria-hidden="true" />
+                      {hitoTexto[e.hito]}
+                    </span>
+                  )}
+                </p>
+                <h3 id={`rm-t-${e.id}`} class="rm-h3">{e.titulo}</h3>
+                <div class="rm-pbarra" aria-hidden="true"><span style={`width:${p}%`}></span></div>
+                <p id={`rm-b-${e.id}`} class="rm-busco">
+                  <span class="sr-only">Qué busco: </span>{e.busco}
+                </p>
+              </div>
+
+              <p class="etiqueta-tecnica rm-rotulo">Cómo lo hago</p>
+              <ul class="rm-lista grid gap-3">
+                {
+                  e.como.map((item, j) => (
+                    <li class="flex items-start gap-3 text-[0.9375rem] leading-snug">
+                      <CheckPapel semilla={i * 5 + j + 2} class="mt-px" />
+                      {item}
+                    </li>
+                  ))
+                }
+              </ul>
+
+              <p class="etiqueta-tecnica rm-rotulo">Qué entrego</p>
+              <p class="rm-entrego text-tenue leading-snug">{e.entrego}</p>
+
+              <p class="etiqueta-tecnica rm-rotulo">Herramientas</p>
+              <ul class="flex flex-wrap gap-2" aria-label="Herramientas">
+                {e.herramientas.map((h) => <li class="etiqueta-tecnica rounded-none">{h}</li>)}
+              </ul>
+            </div>
+          );
+        })
+      }
+      <div class="rm-pie">
+        <button type="button" class="rm-nav" data-rm-nav="-1"><span aria-hidden="true">←</span> Anterior</button>
+        <span class="rm-contador" aria-hidden="true" data-rm-contador>01 / {num(etapas.length - 1)}</span>
+        <button type="button" class="rm-nav" data-rm-nav="1">Siguiente <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .roadmap {
+    --rm-col: 8.5rem;
+    --rm-alto-fila: 3.75rem;
+    --rm-alto-cab: 2.25rem;
+    --rm-linea: rgb(var(--c-line) / 0.07);
+    --rm-papel: #fff;
+    margin-top: 2.5rem;
+  }
+  :global(:root[data-theme='dark']) .roadmap {
+    --rm-papel: color-mix(in oklab, rgb(var(--c-text)) 6%, rgb(var(--c-bg)));
+  }
+  .roadmap[data-escala='dias'] {
+    --rm-alto-cab: 3.5rem;
+    --rm-linea: rgb(var(--c-line) / 0.11);
+  }
+  @media (min-width: 64rem) {
+    .roadmap {
+      --rm-col: 11rem;
+    }
+  }
+
+  /* ── Tonos por etapa: --hue para rellenos y bordes, --tono (acento) más oscuro en claro y más claro en oscuro ── */
+  [data-tono='teal'] {
+    --hue: var(--color-teal-500, oklch(70.4% 0.14 182.503));
+    --tono-c: var(--color-teal-600, oklch(60% 0.118 184.704));
+    --tono-o: var(--color-teal-400, oklch(77.7% 0.152 181.912));
+  }
+  [data-tono='violet'] {
+    --hue: rgb(var(--c-violet));
+    --tono-c: rgb(var(--c-violet));
+    --tono-o: rgb(var(--c-violet));
+  }
+  [data-tono='sky'] {
+    --hue: var(--color-sky-500, oklch(68.5% 0.169 237.323));
+    --tono-c: var(--color-sky-600, oklch(58.8% 0.158 241.966));
+    --tono-o: var(--color-sky-400, oklch(74.6% 0.16 232.661));
+  }
+  [data-tono='emerald'] {
+    --hue: var(--color-emerald-500, oklch(69.6% 0.17 162.48));
+    --tono-c: var(--color-emerald-600, oklch(59.6% 0.145 163.225));
+    --tono-o: var(--color-emerald-400, oklch(76.5% 0.177 163.223));
+  }
+  [data-tono='amber'] {
+    --hue: var(--color-amber-500, oklch(76.9% 0.188 70.08));
+    --tono-c: var(--color-amber-600, oklch(66.6% 0.179 58.318));
+    --tono-o: var(--color-amber-400, oklch(82.8% 0.189 84.429));
+  }
+  [data-tono='coral'] {
+    --hue: rgb(var(--c-accent));
+    --tono-c: rgb(var(--c-accent));
+    --tono-o: rgb(var(--c-accent));
+  }
+  [data-tono] {
+    --tono: var(--tono-c);
+  }
+  :global(:root[data-theme='dark']) [data-tono] {
+    --tono: var(--tono-o);
+  }
+
+  /* ── Parte superior: leyenda + escala ── */
+  .rm-sup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .rm-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(var(--c-dim));
+  }
+  .rm-leyenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* Rombo: cuadrado de 8px girado, del tono de su contexto (leyenda, barra o ficha). */
+  .rm-rombo {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: var(--tono);
+    transform: rotate(45deg);
+  }
+
+  /* Control segmentado Días / Semanas. Solo con JS. */
+  .rm-escala {
+    position: relative;
+    display: none;
+    margin-left: auto;
+    padding: 2px;
+    border-radius: 0.5rem;
+    background: rgb(var(--c-text) / 0.05);
+  }
+  :global(.js) .rm-escala {
+    display: inline-flex;
+  }
+  .rm-escala button {
+    position: relative;
+    z-index: 1;
+    padding: 4px 10px;
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--c-dim));
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+  .rm-escala button[aria-checked='true'] {
+    color: rgb(var(--c-text));
+  }
+  .rm-escala button:hover {
+    color: rgb(var(--c-text));
+  }
+  .rm-escala button:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 1px;
+  }
+  .rm-escala-ind {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: var(--w, 0px);
+    border-radius: 0.375rem;
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgb(40 20 90 / 0.14),
+      0 0 0 1px rgb(var(--c-line) / 0.06);
+    transform: translateX(var(--x, 0px));
+  }
+  .rm-escala-ind.listo {
+    transition:
+      transform 0.35s var(--ease-spring),
+      width 0.35s var(--ease-spring);
+  }
+  :global(:root[data-theme='dark']) .rm-escala-ind {
+    background: color-mix(in oklab, rgb(var(--c-text)) 14%, rgb(var(--c-bg)));
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.6),
+      0 0 0 1px rgb(var(--c-line) / 0.08);
+  }
+
+  .rm-pista-aviso {
+    margin-bottom: 1.25rem; /* aire para el borde rasgado del papel */
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(var(--c-dim));
+  }
+  @media (min-width: 64rem) {
+    .rm-pista-aviso {
+      display: none;
+    }
+  }
+  .roadmap[data-escala='dias'] .rm-pista-aviso {
+    display: block;
+  }
+
+  /* ── Hoja de papel blanco recortado (contenedor del Gantt) ── */
+  .rm-pista {
+    position: relative;
+    /* z-index (y no solo isolation): la ficha puede salirse de la hoja y tiene que quedar sobre la sección siguiente. */
+    z-index: 10;
+    isolation: isolate;
+  }
+  .rm-papel {
+    position: absolute;
+    top: -12px;
+    left: -12px;
+    z-index: -1;
+    width: calc(100% + 24px);
+    height: calc(100% + 24px);
+    overflow: visible;
+    pointer-events: none;
+    transform: rotate(-0.4deg);
+    /* La sombra va en el <svg> y no en el path: se mide en px de pantalla, no en unidades del viewBox. */
+    filter: drop-shadow(1px 2px 1px rgb(40 20 90 / 0.18)) drop-shadow(0 10px 24px rgb(40 20 90 / 0.08));
+  }
+  .rm-papel path {
+    fill: var(--rm-papel);
+  }
+  :global(:root[data-theme='dark']) .rm-papel {
+    filter: drop-shadow(-0.6px -0.6px 0 rgb(var(--c-violet) / 0.45)) drop-shadow(1px 2px 1px rgb(0 0 0 / 0.9));
+  }
+  .rm-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .rm-chart {
+    position: relative;
+    min-width: 46rem;
+  }
+  .roadmap[data-escala='dias'] .rm-chart {
+    min-width: calc(var(--rm-col) + 60 * 2.25rem);
+  }
+  .rm-fila {
+    display: grid;
+    grid-template-columns: var(--rm-col) minmax(0, 1fr);
+    height: var(--rm-alto-fila);
+    border-top: 1px solid var(--ui-border);
+  }
+  .rm-cabecera {
+    height: var(--rm-alto-cab);
+    border-top: 0;
+  }
+
+  /* Columna de etapa: pegada a la izquierda mientras el gráfico se desliza. Mismo fondo que la hoja, opaco. */
+  .rm-izq {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: 0 0.75rem;
+    background: var(--rm-papel);
+    border-right: 1px solid var(--ui-border);
+  }
+  @media (min-width: 64rem) {
+    .rm-izq {
+      padding: 0 1rem;
+    }
+  }
+  .rm-izq-cabecera {
+    justify-content: center;
+  }
+  .rm-etiqueta,
+  .rm-con,
+  .rm-semana,
+  .rm-dia {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    color: rgb(var(--c-dim));
+  }
+  .rm-etiqueta {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  /* Badge circular con el color de la barra de la etapa. */
+  .rm-punto {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--hue);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--hue) 22%, transparent);
+  }
+  .rm-titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: rgb(var(--c-text));
+  }
+  .rm-con {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Semanas: 12 columnas con una línea vertical al inicio de cada una. En Días se suma una línea fina por día. */
+  .rm-pista-semanas {
+    position: relative;
+    background-image: linear-gradient(to right, var(--rm-linea) 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+  }
+  .roadmap[data-escala='dias'] .rm-pista-barras {
+    background-image:
+      linear-gradient(to right, var(--rm-linea) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--c-line) / 0.04) 1px, transparent 1px);
+    background-size:
+      calc(100% / 12) 100%,
+      calc(100% / 60) 100%;
+  }
+  /* Cabecera: las líneas van en las celdas (no en el fondo) para poder tener dos filas. */
+  .rm-cabecera .rm-pista-semanas {
+    display: flex;
+    flex-direction: column;
+    background-image: none;
+  }
+  .rm-cab-sem {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .rm-cab-dias {
+    display: none;
+    grid-template-columns: repeat(60, minmax(0, 1fr));
+    height: 1.25rem;
+  }
+  .roadmap[data-escala='dias'] .rm-cab-dias {
+    display: grid;
+  }
+  .rm-semana {
+    display: flex;
+    align-items: flex-start;
+    padding: 0.25rem 0 0 0.5rem;
+    border-left: 1px solid var(--rm-linea);
+  }
+  .rm-dia {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.625rem;
+    letter-spacing: 0;
+    border-left: 1px solid rgb(var(--c-line) / 0.04);
+  }
+  .rm-dia:nth-child(5n + 1) {
+    border-left-color: var(--rm-linea);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .roadmap[data-escala='semanas'] .rm-cabecera .rm-pista-semanas {
+      animation: rmCabA 0.2s var(--ease);
+    }
+    .roadmap[data-escala='dias'] .rm-cabecera .rm-pista-semanas {
+      animation: rmCabB 0.2s var(--ease);
+    }
+  }
+  @keyframes rmCabA {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rmCabB {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ── Barras ── */
+  .rm-barra {
+    --fondo-barra: color-mix(in oklab, var(--hue) 24%, #fff);
+    --fondo-progreso: color-mix(in oklab, var(--tono) 45%, var(--fondo-barra));
+    position: absolute;
+    top: 0.7rem;
+    bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 0.6rem;
+    border: 1px solid color-mix(in oklab, var(--hue) 45%, transparent);
+    border-radius: 0.375rem;
+    background: var(--fondo-barra);
+    color: rgb(var(--c-text));
+    text-align: left;
+    cursor: pointer;
+    filter: drop-shadow(1px 1.5px 0.5px rgb(40 20 90 / 0.22));
+    transition:
+      translate 0.3s var(--ease),
+      border-color 0.3s var(--ease);
+  }
+  :global(:root[data-theme='dark']) .rm-barra {
+    --fondo-barra: color-mix(in oklab, var(--hue) 30%, rgb(var(--c-bg)));
+    --fondo-progreso: color-mix(in oklab, var(--tono) 50%, var(--fondo-barra));
+    filter: drop-shadow(1px 1.5px 0.5px rgb(0 0 0 / 0.8));
+  }
+  .rm-barra:hover,
+  .rm-barra:focus-visible,
+  .rm-barra[data-abierta] {
+    translate: 0 -2px;
+    border-color: color-mix(in oklab, var(--hue) 80%, transparent);
+  }
+  .rm-barra:focus-visible {
+    outline: 2px solid var(--tono);
+    outline-offset: 2px;
+  }
+  .rm-barra > :not(.rm-progreso) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Avance: relleno desde la izquierda, debajo del texto. */
+  .rm-progreso {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    width: var(--p);
+    border-radius: 0.3125rem 0 0 0.3125rem;
+    background: var(--fondo-progreso);
+    pointer-events: none;
+  }
+  .rm-progreso-completo {
+    border-radius: 0.3125rem;
+  }
+  .rm-ok {
+    flex: none;
+    margin-right: 0.3125rem;
+    color: var(--tono);
+  }
+  .rm-barra-titulo {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  /* Flecha: señala que la barra se abre (ficha o toque). El título se trunca, la flecha no. */
+  .rm-flecha {
+    flex: none;
+    margin-left: 0.375rem;
+    color: var(--tono);
+    opacity: 0.6;
+    transition:
+      transform 0.2s var(--ease),
+      opacity 0.2s var(--ease);
+  }
+  .rm-barra:hover .rm-flecha,
+  .rm-barra:focus-visible .rm-flecha,
+  .rm-barra[data-abierta] .rm-flecha {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  .rm-rombo-barra {
+    margin-left: 0.5rem;
+    margin-right: 0.125rem;
+  }
+
+  /* Entrada: las barras crecen desde la izquierda, una fila tras otra; después el avance y la línea «Hoy». */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .rm-barra {
+      /* Se revela con clip-path (no scaleX) para no achatar el texto; el margen negativo deja ver la sombra. */
+      clip-path: inset(-6px 100% -6px -6px);
+      transition:
+        clip-path 0.7s var(--ease) calc(var(--i) * 110ms),
+        translate 0.3s var(--ease),
+        border-color 0.3s var(--ease);
+    }
+    :global(.js) .rm-chart.visto .rm-barra {
+      clip-path: inset(-6px -6px -6px -6px);
+    }
+    :global(.js) .rm-progreso {
+      width: 0;
+      transition: width 0.8s var(--ease) calc(var(--i) * 110ms + 750ms);
+    }
+    :global(.js) .rm-chart.visto .rm-progreso {
+      width: var(--p);
+    }
+    :global(.js) .rm-hoy-linea {
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.6s var(--ease) 1.35s;
+    }
+    :global(.js) .rm-hoy-pill {
+      opacity: 0;
+      transition: opacity 0.3s var(--ease) 1.35s;
+    }
+    :global(.js) .rm-chart.visto .rm-hoy-linea {
+      transform: none;
+    }
+    :global(.js) .rm-chart.visto .rm-hoy-pill {
+      opacity: 1;
+    }
+  }
+
+  /* ── Línea «Hoy» ── */
+  .rm-hoy {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--rm-col);
+    right: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .rm-hoy-linea {
+    position: absolute;
+    top: 2rem;
+    bottom: 0;
+    left: var(--x);
+    width: 1px;
+    margin-left: -0.5px;
+    background: rgb(var(--c-accent));
+  }
+  .rm-hoy-pill {
+    position: absolute;
+    top: 1.25rem;
+    left: var(--x);
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgb(var(--c-accent));
+    color: rgb(var(--c-accent-fg));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transform: translateX(-50%);
+  }
+
+  /* ── Ficha (hover card, solo mouse) ── */
+  .rm-ficha {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    width: 24rem;
+    max-width: 100%;
+    padding: 1.25rem;
+    border: 1px solid var(--ui-border);
+    border-radius: 0;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-text));
+    box-shadow: 0 18px 40px -18px rgb(40 20 90 / 0.35);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.22s var(--ease),
+      visibility 0s linear 0.22s;
+  }
+  :global(:root[data-theme='dark']) .rm-ficha {
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  }
+  .rm-ficha.abierta {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.22s var(--ease),
+      visibility 0s;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rm-ficha {
+      transform: translateY(var(--dy, 4px));
+      transition:
+        opacity 0.22s var(--ease),
+        transform 0.22s var(--ease),
+        visibility 0s linear 0.22s;
+    }
+    .rm-ficha.abierta {
+      transform: none;
+      transition:
+        opacity 0.22s var(--ease),
+        transform 0.22s var(--ease),
+        visibility 0s;
+    }
+  }
+  .rm-ficha .rm-meta,
+  .rm-ficha .rm-h3 {
+    padding-right: 0;
+  }
+  .rm-ficha .rm-h3 {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+  }
+  .rm-ficha .rm-busco {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .rm-ficha .rm-rotulo {
+    margin: 1.125rem 0 0.5rem;
+  }
+  .rm-ficha .rm-lista {
+    gap: 0.5rem;
+  }
+  .rm-ficha .rm-lista li,
+  .rm-ficha .rm-entrego {
+    font-size: 0.875rem;
+  }
+  .rm-ficha .rm-lista li {
+    gap: 0.625rem;
+  }
+  .rm-ficha :global(.check-papel) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* ── Modal ── */
+  .rm-dialogo {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: 36rem;
+    max-height: none;
+    height: fit-content;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 0;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-text));
+    overflow: visible;
+  }
+  .rm-dialogo::backdrop {
+    background: rgb(var(--c-bg) / 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  :global(html:has(.rm-dialogo[open])) {
+    overflow: hidden;
+  }
+  .rm-caja {
+    max-height: 85svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    --rm-pad: 1.25rem;
+    padding: var(--rm-pad);
+  }
+  @media (min-width: 40rem) {
+    .rm-caja {
+      --rm-pad: 2rem;
+    }
+  }
+
+  .rm-cerrar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: rgb(var(--c-dim));
+    border: 1px solid var(--ui-border);
+    background: rgb(var(--c-card));
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .rm-cerrar:hover {
+    color: rgb(var(--c-text));
+    border-color: var(--ui-border-hover);
+  }
+  .rm-cerrar:focus-visible,
+  .rm-nav:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 2px;
+  }
+
+  /* Cabecera de la etapa (modal y ficha): acento del tono a la izquierda. */
+  .rm-cab {
+    padding-left: 0.875rem;
+    border-left: 3px solid var(--tono);
+  }
+  .rm-meta {
+    gap: 0.75rem;
+    padding: 0;
+    border: 0;
+    padding-right: 2.75rem;
+    flex-wrap: wrap;
+  }
+  .rm-meta-hito {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgb(var(--c-text));
+  }
+  .rm-h3 {
+    margin-top: 0.75rem;
+    padding-right: 2.5rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .rm-pbarra {
+    height: 4px;
+    margin-top: 0.625rem;
+    background: rgb(var(--c-text) / 0.08);
+  }
+  .rm-pbarra span {
+    display: block;
+    height: 100%;
+    background: var(--tono);
+  }
+  .rm-busco {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgb(var(--c-text));
+  }
+  .rm-rotulo {
+    display: flex;
+    margin: 1.75rem 0 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .rm-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    /* Pegado al borde inferior de la caja: Anterior / Siguiente siempre a mano, aunque el contenido scrollee. */
+    position: sticky;
+    bottom: calc(var(--rm-pad) * -1);
+    margin: 1.5rem calc(var(--rm-pad) * -1) calc(var(--rm-pad) * -1);
+    padding: 0.75rem var(--rm-pad);
+    background: rgb(var(--c-card));
+    border-top: 1px solid var(--ui-border);
+  }
+  .rm-contador {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: rgb(var(--c-dim));
+  }
+  .rm-nav {
+    padding: 0.5rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: rgb(var(--c-text));
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+  .rm-nav:hover:not(:disabled) {
+    color: rgb(var(--c-violet));
+  }
+  .rm-nav:disabled {
+    color: rgb(var(--c-dim) / 0.45);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rm-dialogo[open] {
+      animation: rmEntrada 0.35s var(--ease-spring);
+    }
+    .rm-dialogo[open]::backdrop {
+      animation: rmFondo 0.35s var(--ease);
+    }
+  }
+  @keyframes rmEntrada {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rmFondo {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-roadmap]');
+  if (raiz) {
+    const chart = raiz.querySelector<HTMLElement>('[data-rm-chart]')!;
+    const pista = raiz.querySelector<HTMLElement>('[data-rm-pista]')!;
+    const scroll = raiz.querySelector<HTMLElement>('[data-rm-scroll]')!;
+    const barras = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-rm-barra]'));
+    const dialogo = raiz.querySelector<HTMLDialogElement>('[data-rm-dialogo]')!;
+    const paneles = Array.from(dialogo.querySelectorAll<HTMLElement>('[data-rm-panel]'));
+    const contador = dialogo.querySelector<HTMLElement>('[data-rm-contador]')!;
+    const prev = dialogo.querySelector<HTMLButtonElement>('[data-rm-nav="-1"]')!;
+    const next = dialogo.querySelector<HTMLButtonElement>('[data-rm-nav="1"]')!;
+    const cuenta = String(paneles.length).padStart(2, '0');
+    let actual = 0;
+
+    // Dispositivos con mouse: ficha al pasar/enfocar. Sin hover (touch): modal. Se evalúa en cada evento.
+    const hoverFino = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Entrada: cuando el gráfico entra en pantalla (una sola vez) las barras crecen.
+    // Se observa el contenedor con scroll y no el gráfico: en Días el gráfico mide ~2000px de ancho y
+    // en mobile nunca llegaría a mostrarse el 30% de su área.
+    const mostrar = () => chart.classList.add('visto');
+    if (!('IntersectionObserver' in window)) mostrar();
+    else {
+      const obs = new IntersectionObserver(
+        ([entrada]) => {
+          if (!entrada.isIntersecting) return;
+          mostrar();
+          obs.disconnect();
+        },
+        { threshold: 0.3 },
+      );
+      obs.observe(scroll);
+    }
+
+    // ── Escala Días / Semanas (radiogroup con roving tabindex) ──
+    const escalas = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-rm-escala]'));
+    const ind = raiz.querySelector<HTMLElement>('[data-rm-ind]')!;
+    const aviso = raiz.querySelector<HTMLElement>('[data-rm-aviso]')!;
+    const HOY_PCT = parseFloat(raiz.querySelector<HTMLElement>('.rm-hoy')!.style.getPropertyValue('--x')) / 100;
+
+    const moverIndicador = () => {
+      const sel = escalas.find((b) => b.getAttribute('aria-checked') === 'true')!;
+      ind.style.setProperty('--x', `${sel.offsetLeft}px`);
+      ind.style.setProperty('--w', `${sel.offsetWidth}px`);
+    };
+    const centrarHoy = () => {
+      const col = chart.querySelector<HTMLElement>('.rm-izq')!.offsetWidth;
+      const x = col + HOY_PCT * (chart.offsetWidth - col);
+      const izquierda = x - (col + (scroll.clientWidth - col) / 2);
+      scroll.scrollTo({ left: Math.max(0, izquierda), behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+    };
+    const elegirEscala = (valor: string, enfocar = false) => {
+      cerrar();
+      escalas.forEach((b) => {
+        const on = b.dataset.rmEscala === valor;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && enfocar) b.focus();
+      });
+      raiz.dataset.escala = valor;
+      aviso.textContent = valor === 'dias' ? 'Deslizá para ver los 60 días →' : 'Deslizá para ver las 12 semanas →';
+      moverIndicador();
+      if (valor === 'dias') centrarHoy();
+      else scroll.scrollTo({ left: 0, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+    };
+    escalas.forEach((b, i) => {
+      b.addEventListener('click', () => elegirEscala(b.dataset.rmEscala!));
+      b.addEventListener('keydown', (e) => {
+        const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (paso === undefined) return;
+        e.preventDefault();
+        const otro = escalas[(i + paso + escalas.length) % escalas.length];
+        elegirEscala(otro.dataset.rmEscala!, true);
+      });
+    });
+    moverIndicador();
+    requestAnimationFrame(() => ind.classList.add('listo'));
+    // Arranca en Días: centra la línea de Hoy sin animación.
+    const centrarAlInicio = () => {
+      const col = chart.querySelector<HTMLElement>('.rm-izq')!.offsetWidth;
+      const x = col + HOY_PCT * (chart.offsetWidth - col);
+      scroll.scrollLeft = Math.max(0, x - (col + (scroll.clientWidth - col) / 2));
+    };
+    if (raiz.dataset.escala === 'dias') centrarAlInicio();
+    document.fonts?.ready.then(moverIndicador);
+
+    // ── Ficha ──
+    const ficha = raiz.querySelector<HTMLElement>('[data-rm-ficha]')!;
+    const cuerpo = raiz.querySelector<HTMLElement>('[data-rm-ficha-cuerpo]')!;
+    let abierta = -1;
+    let fijada = false;
+    let tEntrada = 0;
+    let tSalida = 0;
+    let raf = 0;
+
+    // Una ficha reutilizada: el contenido es un clon del panel del modal (sin ids ni atributo hidden).
+    const rellenar = (i: number) => {
+      const clon = paneles[i].cloneNode(true) as HTMLElement;
+      clon.hidden = false;
+      clon.removeAttribute('data-rm-panel');
+      clon.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      cuerpo.replaceChildren(clon);
+    };
+
+    // Debajo de la barra, alineada a su borde izquierdo y contenida en la hoja; si abajo no entra en la pantalla, arriba.
+    const posicionar = () => {
+      if (abierta < 0) return;
+      const p = pista.getBoundingClientRect();
+      const b = barras[abierta].getBoundingClientRect();
+      const ancho = ficha.offsetWidth;
+      const alto = ficha.offsetHeight;
+      const hueco = 8;
+      const izq = Math.max(0, Math.min(b.left - p.left, p.width - ancho));
+      const abajo = window.innerHeight - b.bottom - hueco;
+      const arriba = b.top - hueco;
+      const encima = abajo < alto && arriba > abajo;
+      ficha.style.left = `${izq}px`;
+      ficha.style.top = `${encima ? b.top - p.top - hueco - alto : b.bottom - p.top + hueco}px`;
+      ficha.style.setProperty('--dy', encima ? '-4px' : '4px');
+    };
+    const reposicionar = () => {
+      if (abierta < 0 || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        posicionar();
+      });
+    };
+
+    // Fijada = dialog sin trampa de foco: el contenido pasa a ser accesible y se anuncia con el título de la etapa.
+    const sincronizar = () => {
+      barras.forEach((b, k) => {
+        b.toggleAttribute('data-abierta', k === abierta);
+        if (fijada && k === abierta) b.setAttribute('aria-expanded', 'true');
+        else b.removeAttribute('aria-expanded');
+      });
+      ficha.setAttribute('aria-hidden', fijada ? 'false' : 'true');
+      if (fijada) {
+        ficha.setAttribute('role', 'dialog');
+        ficha.setAttribute('aria-label', cuerpo.querySelector('h3')?.textContent ?? '');
+      } else {
+        ficha.removeAttribute('role');
+        ficha.removeAttribute('aria-label');
+      }
+    };
+
+    function abrir(i: number) {
+      clearTimeout(tEntrada);
+      clearTimeout(tSalida);
+      if (i !== abierta) {
+        fijada = false;
+        abierta = i;
+        rellenar(i);
+      }
+      posicionar();
+      ficha.classList.add('abierta');
+      sincronizar();
+    }
+    function cerrar() {
+      clearTimeout(tEntrada);
+      clearTimeout(tSalida);
+      fijada = false;
+      abierta = -1;
+      ficha.classList.remove('abierta');
+      sincronizar();
+    }
+    // Se cierra 150 ms después de salir de la barra y de la ficha (el puntero puede pasar de una a otra).
+    const programarCierre = () => {
+      clearTimeout(tEntrada);
+      clearTimeout(tSalida);
+      tSalida = window.setTimeout(() => {
+        if (fijada || abierta < 0) return;
+        const b = barras[abierta];
+        if (ficha.matches(':hover') || b.matches(':hover') || b.matches(':focus-visible')) return;
+        cerrar();
+      }, 150);
+    };
+
+    ficha.addEventListener('pointerenter', () => clearTimeout(tSalida));
+    ficha.addEventListener('pointerleave', programarCierre);
+    window.addEventListener('resize', () => {
+      moverIndicador();
+      reposicionar();
+    });
+    window.addEventListener('scroll', reposicionar, { passive: true });
+    scroll.addEventListener('scroll', reposicionar, { passive: true });
+    hoverFino.addEventListener('change', () => !hoverFino.matches && cerrar());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && abierta >= 0) cerrar();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!fijada) return;
+      const t = e.target as Element;
+      if (!ficha.contains(t) && !t.closest('[data-rm-barra]')) cerrar();
+    });
+
+    // Teclado: un solo tabstop (roving tabindex) y flechas / Home / End entre barras.
+    const enfocar = (i: number) => {
+      const n = Math.max(0, Math.min(barras.length - 1, i));
+      barras.forEach((b, k) => (b.tabIndex = k === n ? 0 : -1));
+      barras[n].focus();
+    };
+    barras.forEach((b, i) => {
+      b.addEventListener('focus', () => {
+        barras.forEach((o, k) => (o.tabIndex = k === i ? 0 : -1));
+        if (hoverFino.matches) abrir(i);
+      });
+      b.addEventListener('blur', () => hoverFino.matches && programarCierre());
+      b.addEventListener('pointerenter', (e) => {
+        if (!hoverFino.matches || e.pointerType === 'touch') return;
+        clearTimeout(tSalida);
+        clearTimeout(tEntrada);
+        tEntrada = window.setTimeout(() => abrir(i), 120);
+      });
+      b.addEventListener('pointerleave', (e) => {
+        if (!hoverFino.matches || e.pointerType === 'touch') return;
+        clearTimeout(tEntrada);
+        programarCierre();
+      });
+      b.addEventListener('click', () => {
+        if (hoverFino.matches) {
+          // Clic o Enter: fija la ficha (o la suelta si ya estaba fijada).
+          if (abierta === i && fijada) fijada = false;
+          else {
+            abrir(i);
+            fijada = true;
+          }
+          sincronizar();
+          if (!fijada) programarCierre();
+          return;
+        }
+        mostrarPanel(i);
+        dialogo.showModal();
+      });
+      b.addEventListener('keydown', (e) => {
+        const salto: Record<string, number> = {
+          ArrowUp: i - 1,
+          ArrowLeft: i - 1,
+          ArrowDown: i + 1,
+          ArrowRight: i + 1,
+          Home: 0,
+          End: barras.length - 1,
+        };
+        if (e.key in salto) {
+          e.preventDefault();
+          enfocar(salto[e.key]);
+        }
+      });
+    });
+
+    function mostrarPanel(i: number) {
+      actual = Math.max(0, Math.min(paneles.length - 1, i));
+      paneles.forEach((p, k) => (p.hidden = k !== actual));
+      const panel = paneles[actual];
+      dialogo.setAttribute('aria-labelledby', panel.querySelector('h3')!.id);
+      dialogo.setAttribute('aria-describedby', panel.querySelector('.rm-busco')!.id);
+      contador.textContent = `${String(actual + 1).padStart(2, '0')} / ${cuenta}`;
+      prev.disabled = actual === 0;
+      next.disabled = actual === paneles.length - 1;
+      dialogo.querySelector<HTMLElement>('.rm-caja')!.scrollTop = 0;
+    }
+
+    [prev, next].forEach((btn) =>
+      btn.addEventListener('click', () => mostrarPanel(actual + Number(btn.dataset.rmNav))),
+    );
+    dialogo.querySelector('[data-rm-cerrar]')!.addEventListener('click', () => dialogo.close());
+
+    // Cierre al tocar el fondo: solo si el gesto empezó y terminó fuera de la caja.
+    let apretoFondo = false;
+    dialogo.addEventListener('pointerdown', (e) => (apretoFondo = e.target === dialogo));
+    dialogo.addEventListener('click', (e) => {
+      if (e.target === dialogo && apretoFondo) dialogo.close();
+    });
+
+    // Al cerrar, el foco vuelve a la barra de la etapa que quedó abierta (Safari no enfoca botones al clic).
+    dialogo.addEventListener('close', () => {
+      barras.forEach((b, k) => (b.tabIndex = k === actual ? 0 : -1));
+      barras[actual].focus();
+    });
+
+    mostrarPanel(0);
+  }
+</script>

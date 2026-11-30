@@ -28,6 +28,7 @@
   --card-radius: 1.5rem;
   --section-spacing: 9rem;
   --alto-nav: 4rem;
+  --alto-multitud: clamp(12rem, 34svh, 22rem); /* alto de la multitud del hero; también es el espacio que reserva */
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1); /* microinteracciones */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1); /* reveals y entradas */
@@ -54,6 +55,12 @@
   --ui-grid: rgb(var(--c-line) / 0.045);
   --ui-glow: rgb(var(--c-accent) / 0.06);
   color-scheme: dark;
+}
+
+@media (max-width: 39.999rem) {
+  :root {
+    --alto-multitud: clamp(10rem, 30svh, 14rem);
+  }
 }
 
 @theme inline {
@@ -134,8 +141,8 @@
   /* ── Tipografía de impacto (site 01): peso medio, tracking negativo extremo ── */
   .display {
     font-size: clamp(3rem, 9.4vw, 7.75rem);
-    font-weight: 700;
-    letter-spacing: -0.058em;
+    font-weight: 800;
+    letter-spacing: -0.054em;
     line-height: 0.88;
     text-wrap: balance;
   }
@@ -341,6 +348,109 @@
     transform: scale(1.5) rotate(90deg);
   }
 
+  /* Portada que sube desde el pie de la tarjeta al pasar el mouse (solo con hover real). */
+  .portada-tarjeta {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .portada-tarjeta {
+      display: block;
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 70%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      clip-path: inset(100% 0 0 0);
+      transform: translateY(8%);
+      -webkit-mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 100%);
+      mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 100%);
+      mix-blend-mode: multiply;
+      transition:
+        clip-path 0.6s var(--ease),
+        transform 0.6s var(--ease),
+        opacity 0.4s var(--ease);
+    }
+
+    :root[data-theme="dark"] .portada-tarjeta {
+      mix-blend-mode: normal;
+    }
+
+    .portada-tarjeta-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      opacity: 0.16;
+      filter: saturate(0.5);
+    }
+
+    :root[data-theme="dark"] .portada-tarjeta-img {
+      opacity: 0.12;
+    }
+
+    .portada-tarjeta-vacia {
+      -webkit-mask-image: none;
+      mask-image: none;
+      background: linear-gradient(to top, color-mix(in oklab, rgb(var(--c-violet)) 14%, transparent), transparent);
+    }
+
+    .tarjeta-estructural:hover .portada-tarjeta,
+    .tarjeta-estructural:focus-visible .portada-tarjeta {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .portada-tarjeta,
+      .tarjeta-estructural:hover .portada-tarjeta,
+      .tarjeta-estructural:focus-visible .portada-tarjeta {
+        clip-path: none;
+        transform: none;
+        transition: opacity 0.2s var(--ease);
+      }
+    }
+  }
+
+  /* El ancla de Contacto (en el pie) no queda tapada por el encabezado fijo. */
+  #contacto {
+    scroll-margin-top: calc(var(--alto-nav) + 1rem);
+  }
+
+  /* Rótulo apoyado sobre el borde superior del marco: tapa la línea con el fondo. */
+  .rotulo-borde {
+    position: absolute;
+    top: 0;
+    left: clamp(1rem, 4vw, 3.5rem);
+    z-index: 1;
+    transform: translateY(-50%);
+    background: rgb(var(--c-bg));
+    pointer-events: none;
+  }
+
+  /* ── Marco de demo: contenedor con crosshairs en las esquinas (como las tarjetas) ── */
+  .marco-demo {
+    position: relative;
+    padding: clamp(1rem, 4vw, 3.5rem);
+    border: 1px solid var(--ui-border);
+    background-color: rgb(var(--c-card) / 0.4);
+    transition: border-color 0.4s var(--ease);
+  }
+
+  .marco-demo:hover,
+  .marco-demo:focus-within {
+    border-color: var(--ui-border-hover);
+  }
+
+  .marco-demo:hover .crosshair,
+  .marco-demo:focus-within .crosshair {
+    transform: scale(1.5) rotate(90deg);
+  }
+
   /* ── Fondo de página: degradé + grilla 80px, fijos; el contenido se desplaza encima ── */
   .fondo-pagina {
     position: fixed;
@@ -415,6 +525,14 @@
     color: transparent;
   }
 
+  /* Eco del hero: texto slate sutil con el caret coral de escritura, siempre visible. */
+  .titular-eco.eco-slate {
+    color: var(--color-slate-400);
+  }
+  .eco-slate .caret {
+    background: rgb(var(--c-accent));
+  }
+
   /* ── Entradas: solo si hay JS y la persona no pidió menos movimiento ── */
   @media (prefers-reduced-motion: no-preference) {
     .js .entrada {
@@ -455,6 +573,12 @@
 
     .caret {
       display: none;
+    }
+
+    /* Con menos movimiento el caret del hero queda fijo, sin titilar. */
+    .eco-slate .caret {
+      display: inline-block;
+      animation: none;
     }
 
     .tipeo-resto {
