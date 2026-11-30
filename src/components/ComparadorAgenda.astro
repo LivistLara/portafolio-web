@@ -341,22 +341,38 @@ import MockupAgenda from './MockupAgenda.astro';
       const v = ventana.getBoundingClientRect();
       const top = Math.round((v.top - caja.top) * 10) / 10;
       const alto = Math.round(v.height * 10) / 10;
-      if (top === vTop && alto === vAlto) return;
+      if (top === vTop && alto === vAlto) return false;
       vTop = top;
       vAlto = alto;
       raiz.style.setProperty('--v-top', `${top}px`);
       raiz.style.setProperty('--v-alto', `${alto}px`);
+      return true;
     };
+    // Mide solo mientras algo se mueve: arranca con scroll o resize (la inclinación del mockup sigue
+    // al scroll con inercia) y se detiene tras ~30 cuadros sin cambios.
     let enPantalla = false;
+    let corriendo = false;
+    let quietos = 0;
     const bucle = () => {
-      if (!enPantalla) return;
-      medirMarco();
+      if (!enPantalla) {
+        corriendo = false;
+        return;
+      }
+      quietos = medirMarco() ? 0 : quietos + 1;
+      if (quietos < 30) requestAnimationFrame(bucle);
+      else corriendo = false;
+    };
+    const activar = () => {
+      quietos = 0;
+      if (corriendo || !enPantalla) return;
+      corriendo = true;
       requestAnimationFrame(bucle);
     };
+    addEventListener('scroll', activar, { passive: true });
+    addEventListener('resize', activar);
     new IntersectionObserver(([entrada]) => {
-      const antes = enPantalla;
       enPantalla = entrada.isIntersecting;
-      if (enPantalla && !antes) bucle();
+      if (enPantalla) activar();
     }).observe(raiz);
 
     new ResizeObserver(pintar).observe(raiz);

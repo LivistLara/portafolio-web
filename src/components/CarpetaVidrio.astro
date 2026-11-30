@@ -719,14 +719,16 @@ const archivos = visibles.map((item, v) => {
     const cuenta = `${n} ${n === 1 ? 'elemento' : 'elementos'}`;
 
     // Escala: k = ancho / 340. El alto sale del aspect-ratio del CSS.
-    let pintada = false;
+    // El arte se pinta al tamaño de la primera medición y se repinta solo si la carpeta crece más de un
+    // 15% (rotar la tablet, agrandar la ventana): así nunca se ve estirado. Achicarse no hace falta repintar.
+    let kPintado = 0;
     const medir = () => {
       const ancho = raiz.getBoundingClientRect().width;
       if (!ancho) return;
       const k = ancho / W;
       raiz.style.setProperty('--gf-k', k.toFixed(4));
-      if (!pintada) {
-        pintada = true;
+      if (!kPintado || k > kPintado * 1.15) {
+        kPintado = k;
         pintar(raiz, k);
       }
     };

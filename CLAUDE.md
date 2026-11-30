@@ -20,4 +20,4 @@ Criterios:
 
 ## Convenciones
 - Rama de trabajo actual: `feature/ADD-STYLES2`. No commitear sin que la usuaria lo pida.
-- Textos en español rioplatense.
+- Textos en español latino **neutro** (tú: «Conoce», «Escríbeme»). Nada de rioplatense (vos: «Conocé», «Escribime»).

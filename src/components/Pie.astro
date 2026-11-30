@@ -87,9 +87,10 @@ const dibujo = capas.map((capa) => {
     <svg viewBox={`0 0 ${ANCHO} 120`} preserveAspectRatio="none"><path d={lejana} /></svg>
   </div>
   <!-- Contacto: el enlace "Contacto" del menú ancla acá. Titular grande a la izquierda, botones a la derecha. -->
-  <div
+  <section
     id="contacto"
-    class="contenedor flex flex-col gap-8 pb-10 pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-6"
+    tabindex="-1"
+    class="contenedor flex flex-col gap-8 pb-10 pt-4 outline-none lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-6"
     aria-labelledby="titulo-contacto"
   >
     <div>
@@ -125,7 +126,7 @@ const dibujo = capas.map((capa) => {
         )
       }
     </div>
-  </div>
+  </section>
 
   <svg class="cordillera" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>

@@ -338,6 +338,9 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
         marco.removeAttribute('style');
       }
 
+      // Apertura automática: solo el marco y la barra. El texto se vuelve editable recién con un clic,
+      // así un lector de pantalla sigue anunciando el titular y nadie lo edita sin querer.
+      if (!enfocar) return;
       try {
         texto.contentEditable = 'plaintext-only';
       } catch {
@@ -348,7 +351,6 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
       texto.setAttribute('aria-label', 'Titular');
       // Apertura automática: se muestra el marco y la barra sin tomar el foco (no abre el teclado en mobile
       // ni le roba el foco a quien ya está navegando). El primer clic en el texto ya escribe.
-      if (!enfocar) return;
       texto.focus({ preventScroll: true });
       // Cursor en el punto del clic (como en una herramienta de diseño), sin seleccionar todo: la selección
       // pintaba bloques sólidos que tapaban la diferencia entre la tinta y el acento. Sin punto, al final.
@@ -419,9 +421,19 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
       empezar({ x: caja.left - r.left + caja.width / 2, y: caja.top - r.top + caja.height / 2 }, false);
     }, 2000);
 
+    // Si el editor se abrió solo, el primer clic en el texto lo vuelve editable y pone el cursor ahí.
+    texto.addEventListener('pointerdown', (e) => {
+      if (!editando || texto.isContentEditable) return;
+      const r = edicion.getBoundingClientRect();
+      editando = false;
+      empezar({ x: e.clientX - r.left, y: e.clientY - r.top });
+    });
+
     texto.addEventListener('input', ubicar);
     texto.addEventListener('keydown', (e) => {
       if (!editando) return;
+      // Mientras se compone una letra (acentos con tecla muerta, IME), Enter confirma la letra: no cierra.
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape' || e.key === 'Enter') {
         e.preventDefault();
         terminar(true);

@@ -14,7 +14,7 @@ const paneles = carpetasLab.flatMap((carpeta) => carpeta.items.map((item) => ({ 
   {carpetasLab.map((c, i) => <CarpetaVidrio titulo={c.titulo} meta={c.meta} arte={c.arte} semilla={c.semilla} items={c.items} retraso={i * 140} />)}
 </div>
 
-<dialog class="lab-modal tarjeta-estructural" id="lab-modal" aria-labelledby="lab-modal-titulo">
+<dialog class="lab-modal tarjeta-estructural" id="lab-modal" aria-label="Detalle del laboratorio">
   <span class="crosshair crosshair-ai" aria-hidden="true"></span>
   <span class="crosshair crosshair-ad" aria-hidden="true"></span>
   <span class="crosshair crosshair-bi" aria-hidden="true"></span>
