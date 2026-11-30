@@ -18,5 +18,5 @@ export const sitio = {
 export const navegacion = [
   { texto: 'Casos', href: '/#casos' },
   { texto: 'Sobre mí', href: '/sobre-mi/' },
-  { texto: 'Contacto', href: '/contacto/' },
+  { texto: 'Contacto', href: '#contacto' },
 ];

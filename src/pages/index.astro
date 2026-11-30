@@ -10,7 +10,6 @@ import TimelinePapel from '../components/TimelinePapel.astro';
 import { destacados } from '../data/casos';
 import { sitio } from '../data/sitio';
 
-const { cv } = sitio.contacto;
 const eco = 'Del research al handoff, y del prototipo al agente.';
 ---
 
@@ -74,38 +73,20 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
 
   <section id="casos" class="contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
     <h2 id="titulo-casos" class="etiqueta-tecnica etiqueta-tecnica-plana mb-8">Casos de estudio</h2>
-    <ul class="grid gap-6">
-      {destacados.map((caso) => <FilaCaso caso={caso} />)}
+    <ul class="grid gap-6 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(17.5rem,auto))]">
+      {destacados.map((caso, i) => <FilaCaso caso={caso} variante={['ancha', 'alta', 'chica', 'chica'][i] as 'ancha' | 'alta' | 'chica'} />)}
     </ul>
   </section>
 
   <Recomendaciones />
 
-  <section class="contenedor grid gap-x-16 gap-y-14 pt-24 lg:grid-cols-2 lg:py-[var(--section-spacing)]">
+  <section class="contenedor pt-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
     <div class="reveal">
-      <h2 class="subtitular">Lab</h2>
+      <h2 id="titulo-lab" class="subtitular">Lab</h2>
       <p class="mt-4 max-w-[52ch] text-tenue">
         No solo uso IA: también construyo con ella. Agentes que convierten reuniones en documentación de producto,
         prototipado asistido y automatizaciones que forman parte de mi forma de trabajar.
       </p>
-    </div>
-    <div class="reveal" style="--retraso: 120ms">
-      <h2 class="subtitular">Quién soy</h2>
-      <p class="mt-4 max-w-[52ch] text-tenue">
-        Pasé de la medicina al diseño de producto, y del diseño a construir con IA. Ese recorrido poco habitual es,
-        justamente, lo que hoy me permite diseñar software de salud que la gente entiende.
-      </p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="/contacto/" class="boton">Escribime</a>
-        <a href="/sobre-mi/" class="boton boton-secundario">Conocé más sobre mí</a>
-        {
-          cv && (
-            <a href={cv} class="boton boton-secundario" download>
-              Descargar CV
-            </a>
-          )
-        }
-      </div>
     </div>
   </section>
 </Base>

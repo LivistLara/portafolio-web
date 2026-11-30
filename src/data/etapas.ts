@@ -98,7 +98,6 @@ export const etapas: Etapa[] = [
       'Moodboard para definir la dirección visual.',
       'Tokens primitivos y semánticos.',
       'Librería de componentes en átomos, moléculas y organismos.',
-      'Cada estado resuelto: vacío, carga, error y modo oscuro.',
     ],
     entrego: 'Pantallas en alta fidelidad sobre el design system.',
     herramientas: ['Claude', 'Agentes', 'Figma', 'Variables y tokens', 'Design systems'],

@@ -6,7 +6,6 @@ import { sitio } from '../data/sitio';
 import { perfil } from '../lib/papel';
 
 const { email, linkedin } = sitio.contacto;
-const anio = new Date().getFullYear();
 
 const ANCHO = 1440;
 const ALTO = 420;
@@ -83,34 +82,49 @@ const dibujo = capas.map((capa) => {
 });
 ---
 
-<footer class="pie mt-24">
+<footer class="pie mt-16">
   <div class="lejana" aria-hidden="true">
     <svg viewBox={`0 0 ${ANCHO} 120`} preserveAspectRatio="none"><path d={lejana} /></svg>
   </div>
-  <div class="contenedor flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-10 text-[0.9375rem]">
-    <div class="flex flex-wrap items-center gap-x-8 gap-y-2">
-      <a href="/" class="font-semibold tracking-[-0.02em]">{sitio.nombre}</a>
+  <!-- Contacto: el enlace "Contacto" del menú ancla acá. Titular grande a la izquierda, botones a la derecha. -->
+  <div
+    id="contacto"
+    class="contenedor flex flex-col gap-8 pb-10 pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-16 lg:pt-6"
+    aria-labelledby="titulo-contacto"
+  >
+    <div>
+      <p class="etiqueta-tecnica etiqueta-tecnica-plana">Contacto</p>
+      <h2
+        id="titulo-contacto"
+        class="mt-4 max-w-[14ch] text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-[0.98] tracking-[-0.05em] text-balance"
+      >
+        ¿Hablamos de tu próximo producto?
+      </h2>
+    </div>
+    <div class="flex flex-wrap gap-3 lg:flex-none">
       {
-        linkedin && (
-          <a href={linkedin} class="inline-flex items-center gap-1.5 text-tenue transition-colors hover:text-violeta">
-            Hablemos en LinkedIn
-            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"></path>
+        email && (
+          <a href={`mailto:${email}`} class="boton gap-2">
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"></rect>
+              <path d="m2.25 4 5.75 4.5L13.75 4"></path>
             </svg>
+            Escríbeme
           </a>
         )
       }
       {
-        email && (
-          <a href={`mailto:${email}`} class="text-tenue transition-colors hover:text-violeta">
-            {email}
+        linkedin && (
+          <a href={linkedin} class="boton boton-secundario gap-1.5" target="_blank" rel="noopener noreferrer">
+            LinkedIn
+            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"></path>
+            </svg>
+            <span class="sr-only">(se abre en una pestaña nueva)</span>
           </a>
         )
       }
     </div>
-    <p class="text-tenue">
-      Diseñado y construido por <span class="font-semibold text-tinta">{sitio.nombre}</span>, {anio}
-    </p>
   </div>
 
   <svg class="cordillera" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
