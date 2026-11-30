@@ -1,0 +1,808 @@
+---
+// Carpeta de vidrio: panel trasero con arte generado, archivos en medio y panel frontal esmerilado
+// con bisagra abajo. Reposo cerrada; hover/foco la inclina; clic la abre y abre los archivos en abanico.
+// Solo marca + CSS: el comportamiento (escala, parallax, apertura, pintado del arte) vive en el <script>.
+import { Image } from 'astro:assets';
+import type { ItemLab } from '../data/laboratorios';
+import type { ArteId } from '../lib/arte-carpeta';
+import { BACK_PATH, FRONT_PATH, FRONT_H, H, MAX_VISIBLE, W, fanSlot, hashString, rng } from '../lib/arte-carpeta';
+
+interface Props {
+  titulo: string;
+  meta: string;
+  arte: ArteId;
+  semilla: number;
+  items: ItemLab[];
+  retraso?: number;
+}
+
+const { titulo, meta, arte, semilla, items, retraso = 0 } = Astro.props;
+const uid = hashString(titulo).toString(36);
+const visibles = items.slice(0, MAX_VISIBLE);
+const n = items.length;
+const etiqueta = `Abrir carpeta ${titulo}, ${n} ${n === 1 ? 'elemento' : 'elementos'}`;
+
+const archivos = visibles.map((item, v) => {
+  const j = rng(hashString(item.titulo) + v);
+  const jx = (j() - 0.5) * 10;
+  const jr = (j() - 0.5) * 3.2;
+  const imagen = item.media?.tipo === 'imagen' ? item.media : undefined;
+  return {
+    item,
+    imagen,
+    style: `--gf-slot:${fanSlot(v, visibles.length).toFixed(3)};--gf-depth:${visibles.length - 1 - v};--gf-jx:${jx.toFixed(2)}px;--gf-jr:${jr.toFixed(2)}deg;z-index:${v + 1}`,
+  };
+});
+---
+
+<div
+  class="gf-root"
+  data-lab-carpeta
+  data-place="bottom-left"
+  data-retraso={retraso}
+  data-etiqueta={titulo}
+  data-cantidad={n}
+>
+  <div class="gf-stage">
+    <div class="gf-tilt">
+      <div class="gf-shadow"></div>
+      <div class="gf-back" style={`clip-path: path('${BACK_PATH}')`}>
+        <canvas class="gf-art" data-arte={arte} data-semilla={semilla} data-prioridad="0" aria-hidden="true"></canvas>
+        <div class="gf-back-sheen"></div>
+      </div>
+      <svg class="gf-rim gf-back-rim" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <path d={BACK_PATH}></path>
+      </svg>
+      <div class="gf-front" style={`clip-path: path('${FRONT_PATH}')`}>
+        <div class="gf-tint"></div>
+        <div class="gf-spec"></div>
+        <svg class="gf-rim gf-front-rim" viewBox={`0 0 ${W} ${FRONT_H}`} aria-hidden="true">
+          <defs>
+            <linearGradient id={`gf-rim-${uid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity="0.95"></stop>
+              <stop offset="0.35" stop-color="#fff" stop-opacity="0.35"></stop>
+              <stop offset="1" stop-color="#fff" stop-opacity="0.12"></stop>
+            </linearGradient>
+          </defs>
+          <path d={FRONT_PATH} stroke={`url(#gf-rim-${uid})`}></path>
+        </svg>
+        <button type="button" class="gf-hit" aria-expanded="false" aria-label={etiqueta}></button>
+        <div class="gf-label">
+          <span class="gf-title">{titulo}</span>
+          <span class="gf-meta">{meta}</span>
+        </div>
+        <!-- Señal de acción: «Abrir» con la carpeta cerrada, «Cerrar» abierta. -->
+        <span class="gf-pista" aria-hidden="true">
+          <span class="gf-pista-abrir">Abrir<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4" /></svg></span>
+          <span class="gf-pista-cerrar">Cerrar<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg></span>
+        </span>
+      </div>
+      <div class="gf-files" role="list" aria-label={`Contenido de ${titulo}`} inert>
+        {
+          archivos.map(({ item, imagen, style }) => (
+            <div role="listitem" class="gf-sheet-slot">
+              <button
+                type="button"
+                class="gf-sheet gf-sheet--art"
+                style={style}
+                data-lab-item={item.id}
+                aria-haspopup="dialog"
+              >
+                {imagen && typeof imagen.src !== 'string' ? (
+                  <Image
+                    class="gf-sheet-art"
+                    src={imagen.src}
+                    alt=""
+                    widths={[300, 600]}
+                    sizes="272px"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : imagen ? (
+                  <img class="gf-sheet-art" src={imagen.src} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <canvas
+                    class="gf-sheet-art"
+                    data-arte={item.arte}
+                    data-semilla={hashString(item.id)}
+                    data-prioridad="1"
+                    aria-hidden="true"
+                  />
+                )}
+                <span class="gf-sheet-head">
+                  <span class="gf-sheet-name">{item.titulo}</span>
+                  <span class="gf-sheet-meta">{item.meta}</span>
+                </span>
+                <span class="gf-sheet-abrir" aria-hidden="true">
+                  Ver
+                  <svg viewBox="0 0 16 16"><path d="M5 11l6-6M6.5 5H11v4.5" /></svg>
+                </span>
+              </button>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .gf-root {
+    --gf-k: 0.882353; /* 300 / 340; el script lo recalcula con el ancho real */
+    --gf-px: 0;
+    --gf-py: 0;
+    --gf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --gf-spring: cubic-bezier(0.34, 1.36, 0.5, 1);
+    --gf-hinge: 0deg;
+    /* En reposo las hojas asoman un poco sobre el vidrio: se ve que la carpeta tiene contenido. */
+    --gf-lift: 14px;
+    --gf-spread: 0px;
+    --gf-fan: 0deg;
+    --gf-stack: 15px;
+    --gf-ink: rgb(var(--c-text));
+    --gf-ink-soft: rgb(var(--c-dim));
+    position: relative;
+    display: block;
+    width: min(300px, 100%);
+    aspect-ratio: 340 / 326; /* (272 + 54) del escenario */
+    justify-self: center;
+    -webkit-tap-highlight-color: transparent;
+    isolation: isolate;
+  }
+  .gf-root:hover,
+  .gf-root:focus-within {
+    --gf-hinge: -11deg;
+    --gf-lift: -34px;
+    --gf-spread: 8px;
+    --gf-fan: 1.4deg;
+    --gf-stack: 10px;
+  }
+  /* Abierta: las hojas se escalonan bien separadas en altura (48px por hoja), así cada una deja
+     una franja amplia para hacer clic y abrir su modal. */
+  .gf-root[data-open] {
+    --gf-hinge: -26deg;
+    --gf-lift: -104px;
+    --gf-spread: 22px;
+    --gf-fan: 3deg;
+    --gf-stack: 48px;
+  }
+
+  .gf-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 340px;
+    height: 272px;
+    transform-origin: 0 0;
+    transform: translateY(calc(54px * var(--gf-k))) scale(var(--gf-k));
+  }
+  .gf-tilt {
+    position: absolute;
+    inset: 0;
+    transform: perspective(1400px) rotateX(calc(var(--gf-py) * -3deg)) rotateY(calc(var(--gf-px) * 4deg));
+    transition: transform 0.9s var(--gf-ease);
+  }
+  .gf-shadow {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: -6px;
+    height: 60px;
+    border-radius: 40px;
+    background: rgba(16, 18, 24, 0.34);
+    filter: blur(22px);
+    transform: translateX(calc(var(--gf-px) * -8px));
+    transition:
+      transform 0.9s var(--gf-ease),
+      opacity 0.9s var(--gf-ease);
+  }
+  :root[data-theme='dark'] .gf-shadow {
+    background: rgba(0, 0, 0, 0.62);
+  }
+
+  /* Panel trasero */
+  .gf-back {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f3f3f4 0%, #e3e3e6 100%);
+  }
+  :root[data-theme='dark'] .gf-back {
+    background: linear-gradient(180deg, #2a2a2e 0%, #121214 100%);
+  }
+  .gf-art {
+    position: absolute;
+    left: -12px;
+    top: -12px;
+    width: 364px;
+    height: 296px;
+    max-width: none;
+    object-fit: cover;
+    transform: translate(calc(var(--gf-px) * -7px), calc(var(--gf-py) * -6px)) scale(1.02);
+    transition:
+      transform 1.1s var(--gf-ease),
+      opacity 1.2s var(--gf-ease),
+      filter 1.2s var(--gf-ease);
+  }
+  canvas.gf-art {
+    opacity: 0;
+    filter: blur(14px) saturate(0.6);
+  }
+  canvas.gf-art[data-ready] {
+    opacity: 1;
+    filter: none;
+  }
+  .gf-back-sheen {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 22%),
+      radial-gradient(120% 80% at 80% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%);
+    pointer-events: none;
+  }
+  .gf-rim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+  }
+  .gf-back-rim {
+    width: 340px;
+    height: 272px;
+  }
+  .gf-back-rim path {
+    stroke: rgba(255, 255, 255, 0.45);
+    stroke-width: 1;
+  }
+  :root[data-theme='dark'] .gf-back-rim path {
+    stroke: rgba(255, 255, 255, 0.16);
+  }
+
+  /* Archivos */
+  .gf-files {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    clip-path: inset(-400px -400px 10px -400px);
+  }
+  .gf-sheet-slot {
+    display: contents;
+  }
+  .gf-sheet {
+    all: unset;
+    box-sizing: border-box;
+    position: absolute;
+    left: 34px;
+    top: 96px;
+    width: 272px;
+    height: 184px;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    pointer-events: auto;
+    background: #1a1a1d;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 10px 26px -8px rgba(10, 12, 20, 0.28);
+    transform-origin: 50% 100%;
+    transform: translate(
+        calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)),
+        calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1)
+      )
+      rotate(calc(var(--gf-jr) + var(--gf-slot) * var(--gf-fan)));
+    transition:
+      transform 0.75s var(--gf-spring) calc(var(--gf-depth) * 40ms),
+      box-shadow 0.4s var(--gf-ease),
+      translate 0.9s var(--gf-ease),
+      opacity 0.9s var(--gf-ease);
+  }
+  :root[data-theme='dark'] .gf-sheet {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 0.5px rgba(255, 255, 255, 0.08),
+      0 12px 28px -8px rgba(0, 0, 0, 0.7);
+  }
+  .gf-root[data-open] .gf-sheet:hover,
+  .gf-root[data-open] .gf-sheet:focus-visible {
+    transform: translate(
+        calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)),
+        calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1 - 26px)
+      )
+      rotate(calc(var(--gf-slot) * var(--gf-fan) * 0.6));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 0 0 2px rgb(var(--c-violet)),
+      0 22px 40px -12px rgba(10, 12, 20, 0.42);
+    transition-delay: 0s;
+  }
+  /* Abierta y con una hoja señalada: las demás se apagan un poco para que se lea cuál se abre. */
+  .gf-root[data-open] .gf-files:has(.gf-sheet:hover) .gf-sheet:not(:hover) {
+    filter: saturate(0.7) brightness(0.96);
+    opacity: 0.85;
+  }
+  /* Píldora «Ver ↗»: aparece en la hoja señalada (y en todas al abrir con teclado). */
+  .gf-sheet-abrir {
+    position: absolute;
+    /* arriba a la derecha: es la franja de la hoja que queda a la vista sobre el vidrio */
+    right: 10px;
+    top: 8px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--c-accent-fg));
+    background: rgb(var(--c-accent));
+    opacity: 0;
+    translate: 0 4px;
+    transition:
+      opacity 0.25s var(--gf-ease),
+      translate 0.25s var(--gf-ease);
+    pointer-events: none;
+  }
+  .gf-sheet-abrir svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .gf-root[data-open] .gf-sheet:hover .gf-sheet-meta,
+  .gf-root[data-open] .gf-sheet:focus-visible .gf-sheet-meta {
+    opacity: 0;
+  }
+  .gf-root[data-open] .gf-sheet:hover .gf-sheet-abrir,
+  .gf-root[data-open] .gf-sheet:focus-visible .gf-sheet-abrir {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .gf-sheet:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 2px;
+  }
+  .gf-sheet-art {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 272px;
+    height: 184px;
+    max-width: none;
+    object-fit: cover;
+    transition:
+      opacity 0.9s var(--gf-ease),
+      filter 0.9s var(--gf-ease);
+  }
+  canvas.gf-sheet-art {
+    opacity: 0;
+    filter: blur(10px);
+  }
+  canvas.gf-sheet-art[data-ready] {
+    opacity: 1;
+    filter: none;
+  }
+  .gf-sheet--art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 34%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+  }
+  .gf-sheet-head {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 11px;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    white-space: nowrap;
+    color: #fafafa;
+  }
+  .gf-sheet-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+  }
+  .gf-sheet-meta {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: rgba(250, 250, 250, 0.78);
+  }
+
+  /* Panel frontal: vidrio esmerilado (lechoso en claro, ahumado en oscuro) */
+  .gf-front {
+    position: absolute;
+    left: 0;
+    top: 74px;
+    width: 340px;
+    height: 198px;
+    z-index: 10;
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    transform-origin: 50% 100%;
+    transform: perspective(760px) rotateX(var(--gf-hinge));
+    transition:
+      transform 0.8s var(--gf-spring),
+      translate 1s var(--gf-ease),
+      opacity 1s var(--gf-ease);
+  }
+  .gf-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.5) 42%,
+      rgba(252, 252, 252, 0.93) 100%
+    );
+  }
+  :root[data-theme='dark'] .gf-tint {
+    background: linear-gradient(180deg, rgba(18, 18, 20, 0.18) 0%, rgba(14, 14, 16, 0.62) 46%, rgba(8, 8, 10, 0.94) 100%);
+  }
+  .gf-spec {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      260px 200px at calc(50% + var(--gf-px) * 46%) calc(30% + var(--gf-py) * 40%),
+      rgba(255, 255, 255, 0.5),
+      rgba(255, 255, 255, 0) 70%
+    );
+    mix-blend-mode: soft-light;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  :root[data-theme='dark'] .gf-spec {
+    mix-blend-mode: screen;
+    opacity: 0.16;
+  }
+  .gf-front-rim {
+    width: 340px;
+    height: 198px;
+  }
+  .gf-front-rim path {
+    stroke-width: 2.4;
+    transition: stroke-width 0.3s var(--gf-ease);
+  }
+  :root[data-theme='dark'] .gf-front-rim {
+    opacity: 0.55;
+  }
+  .gf-hit {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .gf-hit:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: -8px;
+  }
+  .gf-hit:focus-visible ~ .gf-label .gf-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .gf-front:has(.gf-hit:focus-visible) .gf-front-rim path {
+    stroke-width: 5;
+  }
+  .gf-label {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 200px;
+    pointer-events: none;
+    color: var(--gf-ink);
+  }
+  .gf-root[data-place='bottom-left'] .gf-label {
+    left: 28px;
+    bottom: 32px;
+  }
+  .gf-title {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gf-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    color: var(--gf-ink-soft);
+    white-space: nowrap;
+  }
+
+  /* Ensamblado de entrada: solo con JS (sin JS la carpeta aparece ya armada) */
+  .gf-back,
+  .gf-back-rim {
+    transition:
+      translate 1s var(--gf-ease),
+      opacity 0.9s var(--gf-ease);
+  }
+  .js .gf-root:not([data-entered]) .gf-back,
+  .js .gf-root:not([data-entered]) .gf-back-rim {
+    translate: 0 22px;
+    opacity: 0;
+  }
+  .js .gf-root:not([data-entered]) .gf-sheet {
+    translate: 0 -120px;
+    opacity: 0;
+  }
+  .js .gf-root:not([data-entered]) .gf-front {
+    translate: 0 46px;
+    opacity: 0;
+  }
+  .js .gf-root:not([data-entered]) .gf-shadow {
+    opacity: 0;
+  }
+  .gf-root[data-entered] .gf-sheet {
+    transition-delay: calc(var(--gf-depth) * 40ms), 0s, calc(0.18s + var(--gf-depth) * 90ms), calc(0.18s + var(--gf-depth) * 90ms);
+  }
+  .gf-root[data-entered] .gf-front {
+    transition-delay: 0s, 0.42s, 0.42s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gf-root *,
+    .gf-root *::before,
+    .gf-root *::after {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+      animation: none !important;
+    }
+    .gf-tilt {
+      transform: none;
+    }
+  }
+
+  /* ── Señal de acción ── */
+  .gf-pista {
+    position: absolute;
+    right: 22px;
+    bottom: 26px;
+    z-index: 2;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .gf-pista > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    /* Coral como el botón primario (Escríbeme): misma tinta y mismo destello. */
+    color: rgb(var(--c-accent-fg));
+    background: linear-gradient(90deg, rgb(var(--c-accent)) 20%, rgb(var(--c-accent-glint)) 50%, rgb(var(--c-accent)) 80%);
+    background-size: 200% auto;
+    box-shadow: 0 6px 16px -6px rgb(var(--c-accent) / 0.7);
+    transition:
+      opacity 0.3s var(--gf-ease),
+      translate 0.3s var(--gf-ease);
+  }
+  .gf-pista svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Cerrada: «Abrir» siempre visible pero discreta; con hover o foco se enciende. */
+  .gf-pista-abrir {
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gf-pista-abrir {
+      animation: ctaShimmer 3.2s linear infinite;
+    }
+  }
+  .gf-root:hover .gf-pista-abrir,
+  .gf-root:focus-within .gf-pista-abrir {
+    opacity: 1;
+    translate: 0 -2px;
+  }
+  .gf-pista-cerrar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    background: rgb(var(--c-text) / 0.82) !important;
+    box-shadow: none !important;
+  }
+  .gf-root[data-open] .gf-pista-abrir {
+    opacity: 0;
+  }
+  .gf-root[data-open] .gf-pista-cerrar {
+    opacity: 1;
+  }
+  .gf-root .gf-hit {
+    cursor: pointer;
+  }
+
+  /* Amague al entrar en pantalla: el vidrio se inclina y vuelve, como invitando a abrir. */
+  @media (prefers-reduced-motion: no-preference) {
+    .gf-root[data-amague]:not([data-open]):not(:hover) .gf-front {
+      animation: gf-amague 1.1s var(--gf-ease) both;
+    }
+    .gf-root[data-amague]:not([data-open]):not(:hover) .gf-pista-abrir {
+      animation: gf-pista-late 1.1s var(--gf-ease) both;
+    }
+  }
+  @keyframes gf-amague {
+    0%,
+    100% {
+      transform: perspective(760px) rotateX(0deg);
+    }
+    40% {
+      transform: perspective(760px) rotateX(-14deg);
+    }
+    70% {
+      transform: perspective(760px) rotateX(-4deg);
+    }
+  }
+  @keyframes gf-pista-late {
+    0%,
+    100% {
+      opacity: 0.8;
+      scale: 1;
+    }
+    40% {
+      opacity: 1;
+      scale: 1.08;
+    }
+  }
+</style>
+
+<script>
+  import { ART_PRESETS, H, W, paint, type ArteId } from '../lib/arte-carpeta';
+
+  const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const raices = Array.from(document.querySelectorAll<HTMLElement>('[data-lab-carpeta]'));
+
+  function abrirItem(id: string, origen: HTMLElement): void {
+    window.dispatchEvent(new CustomEvent('lab:abrir', { detail: { id, origen } }));
+  }
+
+  function pintar(raiz: HTMLElement, k: number): void {
+    const densidad = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)) * k;
+    raiz.querySelectorAll<HTMLCanvasElement>('canvas[data-arte]').forEach((canvas) => {
+      const arte = canvas.dataset.arte as ArteId;
+      const semilla = Number(canvas.dataset.semilla);
+      const prioridad = Number(canvas.dataset.prioridad ?? 1);
+      const esHoja = canvas.classList.contains('gf-sheet-art');
+      const d = esHoja ? Math.min(densidad, 1.25) : densidad;
+      const ancho = Math.round((esHoja ? 272 : W + 24) * d);
+      const alto = Math.round((esHoja ? 184 : H + 24) * d);
+      paint(ART_PRESETS[arte], semilla, ancho, alto, prioridad).then((origen) => {
+        canvas.width = origen.width;
+        canvas.height = origen.height;
+        canvas.getContext('2d')?.drawImage(origen, 0, 0);
+        canvas.dataset.ready = '';
+      });
+    });
+  }
+
+  raices.forEach((raiz) => {
+    const hit = raiz.querySelector<HTMLButtonElement>('.gf-hit')!;
+    const archivos = raiz.querySelector<HTMLElement>('.gf-files')!;
+    const titulo = raiz.dataset.etiqueta ?? '';
+    const n = Number(raiz.dataset.cantidad ?? 0);
+    const cuenta = `${n} ${n === 1 ? 'elemento' : 'elementos'}`;
+
+    // Escala: k = ancho / 340. El alto sale del aspect-ratio del CSS.
+    let pintada = false;
+    const medir = () => {
+      const ancho = raiz.getBoundingClientRect().width;
+      if (!ancho) return;
+      const k = ancho / W;
+      raiz.style.setProperty('--gf-k', k.toFixed(4));
+      if (!pintada) {
+        pintada = true;
+        pintar(raiz, k);
+      }
+    };
+    new ResizeObserver(medir).observe(raiz);
+    medir();
+
+    // Apertura
+    const abrir = (si: boolean) => {
+      raiz.toggleAttribute('data-open', si);
+      hit.setAttribute('aria-expanded', String(si));
+      hit.setAttribute('aria-label', `${si ? 'Cerrar' : 'Abrir'} carpeta ${titulo}, ${cuenta}`);
+      archivos.toggleAttribute('inert', !si);
+    };
+    hit.addEventListener('click', () => abrir(!raiz.hasAttribute('data-open')));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-lab-item]').forEach((hoja) => {
+      hoja.addEventListener('click', () => abrirItem(hoja.dataset.labItem!, hoja));
+    });
+    raiz.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !raiz.hasAttribute('data-open') || document.querySelector('dialog[open]')) return;
+      const foco = document.activeElement;
+      abrir(false);
+      if (foco && archivos.contains(foco)) hit.focus();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      const blanco = e.target as Node;
+      if (!raiz.hasAttribute('data-open') || raiz.contains(blanco)) return;
+      if ((blanco as Element).closest?.('dialog')) return;
+      abrir(false);
+    });
+
+    // Parallax: solo mouse y sin reduced motion
+    let cuadro = 0;
+    let px = 0;
+    let py = 0;
+    const aplicar = () => {
+      cuadro = 0;
+      raiz.style.setProperty('--gf-px', px.toFixed(3));
+      raiz.style.setProperty('--gf-py', py.toFixed(3));
+    };
+    raiz.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || reducido.matches) return;
+      const r = raiz.getBoundingClientRect();
+      px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      if (!cuadro) cuadro = requestAnimationFrame(aplicar);
+    });
+    raiz.addEventListener('pointerleave', () => {
+      px = 0;
+      py = 0;
+      if (!cuadro) cuadro = requestAnimationFrame(aplicar);
+    });
+
+    // Ensamblado de entrada, una sola vez y escalonado
+    const entrar = () => {
+      raiz.setAttribute('data-entered', '');
+      // Amague: cuando termina de armarse, el vidrio se inclina una vez para mostrar que se abre.
+      if (!reducido.matches) {
+        window.setTimeout(() => {
+          raiz.setAttribute('data-amague', '');
+          window.setTimeout(() => raiz.removeAttribute('data-amague'), 1200);
+        }, 1300);
+      }
+    };
+    if (reducido.matches || !('IntersectionObserver' in window)) {
+      entrar();
+    } else {
+      const io = new IntersectionObserver(
+        (entradas) => {
+          if (!entradas.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          window.setTimeout(entrar, Number(raiz.dataset.retraso ?? 0));
+        },
+        { threshold: 0.25 },
+      );
+      io.observe(raiz);
+    }
+  });
+
+</script>

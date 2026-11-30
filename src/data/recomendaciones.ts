@@ -18,7 +18,12 @@ export interface Recomendacion {
   texto: string[]; // un elemento por párrafo
   idioma?: 'en';
   foto: ImageMetadata;
+  // Enlace directo a la recomendación, si se tiene. Sin él se abre la lista de recomendaciones del perfil.
+  url?: string;
 }
+
+// LinkedIn no da un enlace público por recomendación: por defecto se abre la sección del perfil.
+export const urlRecomendaciones = 'https://www.linkedin.com/in/livistlara/details/recommendations/';
 
 // Fuente: recomendaciones de LinkedIn. La relación se reescribió en primera persona.
 export const recomendaciones: Recomendacion[] = [

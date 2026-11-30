@@ -4,6 +4,7 @@ import FilaCaso from '../components/FilaCaso.astro';
 import MultitudHero from '../components/MultitudHero.astro';
 import ComparadorAgenda from '../components/ComparadorAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
+import Laboratorios from '../components/Laboratorios.astro';
 import RoadmapEtapas from '../components/RoadmapEtapas.astro';
 import EdicionTitular from '../components/EdicionTitular.astro';
 import TimelinePapel from '../components/TimelinePapel.astro';
@@ -49,21 +50,24 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
         <span class="crosshair crosshair-bd" aria-hidden="true"></span>
         <!-- Rótulo montado sobre el borde superior del marco, como un metadato técnico. -->
         <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Qué hago // DE_PRINCIPIO_A_FIN</p>
+        <p class="mb-5 max-w-[60ch] text-tenue lg:mb-6">
+          Diseño y construyo interfaces web y apps mobile nativas para el sector salud, con el criterio de mi formación
+          médica previa.
+        </p>
         <ComparadorAgenda />
         <TimelinePapel class="mt-10 lg:mt-14" />
       </div>
     </div>
   </section>
 
-  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-proceso">
+  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-label="Cómo resuelvo cada etapa">
     <div class="reveal marco-demo">
       <span class="crosshair crosshair-ai" aria-hidden="true"></span>
       <span class="crosshair crosshair-ad" aria-hidden="true"></span>
       <span class="crosshair crosshair-bi" aria-hidden="true"></span>
       <span class="crosshair crosshair-bd" aria-hidden="true"></span>
       <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Cómo trabajo // ETAPA_POR_ETAPA</p>
-      <h2 id="titulo-proceso" class="subtitular">Cómo resuelvo cada etapa</h2>
-      <p class="mt-3 max-w-[60ch] text-tenue">
+      <p class="max-w-[60ch] text-tenue">
         Así avanza un proyecto, día a día. Las etapas se superponen para avanzar en paralelo y agilizar procesos. Conoce y
         despliega cada etapa.
       </p>
@@ -81,12 +85,17 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
   <Recomendaciones />
 
   <section class="contenedor pt-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
-    <div class="reveal">
-      <h2 id="titulo-lab" class="subtitular">Lab</h2>
-      <p class="mt-4 max-w-[52ch] text-tenue">
-        No solo uso IA: también construyo con ella. Agentes que convierten reuniones en documentación de producto,
-        prototipado asistido y automatizaciones que forman parte de mi forma de trabajar.
+    <div class="reveal marco-demo">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">Laboratorios // EXPERIMENTOS</p>
+      <h2 id="titulo-lab" class="sr-only">Laboratorios</h2>
+      <p class="max-w-[60ch] text-tenue">
+        Conoce más a fondo otros trabajos y proyectos: experimentos, portales web y piezas gráficas que no entran en los casos de estudio.
       </p>
+      <Laboratorios />
     </div>
   </section>
 </Base>

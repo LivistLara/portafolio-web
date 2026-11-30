@@ -8,7 +8,7 @@ const claseEnlace =
   'text-tenue transition-colors hover:text-tinta aria-[current=page]:text-tinta aria-[current=page]:underline aria-[current=page]:decoration-acento aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-[6px]';
 ---
 
-<header class="nav-vidrio sticky top-0 z-50" data-encabezado>
+<header class="encabezado sticky top-0 z-50" data-encabezado>
   <div class="contenedor flex h-[var(--alto-nav)] items-center justify-between gap-x-8">
     <a href="/" class="text-[1.0625rem] font-semibold tracking-[-0.03em] transition-opacity hover:opacity-70">
       {sitio.nombre}
@@ -67,6 +67,34 @@ const claseEnlace =
 </header>
 
 <style>
+  /* Vidrio: arriba de todo, casi transparente con desenfoque y brillo de canto; al hacer scroll gana opacidad
+     y una sombra corta para despegarse del contenido. */
+  .encabezado {
+    background: rgb(var(--c-bg) / 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border-bottom: 1px solid rgb(var(--c-text) / 0.06);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+    transition:
+      background-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease),
+      border-color 0.4s var(--ease);
+  }
+  .encabezado[data-scroll] {
+    background: rgb(var(--c-bg) / 0.6);
+    border-bottom-color: var(--ui-border);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      0 10px 28px -18px rgb(40 20 90 / 0.28);
+  }
+  :global([data-theme='dark']) .encabezado {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  :global([data-theme='dark']) .encabezado[data-scroll] {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 10px 28px -18px rgb(0 0 0 / 0.8);
+  }
   /* El estilo con scope le gana a sm:hidden, así que el display va solo debajo de sm. */
   .menu-boton {
     display: none;
@@ -149,6 +177,13 @@ const claseEnlace =
   const encabezado = document.querySelector<HTMLElement>('[data-encabezado]');
   const boton = encabezado?.querySelector<HTMLButtonElement>('[data-menu-boton]');
   const panel = encabezado?.querySelector<HTMLElement>('[data-menu-panel]');
+
+  // Más opaco apenas se deja el tope de la página.
+  if (encabezado) {
+    const marcar = () => encabezado.toggleAttribute('data-scroll', scrollY > 8);
+    marcar();
+    addEventListener('scroll', marcar, { passive: true });
+  }
 
   if (encabezado && boton && panel) {
     const abrir = (si: boolean) => {
