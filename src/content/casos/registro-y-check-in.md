@@ -2,7 +2,7 @@
 titulo: "Dos flujos rotos, una sola experiencia: cómo rediseñé el registro y el check-in"
 bajada: "El primer contacto de un odontólogo con Bilog terminaba, demasiadas veces, en una consulta a soporte. Esta es la historia de cómo rediseñé ese primer paso en web y mobile, y de lo que pasó cuando los usuarios empezaron a entrar solos."
 ficha: [{"etiqueta": "Rol", "valor": "UX/UI Designer semi-senior, diseñadora única del proyecto"}, {"etiqueta": "Alcance", "valor": "Research, UI y handoff"}, {"etiqueta": "Producto", "valor": "Bilog, software odontológico B2B"}, {"etiqueta": "Tipo", "valor": "Rediseño multiplataforma (web app responsiva y app mobile)"}, {"etiqueta": "Herramientas", "valor": "Figma, FigJam, Granola y ChatGPT"}, {"etiqueta": "Período", "valor": "Octubre a diciembre de 2025 (aprox. 2 meses)"}, {"etiqueta": "Equipo", "valor": "3 programadores y 2 stakeholders"}]
-pendientes: ["Portada", "Capturas de las decisiones clave, una pantalla por decisión con anotaciones", "Versión EN (lectura técnica y simple)"]
+pendientes: ["Portada", "Capturas de las decisiones clave, una pantalla por decisión con anotaciones"]
 ---
 
 ## El resultado, primero

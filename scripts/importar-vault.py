@@ -1,13 +1,21 @@
 """Regenera src/content a partir de las notas del vault (la fuente de verdad del texto).
 
+Español: Casos/Caso N - ….md       → src/content/casos y src/content/casos-simple
+Inglés:  Casos/EN/Case N - ….md    → src/content/en/casos y src/content/en/casos-simple
+(los marcadores en inglés están en MARCADORES; el contrato de formato lo describe la nota EN).
+
 Uso: npm run importar
+Pruebas: IMPORTAR_VAULT_ES / IMPORTAR_VAULT_EN apuntan a otra carpeta de notas.
+Si faltan notas EN, avisa cuáles y sigue (el español se importa igual).
 """
 import json
+import os
 import re
 import unicodedata
 from pathlib import Path
 
-VAULT = Path.home() / "Documents/Lara_brain/Portafolio/Casos"
+VAULT = Path(os.environ.get("IMPORTAR_VAULT_ES") or Path.home() / "Documents/Lara_brain/Portafolio/Casos")
+VAULT_EN = Path(os.environ.get("IMPORTAR_VAULT_EN") or VAULT / "EN")
 SITIO = Path(__file__).resolve().parent.parent / "src/content"
 
 SLUGS = {
@@ -17,15 +25,46 @@ SLUGS = {
     "Caso 4": "web-institucional",
 }
 
+# Marcadores de cada idioma en las notas del vault. El resto del proceso es el mismo para los dos.
+MARCADORES = {
+    "es": {
+        "vault": VAULT,
+        "patron": "Caso *.md",
+        "prefijo": "Caso",
+        "titulo": "Título",
+        "bajada": "Bajada",
+        "cifras": "Cifras",
+        "simple": "🌱 Lectura simple",
+        "breve": "Versión breve",
+        "pendientes": "Por completar",
+        "salida": SITIO,
+    },
+    "en": {
+        "vault": VAULT_EN,
+        "patron": "Case *.md",
+        "prefijo": "Case",
+        "titulo": "Title",
+        "bajada": "Subtitle",
+        "cifras": "Figures",
+        "simple": "🌱 Simple read",
+        "breve": "Short version",
+        "pendientes": "To do",
+        "salida": SITIO / "en",
+    },
+}
+
 SOLO_NEGRITA = re.compile(r"^\*\*([^*]+)\*\*$")
 # Comentarios de Obsidian (%% … %%): notas de la autora que no se publican.
 COMENTARIO = re.compile(r"%%.*?%%\n?", re.S)
-# Bloque de cifras: "**Cifras:**" seguido de líneas "- cifra · descripción".
-CIFRAS = re.compile(r"^\*\*Cifras:\*\*\n((?:- .+\n?)+)", re.M)
+# Bloque de cifras: "**Cifras:**" (en inglés "**Figures:**") seguido de líneas "- cifra · descripción".
+def patron_cifras(etiqueta):
+    return re.compile(rf"^\*\*{etiqueta}:\*\*\n((?:- .+\n?)+)", re.M)
+
+
 SIGNOS = re.compile(r"([+−%×→])")
 
 
-def cifras(texto):
+def cifras(texto, etiqueta):
     """Convierte cada bloque de cifras en las celdas de resultados del sitio (.metricas-caso)."""
 
     def celdas(m):
@@ -39,13 +78,13 @@ def cifras(texto):
             )
         return '<div class="metricas-caso" role="list">\n' + "\n".join(filas) + "\n</div>\n"
 
-    return CIFRAS.sub(celdas, texto)
+    return patron_cifras(etiqueta).sub(celdas, texto)
 
 
 def campo(texto, etiqueta):
     m = re.search(rf"^\*\*{etiqueta}:\*\*\s*(.+)$", texto, re.M)
     if not m:
-        raise SystemExit(f"Falta el campo «{etiqueta}»")
+        raise ValueError(f"falta el campo «{etiqueta}»")
     return m.group(1).strip()
 
 
@@ -75,45 +114,82 @@ def frontmatter(datos):
     return "---\n" + "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in datos.items()) + "\n---\n\n"
 
 
-def importar(nota):
+def numero_de_caso(nota, idioma):
+    """Número de caso a partir del nombre de la nota ("Caso 1 - …" / "Case 1 - …"), o None."""
+    nombre = unicodedata.normalize("NFC", nota.name)
+    m = re.match(rf"^{MARCADORES[idioma]['prefijo']} (\d+)\b", nombre)
+    return f"Caso {m.group(1)}" if m else None
+
+
+def importar(nota, idioma="es"):
+    mk = MARCADORES[idioma]
     texto = unicodedata.normalize("NFC", nota.read_text(encoding="utf-8"))
-    slug = SLUGS[unicodedata.normalize("NFC", nota.name)[:6]]
+    slug = SLUGS[numero_de_caso(nota, idioma)]
 
     ficha = [
         {"etiqueta": k, "valor": v}
         for k, v in re.findall(r"^- \*\*(.+?):\*\*\s*(.+)$", seccion(texto, "Metadata"), re.M)
     ]
-    pendientes = re.findall(r"^- \[ \] (.+)$", seccion(texto, "Por completar"), re.M)
+    pendientes = re.findall(r"^- \[ \] (.+)$", seccion(texto, mk["pendientes"]), re.M)
 
-    inicio = re.search(r"^## Metadata\s*$", texto, re.M).end()
+    metadata = re.search(r"^## Metadata\s*$", texto, re.M)
+    simple = re.search(rf"^## {re.escape(mk['simple'])}\s*$", texto, re.M)
+    if not metadata or not simple:
+        raise ValueError(f"falta «## Metadata» o «## {mk['simple']}»")
+    inicio = metadata.end()
     inicio += re.search(r"^## ", texto[inicio:], re.M).start()
-    simple = re.search(r"^## 🌱 Lectura simple\s*$", texto, re.M)
-    fin_simple = re.search(r"^## Por completar\s*$", texto, re.M)
+    fin_simple = re.search(rf"^## {re.escape(mk['pendientes'])}\s*$", texto, re.M)
 
-    tecnica = limpiar(cifras(COMENTARIO.sub("", texto[inicio : simple.start()])))
+    tecnica = limpiar(cifras(COMENTARIO.sub("", texto[inicio : simple.start()]), mk["cifras"]))
     lectura_simple = texto[simple.end() : fin_simple.start() if fin_simple else len(texto)]
-    lectura_simple = re.sub(r"^\*Versión breve.*\*\s*$", "", lectura_simple, flags=re.M)
+    lectura_simple = re.sub(rf"^\*{mk['breve']}.*\*\s*$", "", lectura_simple, flags=re.M)
     lectura_simple = limpiar(COMENTARIO.sub("", lectura_simple))
 
-    (SITIO / "casos" / f"{slug}.md").write_text(
-        frontmatter(
-            {
-                "titulo": campo(texto, "Título"),
-                "bajada": campo(texto, "Bajada"),
-                "ficha": ficha,
-                "pendientes": pendientes,
-            }
-        )
-        + tecnica,
-        encoding="utf-8",
+    datos = {
+        "titulo": campo(texto, mk["titulo"]),
+        "bajada": campo(texto, mk["bajada"]),
+        "ficha": ficha,
+        "pendientes": pendientes,
+    }
+    salida = mk["salida"]
+    for carpeta in ("casos", "casos-simple"):
+        (salida / carpeta).mkdir(parents=True, exist_ok=True)
+    (salida / "casos" / f"{slug}.md").write_text(frontmatter(datos) + tecnica, encoding="utf-8")
+    (salida / "casos-simple" / f"{slug}.md").write_text(lectura_simple, encoding="utf-8")
+    print(
+        f"[{idioma}] {slug}: {len(tecnica.split())} palabras (técnica), {len(lectura_simple.split())} (simple), "
+        f"{len(ficha)} campos de ficha"
     )
-    (SITIO / "casos-simple" / f"{slug}.md").write_text(lectura_simple, encoding="utf-8")
-    print(f"{slug}: {len(tecnica.split())} palabras (técnica), {len(lectura_simple.split())} (simple), {len(ficha)} campos de ficha")
+
+
+def importar_en():
+    """Notas EN: opcionales. Avisa lo que falta y sigue; nunca corta el import del español."""
+    if not VAULT_EN.is_dir():
+        print(f"[en] Aviso: no existe {VAULT_EN}; no se importa el inglés (faltan los 4 casos).")
+        return
+    por_numero = {}
+    for nota in sorted(VAULT_EN.glob(MARCADORES["en"]["patron"])):
+        numero = numero_de_caso(nota, "en")
+        if numero in SLUGS:
+            por_numero[numero] = nota
+    for numero, slug in SLUGS.items():
+        nota = por_numero.get(numero)
+        if not nota:
+            print(f"[en] Aviso: falta la nota EN de «{numero}» ({slug}) en {VAULT_EN}")
+            continue
+        try:
+            importar(nota, "en")
+        except ValueError as error:
+            print(f"[en] Aviso: «{nota.name}» incompleta, se omite ({error})")
 
 
 if __name__ == "__main__":
-    notas = sorted(VAULT.glob("Caso *.md"))
+    notas = sorted(VAULT.glob(MARCADORES["es"]["patron"]))
     if len(notas) != len(SLUGS):
         raise SystemExit(f"Esperaba {len(SLUGS)} casos en {VAULT} y encontré {len(notas)}")
     for nota in notas:
-        importar(nota)
+        try:
+            importar(nota, "es")
+        except ValueError as error:
+            raise SystemExit(f"«{nota.name}»: {error}")
+    importar_en()

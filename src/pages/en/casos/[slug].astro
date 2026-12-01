@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Caso from '../../../vistas/Caso.astro';
+
+// Solo los casos que tienen nota EN en el vault (src/content/en/casos, generado por `npm run importar`).
+export async function getStaticPaths() {
+  const casos = await getCollection('casosEn');
+  return casos.map((caso) => ({ params: { slug: caso.id }, props: { caso } }));
+}
+
+const { caso } = Astro.props;
+---
+
+<Caso caso={caso} />
