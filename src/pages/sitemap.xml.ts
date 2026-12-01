@@ -4,7 +4,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
 export const GET: APIRoute = async ({ site }) => {
-  const base = site ?? new URL('https://livistlaradesigner.com');
+  const base = site ?? new URL('https://www.livistlaradesigner.com');
   const abs = (p: string) => new URL(p, base).href;
   const casosEn = new Set((await getCollection('casosEn')).map((c) => c.id));
   const casos = (await getCollection('casos')).map((c) => c.id);

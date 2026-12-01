@@ -3,7 +3,7 @@
 Portafolio de **Lara Torres**, Senior Product Designer especializada en software de salud B2B.
 Casos de estudio, forma de trabajo, laboratorio de proyectos y perfil, en español y en inglés.
 
-**Sitio:** [livistlaradesigner.com](https://livistlaradesigner.com) · **LinkedIn:** [in/livistlara](https://www.linkedin.com/in/livistlara/)
+**Sitio:** [www.livistlaradesigner.com](https://www.livistlaradesigner.com) · **LinkedIn:** [in/livistlara](https://www.linkedin.com/in/livistlara/)
 
 ## Stack
 
