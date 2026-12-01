@@ -1,0 +1,234 @@
+---
+// Herramientas que flotan y se apartan del cursor (versión sin React de un "floating icons hero").
+// Cada herramienta es una ficha de vidrio con su logo en violeta y el nombre debajo. Flotan con CSS;
+// con mouse, al acercar el cursor se alejan con un resorte (JS mínimo, solo mientras hay movimiento).
+// Con reduced motion quedan quietas. La lista sigue siendo una <ul> legible por lectores de pantalla.
+import { iconosHerramientas, iconoPorDefecto, nombreHerramienta } from '../data/herramientas';
+import { idiomaDe, t } from '../i18n';
+
+interface Props {
+  herramientas: string[];
+}
+const { herramientas } = Astro.props;
+const idioma = idiomaDe(Astro);
+
+// Posiciones (centro de cada ficha, en % del área) en 4 filas desfasadas (3, 3, 3 y 4), para que no se pisen.
+const posiciones = [
+  [14, 10], [48, 7], [82, 12],
+  [28, 33], [61, 30], [88, 35],
+  [11, 56], [43, 54], [75, 59],
+  [12, 82], [37, 86], [62, 81], [84, 87],
+];
+---
+
+<ul class="flotantes" aria-label={t(idioma)('herramientas.titulo')} data-flotantes>
+  {
+    herramientas.map((nombre, i) => {
+      const icono = iconosHerramientas[nombre] ?? iconoPorDefecto;
+      const [x, y] = posiciones[i % posiciones.length];
+      return (
+        <li class="flotante" style={`--x:${x}%;--y:${y}%;--i:${i};--dur:${6 + ((i * 7) % 5)}s;--retraso:${-(i * 1.3)}s`}>
+          <span class="flotante-resorte" data-resorte>
+            <span class="flotante-ficha">
+              {icono.tipo === 'marca' ? (
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={icono.svg} />
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  set:html={icono.svg}
+                />
+              )}
+            </span>
+            <span class="flotante-nombre">{nombreHerramienta(idioma, nombre)}</span>
+          </span>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .flotantes {
+    position: relative;
+    height: 27rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .flotante {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+  }
+  /* El resorte mueve este envoltorio; la flotación va en la ficha, así no se pisan los transforms. */
+  .flotante-resorte {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4375rem;
+    transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0);
+    will-change: transform;
+  }
+  .flotante-ficha {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    color: rgb(var(--c-violet));
+    background: rgb(var(--c-card) / 0.8);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--ui-border);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 10px 24px -14px rgb(40 20 90 / 0.4);
+    transition:
+      border-color 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+  :global([data-theme='dark']) .flotante-ficha {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 10px 24px -14px rgb(0 0 0 / 0.8);
+  }
+  .flotante-ficha svg {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+  .flotante:hover .flotante-ficha {
+    border-color: rgb(var(--c-violet) / 0.45);
+  }
+  .flotante-nombre {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: rgb(var(--c-dim));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Entrada escalonada al entrar en pantalla (la clase la pone el script; sin JS se ven quietas). */
+    :global(.js) .flotante-resorte {
+      opacity: 0;
+      scale: 0.6;
+      transition:
+        opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms),
+        scale 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 70ms);
+    }
+    :global(.js) .flotantes.visible .flotante-resorte {
+      opacity: 1;
+      scale: 1;
+    }
+    .flotante-ficha {
+      animation: flotar var(--dur) ease-in-out var(--retraso) infinite alternate;
+    }
+  }
+  @keyframes flotar {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate(5px, -7px) rotate(4deg);
+    }
+    50% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    75% {
+      transform: translate(-5px, 7px) rotate(-4deg);
+    }
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+  }
+</style>
+
+<script>
+  const RADIO = 130; // px desde el centro de la ficha en que empieza a apartarse
+  const FUERZA = 34; // desplazamiento máximo en px
+  const RIGIDEZ = 0.12;
+  const FRICCION = 0.72;
+
+  document.querySelectorAll<HTMLElement>('[data-flotantes]').forEach((lista) => {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Entrada al aparecer en pantalla.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (e.isIntersecting) {
+            lista.classList.add('visible');
+            io.disconnect();
+          }
+        },
+        { threshold: 0.25 },
+      );
+      io.observe(lista);
+    } else lista.classList.add('visible');
+
+    const conMouse = matchMedia('(hover: hover) and (pointer: fine)');
+    const resortes = [...lista.querySelectorAll<HTMLElement>('[data-resorte]')].map((el) => ({
+      el,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      tx: 0,
+      ty: 0,
+    }));
+    let raf = 0;
+
+    const paso = () => {
+      let enMovimiento = false;
+      for (const r of resortes) {
+        r.vx = (r.vx + (r.tx - r.x) * RIGIDEZ) * FRICCION;
+        r.vy = (r.vy + (r.ty - r.y) * RIGIDEZ) * FRICCION;
+        r.x += r.vx;
+        r.y += r.vy;
+        if (Math.abs(r.vx) > 0.05 || Math.abs(r.vy) > 0.05 || Math.abs(r.tx - r.x) > 0.05 || Math.abs(r.ty - r.y) > 0.05) {
+          enMovimiento = true;
+        }
+        r.el.style.setProperty('--rx', `${r.x.toFixed(2)}px`);
+        r.el.style.setProperty('--ry', `${r.y.toFixed(2)}px`);
+      }
+      raf = enMovimiento ? requestAnimationFrame(paso) : 0;
+    };
+    const arrancar = () => {
+      if (!raf) raf = requestAnimationFrame(paso);
+    };
+
+    // Los centros se miden sin el desplazamiento del resorte, para que el empuje no se retroalimente.
+    const apuntar = (cx: number | null, cy: number | null) => {
+      for (const r of resortes) {
+        if (cx === null || cy === null) {
+          r.tx = r.ty = 0;
+          continue;
+        }
+        const b = r.el.getBoundingClientRect();
+        const dx = cx - (b.left + b.width / 2 - r.x);
+        const dy = cy - (b.top + b.height / 2 - r.y);
+        const d = Math.hypot(dx, dy);
+        if (d < RADIO && d > 0) {
+          const f = (1 - d / RADIO) * FUERZA;
+          r.tx = (-dx / d) * f;
+          r.ty = (-dy / d) * f;
+        } else r.tx = r.ty = 0;
+      }
+      arrancar();
+    };
+
+    const zona = lista.closest('section') ?? lista;
+    zona.addEventListener('pointermove', (e) => {
+      if (!conMouse.matches || quieto.matches || (e as PointerEvent).pointerType !== 'mouse') return;
+      apuntar((e as PointerEvent).clientX, (e as PointerEvent).clientY);
+    });
+    zona.addEventListener('pointerleave', () => apuntar(null, null));
+  });
+</script>

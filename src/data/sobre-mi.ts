@@ -1,30 +1,84 @@
 import type { Idioma } from '../i18n';
 
-interface SobreMi {
-  intro: string[];
-  // { titulo: 'Título o certificación', lugar: 'Institución', periodo: 'Año' }
-  formacion: { titulo: string; lugar: string; periodo: string }[];
-  // { titulo: 'Rol y materia', lugar: 'Institución o espacio', periodo: 'Período' }
-  docencia: { titulo: string; lugar: string; periodo: string }[];
-  intereses: string[];
+export interface Trayecto {
+  periodo: string;
+  rol: string;
+  lugar: string;
+  /** Ítem de mayor jerarquía: disco coral. */
+  actual?: boolean;
+  /** Progresión de nivel dentro del mismo lugar (chips). */
+  progresion?: string[];
 }
 
-// Cada lista se muestra solo si tiene elementos.
+export interface Estudio {
+  titulo: string;
+  lugar: string;
+  periodo: string;
+}
+
+interface SobreMi {
+  extracto: string[];
+  trayectoria: Trayecto[];
+  educacion: Estudio[];
+}
+
+// Años de experiencia en diseño, desde el primer puesto (PCY Technology, marzo de 2022). Se calcula al compilar,
+// así el número se actualiza solo con cada publicación.
+const inicioDiseno = Date.UTC(2022, 2, 1);
+export const aniosExperiencia = Math.floor((Date.now() - inicioDiseno) / (365.25 * 24 * 60 * 60 * 1000));
+
+// Herramientas frecuentes, en el orden en que se muestran. Los nombres son claves de `iconosHerramientas`.
+export const herramientasFrecuentes = ['Figma', 'FigJam', 'Claude Code', 'GitHub', 'Useberry', 'Maze', 'Make', 'Notion', 'Linear', 'Obsidian', 'Granola', 'Google Meet', 'Google Calendar'];
+
 export const sobreMi: Record<Idioma, SobreMi> = {
   es: {
-    intro: [
-      'Pasé de la medicina al diseño de producto, y del diseño a construir con IA. Ese recorrido poco habitual es, justamente, lo que hoy me permite diseñar software de salud que la gente entiende.',
+    extracto: [
+      `Soy Senior Product Designer con más de ${aniosExperiencia} años de experiencia, especializada en productos B2B para profesionales de la salud. Hoy diseño software de gestión odontológica en Bilog de punta a punta: discovery, flujos, UI, design system y handoff.`,
+      'Antes de diseñar estudié Medicina, y eso me permite entender el contexto clínico, el lenguaje y las urgencias de quienes usan estos productos. Integro IA en mi forma de trabajar: desde agentes que documentan producto hasta prototipos construidos con código.',
     ],
-    formacion: [],
-    docencia: [],
-    intereses: [],
+    trayectoria: [
+      {
+        periodo: '2024 – hoy',
+        rol: 'Senior Product Designer UX/UI',
+        lugar: 'Bilog · Argentina',
+        actual: true,
+        progresion: ['Jr. 2024', 'Ssr. 2025', 'Senior 2026'],
+      },
+      { periodo: '2026 – hoy', rol: 'Product Designer', lugar: 'Smart Solutions · Argentina' },
+      { periodo: '2025 – 2026', rol: 'UI Designer', lugar: 'Just IT Pro · República Checa, remoto' },
+      { periodo: '2022 – 2025', rol: 'Docencia en UX Research', lugar: 'Coderhouse, NETI y Dobleuv' },
+      { periodo: '2022 – 2023', rol: 'Diseñadora UX UI', lugar: 'PCY Technology · Panamá' },
+    ],
+    educacion: [
+      { titulo: 'Diplomatura en Product Management', lugar: 'UTN FRBA', periodo: '2025' },
+      { titulo: 'Desarrollo UX/UI', lugar: 'Coderhouse', periodo: '2021 – 2023' },
+      { titulo: 'Diseño Multimedial', lugar: 'Universidad Nacional de las Artes (UNA)', periodo: '2020 – 2024' },
+      { titulo: 'Medicina', lugar: 'Universidad de Carabobo y Universidad de Buenos Aires', periodo: '2012 – 2020' },
+    ],
   },
   en: {
-    intro: [
-      'I moved from medicine to product design, and from design to building with AI. That unusual path is exactly what lets me design healthcare software that people understand.',
+    extracto: [
+      `I'm a Senior Product Designer with ${aniosExperiencia}+ years of experience, focused on B2B products for healthcare professionals. Today I design dental practice management software at Bilog end to end: discovery, flows, UI, design system and handoff.`,
+      'Before design, I studied Medicine, which helps me understand the clinical context, the language and the real urgencies of the people who use these products. AI is part of how I work, from agents that document the product to prototypes built in code.',
     ],
-    formacion: [],
-    docencia: [],
-    intereses: [],
+    trayectoria: [
+      {
+        periodo: '2024 – present',
+        rol: 'Senior Product Designer UX/UI',
+        lugar: 'Bilog · Argentina',
+        actual: true,
+        progresion: ['Jr. 2024', 'Ssr. 2025', 'Senior 2026'],
+      },
+      { periodo: '2026 – present', rol: 'Product Designer', lugar: 'Smart Solutions · Argentina' },
+      { periodo: '2025 – 2026', rol: 'UI Designer', lugar: 'Just IT Pro · Czech Republic, remote' },
+      { periodo: '2022 – 2025', rol: 'Teaching UX Research', lugar: 'Coderhouse, NETI and Dobleuv' },
+      { periodo: '2022 – 2023', rol: 'UX/UI Designer', lugar: 'PCY Technology · Panama' },
+    ],
+    educacion: [
+      { titulo: 'Product Management Diploma', lugar: 'UTN FRBA', periodo: '2025' },
+      { titulo: 'UX/UI Development', lugar: 'Coderhouse', periodo: '2021 – 2023' },
+      { titulo: 'Multimedia Design', lugar: 'National University of the Arts (UNA)', periodo: '2020 – 2024' },
+      { titulo: 'Medicine', lugar: 'Universidad de Carabobo and University of Buenos Aires', periodo: '2012 – 2020' },
+    ],
   },
 };

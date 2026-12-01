@@ -136,14 +136,12 @@ const es = {
 
   // Sobre mí
   'sobre.titulo': 'Sobre mí',
-  'sobre.formacion': 'Formación',
-  'sobre.docencia': 'Docencia',
-  'sobre.intereses': 'Intereses',
-  'sobre.fuera': 'Fuera del trabajo',
-  'sobre.faltaCargar': 'Falta cargar: {lista}',
-  'sobre.faltaCuerpo': 'Completa las listas en',
-  'sobre.faltaCuerpo2': 'Cada sección aparece sola cuando tiene contenido.',
-  'sobre.verCasos': 'Ver los casos',
+  'sobre.trayectoria': 'Trayectoria',
+  'sobre.rotuloTrayectoria': 'Trayectoria // TIMELINE',
+  'sobre.rotuloFormacion': 'Formación // HERRAMIENTAS',
+  'sobre.educacion': 'Educación',
+  'sobre.herramientas': 'Herramientas frecuentes',
+  'sobre.progresion': 'Progresión en Bilog',
 
   // Nota de trabajo (solo en desarrollo)
   'pend.titulo': 'Falta completar',
@@ -270,14 +268,12 @@ const en: Record<ClaveUi, string> = {
   'lab.contenido': 'Contents of {titulo}',
 
   'sobre.titulo': 'About me',
-  'sobre.formacion': 'Education',
-  'sobre.docencia': 'Teaching',
-  'sobre.intereses': 'Interests',
-  'sobre.fuera': 'Outside of work',
-  'sobre.faltaCargar': 'Still to fill in: {lista}',
-  'sobre.faltaCuerpo': 'Complete the lists in',
-  'sobre.faltaCuerpo2': 'Each section shows up on its own once it has content.',
-  'sobre.verCasos': 'See the case studies',
+  'sobre.trayectoria': 'Experience',
+  'sobre.rotuloTrayectoria': 'Experience // TIMELINE',
+  'sobre.rotuloFormacion': 'Education // TOOLS',
+  'sobre.educacion': 'Education',
+  'sobre.herramientas': 'Go-to tools',
+  'sobre.progresion': 'Progression at Bilog',
 
   'pend.titulo': 'To be completed',
   'pend.aviso': "This note isn't published: it only shows while you work on the site.",

@@ -1,0 +1,169 @@
+---
+// Trayectoria como línea vertical de discos de papel recortado (la misma técnica que TimelinePapel:
+// `disco()` con semilla fija, filo y sombra de papel). El ítem de mayor jerarquía va en coral; el resto,
+// en violeta suave, más claro cuanto más atrás en el tiempo. Entrada con `.reveal` (quieta con reduced motion).
+import { azar, disco } from '../lib/papel';
+import type { Trayecto } from '../data/sobre-mi';
+import { idiomaDe, t } from '../i18n';
+
+interface Props {
+  items: Trayecto[];
+  class?: string;
+}
+const { items, class: clase } = Astro.props;
+const tr = t(idiomaDe(Astro));
+
+// Tinte del disco sobre el fondo: claro y oscuro (en oscuro hace falta más violeta para que el recorte se lea).
+const tintes = [
+  { claro: 44, oscuro: 62 },
+  { claro: 38, oscuro: 54 },
+  { claro: 32, oscuro: 46 },
+  { claro: 26, oscuro: 38 },
+  { claro: 20, oscuro: 30 },
+];
+
+const datos = items.map((item, i) => ({
+  ...item,
+  disco: disco(i * 17 + 5, 84, 0.2),
+  giro: (azar(i * 31 + 7)() * 8 - 4).toFixed(1),
+  ...tintes[Math.min(i, tintes.length - 1)],
+}));
+---
+
+<ol class:list={['tray', clase]}>
+  {
+    datos.map((d, i) => (
+      <li
+        class:list={['item', 'reveal', { actual: d.actual }]}
+        style={`--retraso: ${i * 90}ms; --giro: ${d.giro}deg; --pc: ${d.claro}%; --po: ${d.oscuro}%`}
+      >
+        <span class="marcador" aria-hidden="true">
+          <svg class="hoja" viewBox="0 0 200 200">
+            <path d={d.disco} />
+          </svg>
+        </span>
+        <div class="grid gap-x-8 gap-y-1.5 lg:grid-cols-[9rem_1fr]">
+          <p class="periodo">{d.periodo}</p>
+          <div>
+            <h3 class="rol">{d.rol}</h3>
+            <p class="mt-0.5 text-tenue">{d.lugar}</p>
+            {d.progresion && (
+              <ul class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2" aria-label={tr('sobre.progresion')}>
+                {d.progresion.map((paso, j) => (
+                  <li class="paso">
+                    {j > 0 && (
+                      <span class="flecha" aria-hidden="true">
+                        →
+                      </span>
+                    )}
+                    <span class="etiqueta-tecnica rounded-none">{paso}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .tray {
+    --sombra-papel: rgb(40 20 90 / 0.3);
+    --disco: 1.25rem;
+    --centro: 0.5rem; /* alto del centro del disco desde el borde superior del ítem */
+    margin: 0;
+    padding: 0.75rem 0 0;
+    list-style: none;
+  }
+  :global([data-theme='dark']) .tray {
+    --sombra-papel: rgb(0 0 0 / 0.9);
+    --filo: rgb(var(--c-violet) / 0.55);
+  }
+
+  .item {
+    position: relative;
+    padding-left: 2.75rem;
+    padding-bottom: 2.25rem;
+  }
+  .item:last-child {
+    padding-bottom: 0;
+  }
+  /* Hilo: del centro de este disco al del siguiente. */
+  .item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--disco) / 2 - 0.5px);
+    top: var(--centro);
+    bottom: calc(var(--centro) * -1);
+    width: 1px;
+    background: var(--ui-border-hover);
+  }
+
+  .marcador {
+    position: absolute;
+    left: 0;
+    top: calc(var(--centro) - var(--disco) / 2);
+    z-index: 1;
+    width: var(--disco);
+    height: var(--disco);
+  }
+  .hoja {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    rotate: var(--giro);
+    fill: color-mix(in oklab, rgb(var(--c-violet)) var(--pc), rgb(var(--c-bg)));
+    filter: drop-shadow(-0.6px -0.6px 0 var(--filo, transparent)) drop-shadow(1px 1.5px 0.5px var(--sombra-papel));
+  }
+  :global([data-theme='dark']) .hoja {
+    fill: color-mix(in oklab, rgb(var(--c-violet)) var(--po), rgb(var(--c-bg)));
+  }
+  .actual .hoja,
+  :global([data-theme='dark']) .actual .hoja {
+    fill: rgb(var(--c-accent));
+  }
+
+  .periodo {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: rgb(var(--c-dim));
+    /* centra la primera línea con el disco */
+    padding-top: calc(var(--centro) - 0.5rem);
+  }
+  .rol {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+  .paso {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .flecha {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: rgb(var(--c-dim));
+  }
+
+  @media (min-width: 64rem) {
+    .tray {
+      padding-top: 0;
+      --centro: 0.8rem; /* en desktop el disco se alinea con la primera línea del rol */
+    }
+    .item {
+      padding-bottom: 2.75rem;
+    }
+    .item:last-child {
+      padding-bottom: 0;
+    }
+  }
+</style>

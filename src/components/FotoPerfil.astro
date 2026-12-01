@@ -1,0 +1,125 @@
+---
+// Foto de perfil pegada con dos tiras de cinta de papel (en esquinas opuestas). En reposo va en blanco y negro;
+// al pasar el mouse (o tocarla) recupera el color. Las puntas de la cinta están cortadas a mano con `perfil()`,
+// el mismo recurso de papel recortado del resto del sitio.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { perfil } from '../lib/papel';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+}
+const { src, alt } = Astro.props;
+
+// Tira de 140 × 36 con los extremos rasgados: lados largos rectos, puntas irregulares.
+function cinta(semilla: number) {
+  const L = 140;
+  const A = 36;
+  const izq = perfil(semilla, 9, 8);
+  const der = perfil(semilla + 17, 9, 8);
+  const p: string[] = [];
+  p.push(`M${(6 + izq[0]).toFixed(1)},0 L${(L - 6 + der[0]).toFixed(1)},0`);
+  for (let i = 1; i <= 8; i++) p.push(`L${(L - 6 + der[i]).toFixed(1)},${((i / 8) * A).toFixed(1)}`);
+  p.push(`L${(6 + izq[8]).toFixed(1)},${A}`);
+  for (let i = 7; i >= 0; i--) p.push(`L${(6 + izq[i]).toFixed(1)},${((i / 8) * A).toFixed(1)}`);
+  return p.join(' ') + ' Z';
+}
+const cintas = [cinta(41), cinta(97)];
+---
+
+<figure class="foto-perfil">
+  <Image
+    src={src}
+    alt={alt}
+    widths={[440, 880]}
+    sizes="(min-width: 1024px) 22rem, 20rem"
+    class="foto-perfil-img"
+    loading="eager"
+  />
+  {
+    cintas.map((d, i) => (
+      <svg class:list={['cinta', i === 0 ? 'cinta-ai' : 'cinta-bd']} viewBox="0 0 140 36" aria-hidden="true">
+        <path d={d} />
+      </svg>
+    ))
+  }
+</figure>
+
+<style>
+  .foto-perfil {
+    position: relative;
+    margin: 0;
+    rotate: -3deg;
+    transition: rotate 0.5s var(--ease-spring);
+  }
+  .foto-perfil-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: grayscale(1) contrast(1.06);
+    box-shadow:
+      0 1px 2px rgb(40 20 90 / 0.12),
+      0 18px 34px -20px rgb(40 20 90 / 0.45);
+    transition: filter 0.6s var(--ease);
+  }
+  :global([data-theme='dark']) .foto-perfil-img {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.5),
+      0 18px 34px -20px rgb(0 0 0 / 0.9);
+  }
+  .foto-perfil:hover .foto-perfil-img,
+  .foto-perfil:active .foto-perfil-img {
+    filter: grayscale(0) contrast(1);
+  }
+  @media (hover: hover) {
+    .foto-perfil:hover {
+      rotate: 0deg;
+    }
+  }
+
+  /* Cinta de papel violeta translúcida, cruzando las esquinas superior izquierda e inferior derecha. */
+  .cinta {
+    position: absolute;
+    width: 7.5rem;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1.5px rgb(40 20 90 / 0.18));
+  }
+  .cinta path {
+    fill: rgb(var(--c-violet) / 0.38);
+  }
+  :global([data-theme='dark']) .cinta path {
+    fill: rgb(var(--c-violet) / 0.42);
+  }
+  .cinta-ai {
+    top: -0.6rem;
+    left: -2.1rem;
+    rotate: -38deg;
+  }
+  .cinta-bd {
+    right: -2.1rem;
+    bottom: -0.6rem;
+    rotate: -38deg;
+  }
+  /* En mobile la foto va pegada al margen: la cinta asoma menos para no salirse de la pantalla. */
+  @media (max-width: 63.999rem) {
+    .cinta {
+      width: 6rem;
+    }
+    .cinta-ai {
+      left: -1rem;
+    }
+    .cinta-bd {
+      right: -1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foto-perfil,
+    .foto-perfil-img {
+      transition: none;
+    }
+  }
+</style>
