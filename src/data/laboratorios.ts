@@ -113,4 +113,27 @@ export const carpetasLab: CarpetaLab[] = [
       },
     ],
   },
+  {
+    id: 'docencia',
+    titulo: 'Docencia',
+    meta: '2 espacios',
+    arte: 'violeta',
+    semilla: 19,
+    items: [
+      {
+        id: 'clases-ux',
+        titulo: 'Clases de UX/UI',
+        meta: 'Formación',
+        texto: 'Clases para personas que se inician en diseño de producto: research, flujos y prototipado con casos reales.',
+        arte: 'violeta',
+      },
+      {
+        id: 'mentorias',
+        titulo: 'Mentorías',
+        meta: 'Acompañamiento',
+        texto: 'Acompañamiento uno a uno para armar portafolio, preparar entrevistas y dar los primeros pasos en la industria.',
+        arte: 'violeta',
+      },
+    ],
+  },
 ];
