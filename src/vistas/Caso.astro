@@ -9,6 +9,7 @@ import ListaHerramientas from '../components/ListaHerramientas.astro';
 import { galerias } from '../data/capturas';
 import { destacados } from '../data/casos';
 import { herramientasPorCaso } from '../data/herramientas';
+import { descripcionesSeo } from '../data/seo';
 import { casoTieneEn, idiomaDe, ruta, rutaCaso, t } from '../i18n';
 
 // Cuerpo compartido de la página de caso: lo montan src/pages/casos/[slug].astro (es) y src/pages/en/casos/[slug].astro (en).
@@ -44,7 +45,7 @@ const posicion = lista.findIndex((d) => d.slug === caso.id);
 const siguiente = lista.length > 1 ? lista[(posicion + 1) % lista.length] : undefined;
 ---
 
-<Base titulo={afirmacion} descripcion={caso.data.bajada}>
+<Base titulo={afirmacion} descripcion={descripcionesSeo[idioma][caso.id] ?? caso.data.bajada} imagen={`/og/${caso.id}-${idioma}.png`} tipo="article">
   <article>
     <header class="contenedor pb-12 pt-14 sm:pt-20 lg:pb-16">
       <a href={ruta(idioma, '/#casos')} class="enlace text-base">{tr('caso.volver')}</a>
