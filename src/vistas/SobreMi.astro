@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import TrayectoriaPapel from '../components/TrayectoriaPapel.astro';
 import FotoPerfil from '../components/FotoPerfil.astro';
 import fotoPerfil from '../assets/perfil/lara.png';
+import { descripcionesSeo } from '../data/seo';
 import HerramientasFlotantes from '../components/HerramientasFlotantes.astro';
 import { sitio } from '../data/sitio';
 import { sobreMi as sobreMiPorIdioma, herramientasFrecuentes } from '../data/sobre-mi';
@@ -14,7 +15,7 @@ const tr = t(idioma);
 const sobreMi = sobreMiPorIdioma[idioma];
 ---
 
-<Base titulo={tr('sobre.titulo')}>
+<Base titulo={tr('sobre.titulo')} descripcion={descripcionesSeo[idioma]['sobre-mi']} imagen={`/og/sobre-mi-${idioma}.png`} tipo="profile" persona>
   <div class="contenedor pb-8 pt-14 sm:pt-20">
     <!-- Encabezado: texto a la izquierda, foto 4:5 a la derecha (en mobile, debajo del texto). -->
     <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-16">
