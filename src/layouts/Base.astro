@@ -4,18 +4,35 @@ import Encabezado from '../components/Encabezado.astro';
 import Pie from '../components/Pie.astro';
 import Efectos from '../components/Efectos.astro';
 import { sitio } from '../data/sitio';
+import { idiomaDe, ruta, t, tieneAlterna } from '../i18n';
 
 interface Props {
   titulo?: string;
   descripcion?: string;
 }
 
-const { titulo, descripcion = sitio.descripcion } = Astro.props;
-const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} | ${sitio.rol[0]} en salud B2B`;
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+const { titulo, descripcion = sitio.descripcion[idioma] } = Astro.props;
+const tituloPagina = titulo
+  ? `${titulo} | ${sitio.nombre}`
+  : tr('base.tituloInicio', { nombre: sitio.nombre, rol: sitio.rol[idioma][0] });
+
+// Páginas gemelas en los dos idiomas: hreflang (x-default → español). Con `site` definido las URLs salen absolutas.
+const pathname = Astro.url.pathname;
+const alternas = tieneAlterna(pathname)
+  ? (() => {
+      const base = pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+      const path = base.endsWith('/') ? base : `${base}/`;
+      const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+      return { es: abs(ruta('es', path)), en: abs(ruta('en', path)) };
+    })()
+  : null;
+const ogLocale = idioma === 'en' ? 'en_US' : 'es_AR';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,6 +41,16 @@ const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} |
     <meta property="og:title" content={tituloPagina} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocale} />
+    {
+      alternas && (
+        <>
+          <link rel="alternate" hreflang="es" href={alternas.es} />
+          <link rel="alternate" hreflang="en" href={alternas.en} />
+          <link rel="alternate" hreflang="x-default" href={alternas.es} />
+        </>
+      )
+    }
     <meta name="theme-color" content="#faf8f4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -57,7 +84,7 @@ const tituloPagina = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre} |
       href="#contenido"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-tinta focus:px-4 focus:py-2 focus:text-fondo"
     >
-      Saltar al contenido
+      {tr('base.saltar')}
     </a>
     <Encabezado />
     <main id="contenido" class="relative z-[1] flex-1">

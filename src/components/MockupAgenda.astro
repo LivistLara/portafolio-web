@@ -5,7 +5,10 @@
 // Reduced motion: se muestra el estado final, quieto. Fuera de pantalla: se pausa.
 // variante="wireframe": misma geometría en blanco y negro, estática, para el comparador (ComparadorAgenda).
 
+import { idiomaDe, t } from '../i18n';
+
 const { variante = 'completa' } = Astro.props;
+const tr = t(idiomaDe(Astro));
 const esWireframe = variante === 'wireframe';
 
 type Turno = {
@@ -71,7 +74,7 @@ const llenos = new Set([4, 11, 18, 25]);
 <figure
   class:list={['mockup', { wireframe: esWireframe }]}
   role={esWireframe ? undefined : 'img'}
-  aria-label={esWireframe ? undefined : 'Agenda de Vexta en vista Día: entra un turno nuevo y la recepción lo ve confirmado al instante.'}
+  aria-label={esWireframe ? undefined : tr('mockup.aria')}
   aria-hidden={esWireframe ? 'true' : undefined}
   inert={esWireframe}
 >
@@ -228,8 +231,8 @@ const llenos = new Set([4, 11, 18, 25]);
       </div>
     </div>
 
-    <p class="leyenda">un turno nuevo, sin una llamada ↓</p>
-    <p class="leyenda leyenda-b">cambiás de profesional y ves sus huecos libres ↓</p>
+    <p class="leyenda">{tr('mockup.leyendaA')}</p>
+    <p class="leyenda leyenda-b">{tr('mockup.leyendaB')}</p>
   </div>
 </figure>
 

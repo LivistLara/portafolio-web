@@ -8,8 +8,12 @@
 // Las personas salen del sprite público /peeps/peeps.svg (npm run peeps), que se pide recién cuando el navegador
 // está ocioso: si falla, queda la loma sola y sin mensajes. El script es TypeScript puro: un solo bucle de
 // requestAnimationFrame que escribe transforms (todo con reloj virtual: si se pausa, nada salta al volver).
-import { conversaciones } from '../data/conversaciones';
+import { conversaciones as conversacionesPorIdioma } from '../data/conversaciones';
 import { perfil } from '../lib/papel';
+import { idiomaDe, t } from '../i18n';
+
+const idioma = idiomaDe(Astro);
+const conversaciones = conversacionesPorIdioma[idioma];
 
 // Loma: la cresta se genera al compilar (punto medio con semilla), igual que `.lejana` del pie.
 // El viewBox se estira al contenedor (preserveAspectRatio="none"), así que las unidades son relativas.
@@ -47,7 +51,7 @@ const loma = `M0,${ALTO} L${puntos.join(' L')} L${ANCHO},${ALTO} Z`;
 </div>
 
 <div class="sr-only">
-  <h2>Lo que se dicen</h2>
+  <h2>{t(idioma)('multitud.titulo')}</h2>
   <ul>
     {
       conversaciones.map((c) => (

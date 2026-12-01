@@ -3,9 +3,12 @@
 // a la derecha la interfaz final (el mockup animado). Se arrastra desde cualquier punto,
 // un toque salta el divisor, y el asa es un slider accesible por teclado.
 import MockupAgenda from './MockupAgenda.astro';
+import { idiomaDe, t } from '../i18n';
+
+const tr = t(idiomaDe(Astro));
 ---
 
-<div class="comparador" data-comparador style="--pos: 20%">
+<div class="comparador" data-comparador data-valor-texto={tr('comp.valor', { n: '{n}' })} style="--pos: 20%">
   <div class="capa capa-final">
     <MockupAgenda />
   </div>
@@ -13,25 +16,25 @@ import MockupAgenda from './MockupAgenda.astro';
     <MockupAgenda variante="wireframe" />
   </div>
 
-  <span class="etiqueta-tecnica rotulo rotulo-izq" data-rotulo="izq" aria-hidden="true">Wireframe</span>
-  <span class="etiqueta-tecnica rotulo rotulo-der" data-rotulo="der" aria-hidden="true">Interfaz final</span>
+  <span class="etiqueta-tecnica rotulo rotulo-izq" data-rotulo="izq" aria-hidden="true">{tr('comp.wireframe')}</span>
+  <span class="etiqueta-tecnica rotulo rotulo-der" data-rotulo="der" aria-hidden="true">{tr('comp.final')}</span>
 
   <div class="divisor" aria-hidden="true"></div>
 
   <p class="pista" aria-hidden="true">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13M4.5 5L1.5 8l3 3M11.5 5l3 3-3 3" /></svg>
-    Arrastrá para comparar
+    {tr('comp.pista')}
   </p>
 
   <div
     class="asa"
     role="slider"
     tabindex="0"
-    aria-label="Comparar wireframe e interfaz final"
+    aria-label={tr('comp.aria')}
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow="20"
-    aria-valuetext="20% wireframe"
+    aria-valuetext={tr('comp.valor', { n: 20 })}
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M10 7l-5.5 5 5.5 5z" />
@@ -235,7 +238,7 @@ import MockupAgenda from './MockupAgenda.astro';
       raiz.style.setProperty('--pos', `${pos}%`);
       const entero = Math.round(pos);
       asa.setAttribute('aria-valuenow', String(entero));
-      asa.setAttribute('aria-valuetext', `${entero}% wireframe`);
+      asa.setAttribute('aria-valuetext', (raiz.dataset.valorTexto ?? '{n}').replace('{n}', String(entero)));
       pintar();
     };
 

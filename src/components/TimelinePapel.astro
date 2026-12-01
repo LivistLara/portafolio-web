@@ -6,6 +6,11 @@
 // centro del último disco aunque el contenido de cada etapa tenga alto distinto en mobile.
 // Movimiento: la tira se "traza" y los discos aparecen al entrar en pantalla. Reduced motion o sin JS: todo quieto y visible.
 import { azar, perfil, disco } from '../lib/papel';
+import { etapas as etapasPorIdioma } from '../data/etapas';
+import { idiomaDe, t } from '../i18n';
+
+const idioma = idiomaDe(Astro);
+const titulos = Object.fromEntries(etapasPorIdioma[idioma].map((e) => [e.id, e.titulo]));
 
 interface Props {
   class?: string;
@@ -13,12 +18,12 @@ interface Props {
 const { class: clase } = Astro.props;
 
 const etapas = [
-  { titulo: 'Research', icono: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>' },
-  { titulo: 'Flujos', icono: '<rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M6 8v5a3 3 0 0 0 3 3h6"/>' },
-  { titulo: 'Wireframes', icono: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>' },
-  { titulo: 'Prototipos', icono: '<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.8 1.8 0 0 1 3-2l3 3"/>' },
-  { titulo: 'Diseño visual', icono: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.6-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>' },
-  { titulo: 'Handoff', icono: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>' },
+  { id: 'research', icono: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>' },
+  { id: 'flujos', icono: '<rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M6 8v5a3 3 0 0 0 3 3h6"/>' },
+  { id: 'wireframes', icono: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>' },
+  { id: 'prototipos', icono: '<path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.8 1.8 0 0 1 3-2l3 3"/>' },
+  { id: 'visual', icono: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.6-1.8 0-1.2-1-1.6-1-2.7 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>' },
+  { id: 'handoff', icono: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>' },
 ];
 // Tinte del disco sobre el fondo: claro y oscuro (en oscuro hace falta más violeta para que el recorte se lea).
 const tintes = [
@@ -49,6 +54,7 @@ function tira(semilla: number, vertical: boolean) {
 
 const datos = etapas.map((e, i) => ({
   ...e,
+  titulo: titulos[e.id],
   n: num(i),
   disco: disco(i * 17 + 5, 84, 0.2),
   giro: (azar(i * 31 + 7)() * 8 - 4).toFixed(1),
@@ -62,7 +68,7 @@ const datos = etapas.map((e, i) => ({
 <div class:list={['tl', clase]}>
   <!-- Horizontal también en mobile: los títulos alternan arriba y abajo de la tira para entrar sin cortarse. -->
   <div class="tl-scroll">
-  <ol class="etapas" role="list" aria-label="Etapas del proceso">
+  <ol class="etapas" role="list" aria-label={t(idioma)('tl.etapas')}>
     {
       datos.map((e, i) => (
         <li

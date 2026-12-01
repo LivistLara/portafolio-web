@@ -1,10 +1,13 @@
 ---
 // Nota de trabajo: se ve solo con `npm run dev`. Nunca llega al sitio publicado.
+import { idiomaDe, t } from '../i18n';
+
 interface Props {
   titulo?: string;
 }
 
-const { titulo = 'Falta completar' } = Astro.props;
+const tr = t(idiomaDe(Astro));
+const { titulo = tr('pend.titulo') } = Astro.props;
 ---
 
 {
@@ -14,7 +17,7 @@ const { titulo = 'Falta completar' } = Astro.props;
       <div class="mt-1 text-tenue">
         <slot />
       </div>
-      <p class="mt-2 text-sm text-tenue">Esta nota no se publica: solo se ve mientras trabajás en el sitio.</p>
+      <p class="mt-2 text-sm text-tenue">{tr('pend.aviso')}</p>
     </aside>
   )
 }

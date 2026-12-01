@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import { sitio } from '../data/sitio';
+import Pendiente from '../components/Pendiente.astro';
+import { sobreMi as sobreMiPorIdioma } from '../data/sobre-mi';
+import { idiomaDe, ruta, t } from '../i18n';
+
+// Cuerpo compartido de «Sobre mí»: lo montan src/pages/sobre-mi.astro (es) y src/pages/en/sobre-mi.astro (en).
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+const sobreMi = sobreMiPorIdioma[idioma];
+
+const secciones = [
+  { titulo: tr('sobre.formacion'), items: sobreMi.formacion },
+  { titulo: tr('sobre.docencia'), items: sobreMi.docencia },
+];
+const vacias = [
+  ...secciones.filter((s) => s.items.length === 0).map((s) => s.titulo),
+  ...(sobreMi.intereses.length ? [] : [tr('sobre.intereses')]),
+];
+---
+
+<Base titulo={tr('sobre.titulo')}>
+  <div class="contenedor pb-8 pt-14 sm:pt-20">
+    <h1 class="titular text-[clamp(2.5rem,6vw,4.75rem)]">{tr('sobre.titulo')}</h1>
+    <div class="bajada mt-8 max-w-[38rem] space-y-5">
+      {sobreMi.intro.map((parrafo) => <p>{parrafo}</p>)}
+    </div>
+
+    {
+      secciones
+        .filter((seccion) => seccion.items.length > 0)
+        .map((seccion) => (
+          <section class="mt-16 max-w-[42rem]">
+            <h2 class="subtitular">{seccion.titulo}</h2>
+            <ul class="mt-5">
+              {seccion.items.map((item) => (
+                <li class="grid gap-x-8 border-t border-linea py-4 sm:grid-cols-[1fr_auto]">
+                  <div>
+                    <p class="font-medium">{item.titulo}</p>
+                    <p class="text-tenue">{item.lugar}</p>
+                  </div>
+                  <p class="text-base text-tenue">{item.periodo}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+    }
+
+    {
+      sobreMi.intereses.length > 0 && (
+        <section class="mt-16 max-w-[42rem]">
+          <h2 class="subtitular">{tr('sobre.fuera')}</h2>
+          <ul class="mt-5 list-disc space-y-2 pl-5 marker:text-tenue">
+            {sobreMi.intereses.map((interes) => <li>{interes}</li>)}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      vacias.length > 0 && (
+        <div class="mt-12 max-w-[42rem]">
+          <Pendiente titulo={tr('sobre.faltaCargar', { lista: vacias.join(', ') })}>
+            {tr('sobre.faltaCuerpo')} <code>src/data/sobre-mi.ts</code>. {tr('sobre.faltaCuerpo2')}
+          </Pendiente>
+        </div>
+      )
+    }
+
+    <div class="mt-14 flex flex-wrap gap-3">
+      <a href={ruta(idioma, '/#casos')} class="boton">{tr('sobre.verCasos')}</a>
+      <a href={`mailto:${sitio.contacto.email}`} class="boton boton-secundario">{tr('pie.escribeme')}</a>
+    </div>
+  </div>
+</Base>

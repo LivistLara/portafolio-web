@@ -1,25 +1,41 @@
 ---
 import { navegacion, sitio } from '../data/sitio';
+import { idiomaDe, ruta, rutaAlterna, t } from '../i18n';
 import CambioTema from './CambioTema.astro';
 import Logo from './Logo.astro';
 
-const ruta = Astro.url.pathname;
-const esActual = (href: string) => !href.includes('#') && ruta.startsWith(href);
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+const pathname = Astro.url.pathname;
+const enlaces = navegacion[idioma].map((item) => ({ ...item, href: ruta(idioma, item.href) }));
+const esActual = (href: string) => !href.includes('#') && pathname.startsWith(href);
+// Selector de idioma: cada opción lleva a la página equivalente (o al inicio si no existe en ese idioma).
+const alterna = rutaAlterna(pathname);
+const propia = pathname.startsWith('/404') ? ruta(idioma, '/') : pathname;
+const opciones = [
+  { id: 'es', texto: 'ES', nombre: 'Español', href: idioma === 'es' ? propia : alterna },
+  { id: 'en', texto: 'EN', nombre: 'English', href: idioma === 'en' ? propia : alterna },
+] as const;
 const claseEnlace =
   'text-tenue transition-colors hover:text-tinta aria-[current=page]:text-tinta aria-[current=page]:underline aria-[current=page]:decoration-acento aria-[current=page]:decoration-1 aria-[current=page]:underline-offset-[6px]';
 ---
 
-<header class="encabezado sticky top-0 z-50" data-encabezado>
+<header
+  class="encabezado sticky top-0 z-50"
+  data-encabezado
+  data-etiqueta-abrir={tr('nav.abrirMenu')}
+  data-etiqueta-cerrar={tr('nav.cerrarMenu')}
+>
   <div class="contenedor flex h-[var(--alto-nav)] items-center justify-between gap-x-8">
-    <a href="/" class="-my-1 block transition-opacity hover:opacity-80" aria-label={`${sitio.nombre}, ir al inicio`}>
+    <a href={ruta(idioma, '/')} class="-my-1 block transition-opacity hover:opacity-80" aria-label={tr('nav.inicio', { nombre: sitio.nombre })}>
       <Logo class="h-7 w-auto" />
     </a>
     <div class="flex items-center gap-x-1 sm:gap-x-6">
       <!-- Desktop / tablet: enlaces en línea -->
-      <nav aria-label="Principal" class="hidden sm:block">
+      <nav aria-label={tr('nav.principal')} class="hidden sm:block">
         <ul class="flex gap-x-7 text-[0.9375rem]">
           {
-            navegacion.map((item) => (
+            enlaces.map((item) => (
               <li>
                 <a href={item.href} aria-current={esActual(item.href) ? 'page' : undefined} class:list={['inline-block py-2', claseEnlace]}>
                   {item.texto}
@@ -29,7 +45,25 @@ const claseEnlace =
           }
         </ul>
       </nav>
-      <!-- El cambio de tema queda siempre a la vista, también en mobile. -->
+      <!-- El idioma y el cambio de tema quedan siempre a la vista, también en mobile. -->
+      <div class="lectura-tabs idioma" role="group" aria-label={tr('nav.idioma')} data-idioma>
+        <span class="lectura-ind" aria-hidden="true" data-idioma-ind></span>
+        {
+          opciones.map((o) => (
+            <a
+              href={o.href}
+              class="lectura-tab"
+              lang={o.id}
+              hreflang={o.id}
+              aria-label={o.nombre}
+              aria-current={o.id === idioma ? 'true' : undefined}
+              data-idioma-opcion={o.id}
+            >
+              {o.texto}
+            </a>
+          ))
+        }
+      </div>
       <CambioTema />
       <!-- Mobile: menú hamburguesa -->
       <button
@@ -37,7 +71,7 @@ const claseEnlace =
         class="menu-boton sm:hidden"
         aria-expanded="false"
         aria-controls="menu-mobile"
-        aria-label="Abrir menú"
+        aria-label={tr('nav.abrirMenu')}
         data-menu-boton
       >
         <span class="menu-lineas" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -45,10 +79,10 @@ const claseEnlace =
     </div>
   </div>
 
-  <nav id="menu-mobile" class="menu-panel sm:hidden" aria-label="Principal" data-menu-panel hidden>
+  <nav id="menu-mobile" class="menu-panel sm:hidden" aria-label={tr('nav.principal')} data-menu-panel hidden>
     <ul class="contenedor grid py-2">
       {
-        navegacion.map((item) => (
+        enlaces.map((item) => (
           <li class="border-b border-linea last:border-0">
             <a
               href={item.href}
@@ -68,6 +102,14 @@ const claseEnlace =
 </header>
 
 <style>
+  /* Selector de idioma: el control segmentado de .lectura-tabs, con enlaces en vez de botones. */
+  .idioma .lectura-tab {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  /* Sin JS no hay indicador: la opción actual lleva el fondo (ver .lectura-tabs:not(.con-js) en global.css). */
+
   /* Vidrio: arriba de todo, casi transparente con desenfoque y brillo de canto; al hacer scroll gana opacidad
      y una sombra corta para despegarse del contenido. */
   .encabezado {
@@ -195,6 +237,30 @@ const claseEnlace =
     });
   });
 
+  // Selector de idioma: el indicador se ubica bajo la opción actual y la elección queda guardada.
+  // No hay redirección automática por el idioma del navegador: solo se recuerda lo que la persona eligió.
+  const idiomas = encabezado?.querySelector<HTMLElement>('[data-idioma]');
+  if (idiomas) {
+    const indicador = idiomas.querySelector<HTMLElement>('[data-idioma-ind]');
+    const actual = idiomas.querySelector<HTMLElement>('[aria-current="true"]');
+    const ubicar = () => {
+      if (!actual || !indicador) return;
+      indicador.style.setProperty('--x', `${actual.offsetLeft}px`);
+      indicador.style.setProperty('--w', `${actual.offsetWidth}px`);
+    };
+    ubicar();
+    idiomas.classList.add('con-js');
+    document.fonts?.ready.then(ubicar);
+    addEventListener('resize', ubicar);
+    idiomas.querySelectorAll<HTMLAnchorElement>('[data-idioma-opcion]').forEach((enlace) => {
+      enlace.addEventListener('click', () => {
+        try {
+          localStorage.setItem('idioma', enlace.dataset.idiomaOpcion ?? '');
+        } catch {}
+      });
+    });
+  }
+
   // Más opaco apenas se deja el tope de la página.
   if (encabezado) {
     const marcar = () => encabezado.toggleAttribute('data-scroll', scrollY > 8);
@@ -205,7 +271,7 @@ const claseEnlace =
   if (encabezado && boton && panel) {
     const abrir = (si: boolean) => {
       boton.setAttribute('aria-expanded', String(si));
-      boton.setAttribute('aria-label', si ? 'Cerrar menú' : 'Abrir menú');
+      boton.setAttribute('aria-label', (si ? encabezado.dataset.etiquetaCerrar : encabezado.dataset.etiquetaAbrir) ?? '');
       panel.hidden = !si;
     };
     boton.addEventListener('click', () => abrir(panel.hidden));

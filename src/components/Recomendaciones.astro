@@ -3,8 +3,20 @@
 // Sin dependencias: CSS para el desplazamiento y <dialog> nativo (Esc y foco resueltos por el navegador).
 // Se pausa al pasar el mouse o al enfocar. Reduced motion: filas quietas con scroll horizontal.
 import { Image } from 'astro:assets';
-import { recomendaciones, urlRecomendaciones } from '../data/recomendaciones';
+import { recomendaciones as todas, urlRecomendaciones } from '../data/recomendaciones';
+import { idiomaDe, t } from '../i18n';
 
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+// En inglés, las recomendaciones escritas en español se muestran traducidas (y así se avisa en el detalle).
+// Las que ya estaban en inglés se muestran tal cual en los dos idiomas.
+const recomendaciones = todas.map((r) => ({
+  ...r,
+  ...r.textos[idioma],
+  traducida: idioma === 'en' && r.idioma !== 'en',
+  // `lang` del texto: solo hace falta marcarlo cuando difiere del idioma de la página.
+  langTexto: r.idioma === 'en' && idioma === 'es' ? ('en' as const) : undefined,
+}));
 const mitad = Math.ceil(recomendaciones.length / 2);
 const filas = [recomendaciones.slice(0, mitad), recomendaciones.slice(mitad)];
 const COPIAS = 4; // el bucle se desplaza un 25%: una copia exacta
@@ -12,8 +24,8 @@ const COPIAS = 4; // el bucle se desplaza un 25%: una copia exacta
 
 <section class="recomendaciones pt-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-recomendaciones">
   <div class="contenedor text-center">
-    <h2 id="titulo-recomendaciones" class="etiqueta-tecnica etiqueta-tecnica-plana">Recomendaciones</h2>
-    <p class="subtitular mx-auto mt-4 max-w-[22ch]">Lo que dicen quienes trabajaron conmigo.</p>
+    <h2 id="titulo-recomendaciones" class="etiqueta-tecnica etiqueta-tecnica-plana">{tr('rec.titulo')}</h2>
+    <p class="subtitular mx-auto mt-4 max-w-[22ch]">{tr('rec.bajada')}</p>
   </div>
 
   <div class="carrusel mt-10">
@@ -38,7 +50,7 @@ const COPIAS = 4; // el bucle se desplaza un 25%: una copia exacta
                 <svg class="capsula-chevron" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M5 11l6-6M6.5 5H11v4.5" />
                 </svg>
-                {copia === 0 && <span class="sr-only">: leer recomendación</span>}
+                {copia === 0 && <span class="sr-only">{tr('rec.leer')}</span>}
               </button>
             )),
           )}
@@ -56,17 +68,18 @@ const COPIAS = 4; // el bucle se desplaza un 25%: una copia exacta
         <span class="crosshair crosshair-bd" aria-hidden="true" />
         <div class="cita-cuerpo">
         <form method="dialog">
-          <button class="cerrar" aria-label="Cerrar">
+          <button class="cerrar" aria-label={tr('rec.cerrar')}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M4 4l8 8M12 4l-8 8" />
             </svg>
           </button>
         </form>
-        <blockquote class="cita-texto" lang={r.idioma}>
+        <blockquote class="cita-texto" lang={r.langTexto}>
           {r.texto.map((p) => (
             <p>{p}</p>
           ))}
         </blockquote>
+        {r.traducida && <p class="mt-3 text-[0.75rem] leading-snug text-tenue">{tr('rec.traducida')}</p>}
         <div class="cita-autor">
           <Image src={r.foto} alt="" width={56} height={56} class="cita-foto" />
           <div>
@@ -83,11 +96,11 @@ const COPIAS = 4; // el bucle se desplaza un 25%: una copia exacta
               target="_blank"
               rel="noopener noreferrer"
             >
-              Ver en LinkedIn
+              {tr('rec.linkedin')}
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" />
               </svg>
-              <span class="sr-only">(se abre en una pestaña nueva)</span>
+              <span class="sr-only">{tr('pie.pestanaNueva')}</span>
             </a>
           </div>
         </div>

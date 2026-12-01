@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import type { Destacado } from '../data/casos';
 import { galerias } from '../data/capturas';
+import { idiomaDe, rutaCaso, t } from '../i18n';
 
 interface Props {
   caso: Destacado;
@@ -11,9 +12,10 @@ interface Props {
 }
 
 const { caso, variante } = Astro.props;
+const idioma = idiomaDe(Astro);
 
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/casos/**/*.png', { eager: true });
-const portada = galerias[caso.slug]?.portada;
+const portada = galerias[idioma][caso.slug]?.portada;
 const imagenPortada = portada ? archivos[`../assets/casos/${caso.slug}/${portada.archivo}.png`]?.default : undefined;
 
 // El <li> es el item de la grilla: ahí va la ubicación.
@@ -60,8 +62,9 @@ const sizes = {
 ---
 
 <li class:list={['reveal', li]}>
+  <!-- En inglés enlaza a la versión EN del caso cuando existe; si no, a la española. -->
   <a
-    href={`/casos/${caso.slug}/`}
+    href={rutaCaso(idioma, caso.slug)}
     class:list={['tarjeta-estructural group isolate grid gap-x-12 gap-y-6 p-6 sm:p-10', tarjeta]}
   >
     <span class="crosshair crosshair-ai" aria-hidden="true"></span>
@@ -98,7 +101,7 @@ const sizes = {
       </h3>
       <p class:list={['mt-4 max-w-[58ch] text-tenue', resumen]}>{caso.resumen}</p>
       <p class:list={['mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-semibold text-acento', enlace]}>
-        Leer el caso
+        {t(idioma)('caso.leer')}
         <svg
           class="size-4 transition-transform duration-300 group-hover:translate-x-1"
           viewBox="0 0 16 16"

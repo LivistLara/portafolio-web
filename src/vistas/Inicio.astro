@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import FilaCaso from '../components/FilaCaso.astro';
+import MultitudHero from '../components/MultitudHero.astro';
+import ComparadorAgenda from '../components/ComparadorAgenda.astro';
+import Recomendaciones from '../components/Recomendaciones.astro';
+import Laboratorios from '../components/Laboratorios.astro';
+import RoadmapEtapas from '../components/RoadmapEtapas.astro';
+import EdicionTitular from '../components/EdicionTitular.astro';
+import TimelinePapel from '../components/TimelinePapel.astro';
+import { destacados } from '../data/casos';
+import { sitio } from '../data/sitio';
+import { idiomaDe, t } from '../i18n';
+
+// Cuerpo compartido de la home: lo montan src/pages/index.astro (es) y src/pages/en/index.astro (en).
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+const eco = tr('inicio.eco');
+---
+
+<Base>
+  <section class="relative overflow-x-clip pb-[var(--alto-multitud)]">
+    <div class="contenedor relative pb-[6.5rem] pt-6 sm:pb-[10.75rem] sm:pt-14 lg:pt-14">
+      <!-- El texto va por encima de la multitud (z-10): el marco de edición y su barra tienen que seguir clicables. -->
+      <div class="relative z-10">
+        <div class="entrada flex flex-wrap items-center gap-2">
+          <ul class="flex flex-wrap gap-2" aria-label={tr('inicio.rol')}>
+            {sitio.rol[idioma].map((parte) => <li class="etiqueta-tecnica rounded-none">{parte}</li>)}
+          </ul>
+        </div>
+        <h1 class="display entrada mt-8 text-[clamp(3.9875rem,calc(10.34vw_+_0.6875rem),9.2125rem)] lg:text-[clamp(4.5375rem,calc(7.04vw_+_0.6875rem),7.2875rem)]" style="--retraso: 120ms">
+          <span data-titular-texto>{tr('inicio.titularInicio')} <span class="titular-acento">{tr('inicio.titularAcento')}</span></span>
+          <span class="sr-only">{eco}</span>
+          <span
+            class="titular-eco eco-slate text-[clamp(1.375rem,2.8vw,2rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:whitespace-nowrap"
+            data-tipeo={eco}
+            aria-hidden="true"
+          >
+            <span class="tipeo-escrito">{eco}</span><span class="caret"></span><span class="tipeo-resto"></span>
+          </span>
+        </h1>
+        <EdicionTitular />
+      </div>
+    </div>
+    <MultitudHero />
+  </section>
+
+  <section class="banda border-y border-linea" aria-label={tr('inicio.queHagoAria')}>
+    <div class="contenedor pb-24 pt-14 lg:pb-[var(--section-spacing)] lg:pt-20">
+      <div class="reveal marco-demo" style="--retraso: 120ms">
+        <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+        <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+        <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+        <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+        <!-- Rótulo montado sobre el borde superior del marco, como un metadato técnico. -->
+        <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">{tr('inicio.queHagoRotulo')}</p>
+        <p class="mb-5 max-w-[60ch] text-tenue lg:mb-6">
+          {tr('inicio.queHagoTexto')}
+        </p>
+        <ComparadorAgenda />
+        <TimelinePapel class="mt-10 lg:mt-14" />
+      </div>
+    </div>
+  </section>
+
+  <section id="como-trabajo" tabindex="-1" class="contenedor py-24 outline-none lg:py-[var(--section-spacing)]" aria-label={tr('inicio.comoAria')}>
+    <div class="reveal marco-demo">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">{tr('inicio.comoRotulo')}</p>
+      <p class="max-w-[60ch] text-tenue">
+        {tr('inicio.comoTexto')}
+      </p>
+      <RoadmapEtapas />
+    </div>
+  </section>
+
+  <section id="casos" tabindex="-1" class="contenedor scroll-mt-24 pb-12 outline-none" aria-labelledby="titulo-casos">
+    <h2 id="titulo-casos" class="etiqueta-tecnica etiqueta-tecnica-plana mb-8">{tr('inicio.casos')}</h2>
+    <ul class="grid gap-6 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(17.5rem,auto))]">
+      {destacados[idioma].map((caso, i) => <FilaCaso caso={caso} variante={['ancha', 'alta', 'chica', 'chica'][i] as 'ancha' | 'alta' | 'chica'} />)}
+    </ul>
+  </section>
+
+  <Recomendaciones />
+
+  <section id="lab" tabindex="-1" class="contenedor pt-24 outline-none lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
+    <div class="reveal marco-demo">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">{tr('inicio.labRotulo')}</p>
+      <h2 id="titulo-lab" class="sr-only">{tr('inicio.labTitulo')}</h2>
+      <p class="max-w-[60ch] text-tenue">
+        {tr('inicio.labTexto')}
+      </p>
+      <Laboratorios />
+    </div>
+  </section>
+</Base>
