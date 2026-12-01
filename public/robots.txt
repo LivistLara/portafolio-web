@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://livistlaradesigner.com/sitemap.xml
+Sitemap: https://www.livistlaradesigner.com/sitemap.xml
