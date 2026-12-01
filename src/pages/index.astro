@@ -60,7 +60,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
     </div>
   </section>
 
-  <section class="contenedor py-24 lg:py-[var(--section-spacing)]" aria-label="Cómo resuelvo cada etapa">
+  <section id="como-trabajo" tabindex="-1" class="contenedor py-24 outline-none lg:py-[var(--section-spacing)]" aria-label="Cómo resuelvo cada etapa">
     <div class="reveal marco-demo">
       <span class="crosshair crosshair-ai" aria-hidden="true"></span>
       <span class="crosshair crosshair-ad" aria-hidden="true"></span>
@@ -75,7 +75,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
     </div>
   </section>
 
-  <section id="casos" class="contenedor scroll-mt-24 pb-12" aria-labelledby="titulo-casos">
+  <section id="casos" tabindex="-1" class="contenedor scroll-mt-24 pb-12 outline-none" aria-labelledby="titulo-casos">
     <h2 id="titulo-casos" class="etiqueta-tecnica etiqueta-tecnica-plana mb-8">Casos de estudio</h2>
     <ul class="grid gap-6 lg:grid-cols-3 lg:grid-rows-[repeat(2,minmax(17.5rem,auto))]">
       {destacados.map((caso, i) => <FilaCaso caso={caso} variante={['ancha', 'alta', 'chica', 'chica'][i] as 'ancha' | 'alta' | 'chica'} />)}
@@ -84,7 +84,7 @@ const eco = 'Del research al handoff, y del prototipo al agente.';
 
   <Recomendaciones />
 
-  <section class="contenedor pt-24 lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
+  <section id="lab" tabindex="-1" class="contenedor pt-24 outline-none lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
     <div class="reveal marco-demo">
       <span class="crosshair crosshair-ai" aria-hidden="true"></span>
       <span class="crosshair crosshair-ad" aria-hidden="true"></span>

@@ -14,7 +14,9 @@ export const sitio = {
 };
 
 export const navegacion = [
+  { texto: 'Cómo trabajo', href: '/#como-trabajo' },
   { texto: 'Casos', href: '/#casos' },
+  { texto: 'Lab', href: '/#lab' },
   { texto: 'Sobre mí', href: '/sobre-mi/' },
   { texto: 'Contacto', href: '#contacto' },
 ];

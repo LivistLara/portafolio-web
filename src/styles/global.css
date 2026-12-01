@@ -432,6 +432,17 @@
   #contacto {
     scroll-margin-top: calc(var(--alto-nav) + 1rem);
   }
+  /* Cómo trabajo y Lab: se descuenta el padding superior para que el marco quede justo bajo la navbar. */
+  #como-trabajo,
+  #lab {
+    scroll-margin-top: calc(var(--alto-nav) + 2.5rem - 6rem);
+  }
+  @media (min-width: 64rem) {
+    #como-trabajo,
+    #lab {
+      scroll-margin-top: calc(var(--alto-nav) + 2.5rem - var(--section-spacing));
+    }
+  }
 
   /* Rótulo apoyado sobre el borde superior del marco: tapa la línea con el fondo. */
   .rotulo-borde {
