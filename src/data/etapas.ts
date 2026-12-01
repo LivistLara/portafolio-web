@@ -31,7 +31,7 @@ export const etapas: Etapa[] = [
       'Seteo de expectativas con el cliente.',
     ],
     entrego: 'Problema definido, personas y hallazgos priorizados.',
-    herramientas: ['Claude', 'Agentes de síntesis', 'Granola', 'FigJam', 'Obsidian'],
+    herramientas: ['Claude', 'Agentes de síntesis', 'Granola', 'Google Meet', 'Google Calendar', 'FigJam', 'Obsidian'],
   },
   {
     id: 'flujos',
@@ -49,7 +49,7 @@ export const etapas: Etapa[] = [
       'Sesiones de definición con backend sobre la lógica de producto y los casos borde.',
     ],
     entrego: 'Arquitectura de la información, flujos con sus casos borde y un alcance priorizado.',
-    herramientas: ['Claude', 'Agentes', 'FigJam', 'Linear', 'Obsidian'],
+    herramientas: ['Claude', 'Agentes', 'FigJam', 'Optimal Workshop', 'Linear', 'Obsidian'],
   },
   {
     id: 'wireframes',
@@ -79,12 +79,12 @@ export const etapas: Etapa[] = [
     busco: 'Validar con usuarios reales antes de que desarrollo invierta horas.',
     como: [
       'Prototipos HTML con lógica real, hechos con Claude Code y agentes.',
-      'Testeo moderado: el flujo actual contra el prototipo.',
+      'Testeos moderados y no moderados: el flujo actual contra el prototipo.',
       'Pruebas sin explicación previa, en el lugar donde se usa.',
       'Sesiones con el cliente y el usuario para alinear expectativas antes de implementar.',
     ],
     entrego: 'Un prototipo validado y los aprendizajes para iterar.',
-    herramientas: ['Claude Code', 'Agentes', 'HTML + Tailwind', 'Figma MCP', 'Granola'],
+    herramientas: ['Claude Code', 'Agentes', 'HTML + Tailwind', 'Figma MCP', 'Maze', 'Granola'],
   },
   {
     id: 'visual',
@@ -100,7 +100,7 @@ export const etapas: Etapa[] = [
       'Librería de componentes en átomos, moléculas y organismos.',
     ],
     entrego: 'Pantallas en alta fidelidad sobre el design system.',
-    herramientas: ['Claude', 'Agentes', 'Figma', 'Variables y tokens', 'Design systems'],
+    herramientas: ['Claude', 'Agentes', 'Figma', 'Variables y tokens', 'Design systems', 'Librerías'],
   },
   {
     id: 'handoff',
