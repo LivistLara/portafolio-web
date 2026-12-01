@@ -1,0 +1,63 @@
+---
+// Herramientas de un caso: logo y nombre en violeta. Las marcas usan su logo (fill); el resto, un ícono de línea.
+import { iconosHerramientas, iconoPorDefecto, nombreHerramienta } from '../data/herramientas';
+import { idiomaDe, t } from '../i18n';
+
+interface Props {
+  herramientas: string[];
+}
+const { herramientas } = Astro.props;
+const idioma = idiomaDe(Astro);
+---
+
+<ul class="herramientas" aria-label={t(idioma)('herramientas.titulo')}>
+  {
+    herramientas.map((nombre) => {
+      const icono = iconosHerramientas[nombre] ?? iconoPorDefecto;
+      return (
+        <li class="herramienta">
+          {icono.tipo === 'marca' ? (
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={icono.svg} />
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              set:html={icono.svg}
+            />
+          )}
+          {nombreHerramienta(idioma, nombre)}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .herramientas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .herramienta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.3125rem 0.625rem 0.3125rem 0.5rem;
+    border: 1px solid rgb(var(--c-violet) / 0.22);
+    background: rgb(var(--c-violet) / 0.06);
+    color: rgb(var(--c-violet));
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .herramienta svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    flex: none;
+  }
+</style>

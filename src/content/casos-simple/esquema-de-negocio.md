@@ -6,7 +6,7 @@ Bilog, el programa que usan los odontólogos para organizar su consultorio, ten�
 ### Qué hice
 Con el equipo analizamos a nuestros usuarios y los agrupamos en tres perfiles según cómo trabajan. Después revisamos, una por una, las funciones del programa para decidir qué necesitaba cada perfil. De ahí nació un tercer plan: "Lite".
 
-Yo me encargué de cómo se ve y funciona todo esto en el celular: qué puede usar cada persona según su plan, cómo lo elige y que los mensajes sobre los planes digan lo mismo en toda la aplicación. También diseñé las imágenes que presentan los planes, y usé inteligencia artificial para explorar ideas de pantallas y para escribir los textos con la voz de la marca.
+Yo me encargué de cómo se ve y funciona todo esto en el celular: qué puede usar cada persona según su plan, cómo lo elige y cómo se habla de los planes, para que los mensajes digan lo mismo en toda la aplicación. También diseñé las imágenes que presentan los planes y usé inteligencia artificial para explorar ideas de pantallas y para escribir los textos con la voz de la marca.
 
 ### Qué cambió
 - El **20% de los clientes** del plan completo pasó al nuevo plan Lite.

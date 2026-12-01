@@ -6,6 +6,7 @@ import { Image } from 'astro:assets';
 import type { ItemLab } from '../data/laboratorios';
 import type { ArteId } from '../lib/arte-carpeta';
 import { BACK_PATH, FRONT_PATH, FRONT_H, H, MAX_VISIBLE, W, fanSlot, hashString, rng } from '../lib/arte-carpeta';
+import { idiomaDe, t } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -20,7 +21,10 @@ const { titulo, meta, arte, semilla, items, retraso = 0 } = Astro.props;
 const uid = hashString(titulo).toString(36);
 const visibles = items.slice(0, MAX_VISIBLE);
 const n = items.length;
-const etiqueta = `Abrir carpeta ${titulo}, ${n} ${n === 1 ? 'elemento' : 'elementos'}`;
+const tr = t(idiomaDe(Astro));
+const cuenta = tr(n === 1 ? 'lab.elemento' : 'lab.elementos', { n });
+const etiqueta = tr('lab.abrirCarpeta', { titulo, cuenta });
+const etiquetaCerrar = tr('lab.cerrarCarpeta', { titulo, cuenta });
 
 const archivos = visibles.map((item, v) => {
   const j = rng(hashString(item.titulo) + v);
@@ -40,8 +44,8 @@ const archivos = visibles.map((item, v) => {
   data-lab-carpeta
   data-place="bottom-left"
   data-retraso={retraso}
-  data-etiqueta={titulo}
-  data-cantidad={n}
+  data-etiqueta-abrir={etiqueta}
+  data-etiqueta-cerrar={etiquetaCerrar}
 >
   <div class="gf-stage">
     <div class="gf-tilt">
@@ -73,11 +77,11 @@ const archivos = visibles.map((item, v) => {
         </div>
         <!-- Señal de acción: «Abrir» con la carpeta cerrada, «Cerrar» abierta. -->
         <span class="gf-pista" aria-hidden="true">
-          <span class="gf-pista-abrir">Abrir<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4" /></svg></span>
-          <span class="gf-pista-cerrar">Cerrar<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg></span>
+          <span class="gf-pista-abrir">{tr('lab.abrir')}<svg viewBox="0 0 16 16"><path d="M4 10l4-4 4 4" /></svg></span>
+          <span class="gf-pista-cerrar">{tr('lab.cerrar')}<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg></span>
         </span>
       </div>
-      <div class="gf-files" role="list" aria-label={`Contenido de ${titulo}`} inert>
+      <div class="gf-files" role="list" aria-label={tr('lab.contenido', { titulo })} inert>
         {
           archivos.map(({ item, imagen, style }) => (
             <div role="listitem" class="gf-sheet-slot">
@@ -114,7 +118,7 @@ const archivos = visibles.map((item, v) => {
                   <span class="gf-sheet-meta">{item.meta}</span>
                 </span>
                 <span class="gf-sheet-abrir" aria-hidden="true">
-                  Ver
+                  {tr('lab.ver')}
                   <svg viewBox="0 0 16 16"><path d="M5 11l6-6M6.5 5H11v4.5" /></svg>
                 </span>
               </button>
@@ -714,9 +718,6 @@ const archivos = visibles.map((item, v) => {
   raices.forEach((raiz) => {
     const hit = raiz.querySelector<HTMLButtonElement>('.gf-hit')!;
     const archivos = raiz.querySelector<HTMLElement>('.gf-files')!;
-    const titulo = raiz.dataset.etiqueta ?? '';
-    const n = Number(raiz.dataset.cantidad ?? 0);
-    const cuenta = `${n} ${n === 1 ? 'elemento' : 'elementos'}`;
 
     // Escala: k = ancho / 340. El alto sale del aspect-ratio del CSS.
     // El arte se pinta al tamaño de la primera medición y se repinta solo si la carpeta crece más de un
@@ -739,7 +740,7 @@ const archivos = visibles.map((item, v) => {
     const abrir = (si: boolean) => {
       raiz.toggleAttribute('data-open', si);
       hit.setAttribute('aria-expanded', String(si));
-      hit.setAttribute('aria-label', `${si ? 'Cerrar' : 'Abrir'} carpeta ${titulo}, ${cuenta}`);
+      hit.setAttribute('aria-label', (si ? raiz.dataset.etiquetaCerrar : raiz.dataset.etiquetaAbrir) ?? '');
       archivos.toggleAttribute('inert', !si);
     };
     hit.addEventListener('click', () => abrir(!raiz.hasAttribute('data-open')));
