@@ -3,3 +3,6 @@ dist/
 .astro/
 .DS_Store
 .env
+
+# Instrucciones de trabajo locales (no se publican)
+CLAUDE.md
