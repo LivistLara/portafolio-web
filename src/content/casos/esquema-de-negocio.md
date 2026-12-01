@@ -2,7 +2,7 @@
 titulo: "De 2 planes a 3: la segmentación por personas que migró al 20% del Premium"
 bajada: "Algunos usuarios pagaban por un producto que les quedaba grande, y otros empezaban a irse a la competencia. Esta es la historia del plan que faltaba, y de por qué una baja de categoría terminó siendo una buena noticia."
 ficha: [{"etiqueta": "Rol", "valor": "UX/UI Designer semi-senior, responsable del formato mobile dentro de una iniciativa colaborativa de producto y negocio"}, {"etiqueta": "Alcance", "valor": "Perfilado de usuarios, esquema de planes, diseño mobile, check-in y copy"}, {"etiqueta": "Producto", "valor": "Bilog, software odontológico B2B"}, {"etiqueta": "Herramientas", "valor": "Figma, Excel (matriz de funcionalidades), Google Stitch para ideación y ChatGPT con un proyecto de voz y tono de marca"}, {"etiqueta": "Fuentes de datos", "valor": "stakeholders y equipo de soporte"}, {"etiqueta": "Período", "valor": "Febrero a mediados de abril de 2026 (aprox. 2,5 meses)"}, {"etiqueta": "Equipo", "valor": "2 diseñadoras (yo en mobile y una colega semi-senior en desktop), 1 backend, 2 programadores y 2 stakeholders"}]
-pendientes: ["Portada", "Captura de la matriz de planes (Free, Lite y Premium)", "Capturas mobile de accesos por plan y check-in", "Versión EN (lectura técnica y simple)"]
+pendientes: ["Portada", "Captura de la matriz de planes (Free, Lite y Premium)", "Capturas mobile de accesos por plan y check-in"]
 ---
 
 ## El resultado, primero

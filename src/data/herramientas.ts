@@ -1,3 +1,5 @@
+import type { Idioma } from '../i18n';
+
 // Herramientas de los casos: logo (Simple Icons, CC0) o ícono genérico de línea cuando la marca no tiene uno.
 // Las marcas se dibujan con fill; los genéricos, con trazo. Todo en currentColor (violeta en la ficha).
 export interface IconoHerramienta { tipo: 'marca' | 'linea'; svg: string }
@@ -32,3 +34,12 @@ export const herramientasPorCaso: Record<string, string[]> = {
   "web-institucional": ["Claude Code", "Agentes", "Higgsfield", "21st.dev", "Obsidian", "Playwright", "Git"],
   "llamador-de-pacientes": ["Claude Code", "Agentes", "Prototipos HTML", "Obsidian", "Granola", "Figma MCP", "FigJam", "Mermaid"],
 };
+
+// Los nombres son marcas y quedan igual en los dos idiomas. Solo se traducen los genéricos; las claves del
+// mapa de íconos y de herramientasPorCaso siguen siendo los nombres en español.
+const nombresEn: Record<string, string> = {
+  Agentes: 'Agents',
+  'Prototipos HTML': 'HTML prototypes',
+};
+
+export const nombreHerramienta = (idioma: Idioma, nombre: string) => (idioma === 'en' ? (nombresEn[nombre] ?? nombre) : nombre);

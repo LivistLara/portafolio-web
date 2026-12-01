@@ -6,21 +6,25 @@ import { Image } from 'astro:assets';
 import CarpetaVidrio from './CarpetaVidrio.astro';
 import { carpetasLab } from '../data/laboratorios';
 import { hashString } from '../lib/arte-carpeta';
+import { idiomaDe, t } from '../i18n';
 
-const paneles = carpetasLab.flatMap((carpeta) => carpeta.items.map((item) => ({ carpeta, item })));
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+const carpetas = carpetasLab[idioma];
+const paneles = carpetas.flatMap((carpeta) => carpeta.items.map((item) => ({ carpeta, item })));
 ---
 
 <div class="lab mt-14 grid grid-cols-1 justify-center justify-items-center gap-x-16 gap-y-[44px] md:grid-cols-[repeat(2,300px)]">
-  {carpetasLab.map((c, i) => <CarpetaVidrio titulo={c.titulo} meta={c.meta} arte={c.arte} semilla={c.semilla} items={c.items} retraso={i * 140} />)}
+  {carpetas.map((c, i) => <CarpetaVidrio titulo={c.titulo} meta={c.meta} arte={c.arte} semilla={c.semilla} items={c.items} retraso={i * 140} />)}
 </div>
 
-<dialog class="lab-modal tarjeta-estructural" id="lab-modal" aria-label="Detalle del laboratorio">
+<dialog class="lab-modal tarjeta-estructural" id="lab-modal" aria-label={tr('lab.detalle')}>
   <span class="crosshair crosshair-ai" aria-hidden="true"></span>
   <span class="crosshair crosshair-ad" aria-hidden="true"></span>
   <span class="crosshair crosshair-bi" aria-hidden="true"></span>
   <span class="crosshair crosshair-bd" aria-hidden="true"></span>
   <form method="dialog">
-    <button class="lab-cerrar" aria-label="Cerrar">
+    <button class="lab-cerrar" aria-label={tr('lab.cerrar')}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M4 4l8 8M12 4l-8 8" />
       </svg>

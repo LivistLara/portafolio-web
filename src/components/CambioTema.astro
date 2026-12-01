@@ -1,11 +1,16 @@
 ---
 // Alterna claro/oscuro. Arranca en claro; si la persona elige oscuro, se recuerda.
+import { idiomaDe, t } from '../i18n';
+
+const tr = t(idiomaDe(Astro));
 ---
 
 <button
   type="button"
   class="cambio-tema grid size-10 place-items-center rounded-full text-tenue transition-colors hover:bg-superficie hover:text-tinta"
-  aria-label="Cambiar a modo oscuro"
+  aria-label={tr('tema.aOscuro')}
+  data-etiqueta-oscuro={tr('tema.aOscuro')}
+  data-etiqueta-claro={tr('tema.aClaro')}
 >
   <svg class="icono-sol size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
     <circle cx="12" cy="12" r="4"></circle>
@@ -44,8 +49,9 @@
   function pintar() {
     const tema = efectivo();
     raiz.dataset.themeEfectivo = tema;
-    const etiqueta = tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
-    botones.forEach((boton) => boton.setAttribute('aria-label', etiqueta));
+    botones.forEach((boton) =>
+      boton.setAttribute('aria-label', (tema === 'dark' ? boton.dataset.etiquetaClaro : boton.dataset.etiquetaOscuro) ?? ''),
+    );
   }
 
   botones.forEach((boton) =>

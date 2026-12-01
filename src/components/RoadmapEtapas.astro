@@ -6,15 +6,18 @@
 //   así que cambiar de escala solo cambia la grilla, la cabecera y el ancho mínimo.
 // Sin JS, el gráfico se ve completo (las barras son botones sin efecto); la ficha, el modal y la escala necesitan JS.
 import CheckPapel from './CheckPapel.astro';
-import { etapas, semanas, HOY, progreso } from '../data/etapas';
+import { etapas as etapasPorIdioma, semanas, HOY, progreso } from '../data/etapas';
 import { azar, perfil } from '../lib/papel';
+import { idiomaDe, t } from '../i18n';
 
+const tr = t(idiomaDe(Astro));
+const etapas = etapasPorIdioma[idiomaDe(Astro)];
 const SEMANAS = 12;
-const DIAS = ['L', 'M', 'M', 'J', 'V'];
+const DIAS = tr('rm.diasSemana').split(',');
 const num = (i: number) => String(i + 1).padStart(2, '0');
 const pct = (v: number) => `${((v / SEMANAS) * 100).toFixed(4)}%`;
-const hitoTexto = { validacion: 'Validación', entrega: 'Entrega' } as const;
-const etiquetaProgreso = (p: number) => (p >= 100 ? 'Completa' : p <= 0 ? 'Por empezar' : `${p}%`);
+const hitoTexto = { validacion: tr('rm.hito.validacion'), entrega: tr('rm.hito.entrega') } as const;
+const etiquetaProgreso = (p: number) => (p >= 100 ? tr('rm.completa') : p <= 0 ? tr('rm.porEmpezar') : `${p}%`);
 const icoX = '<path d="M6 6l12 12M18 6L6 18"/>';
 const icoFlecha = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 const icoOk = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
@@ -43,17 +46,25 @@ const papel = `M${pts.join(' L')} Z`;
   <!-- Leyenda de hitos + escala -->
   <div class="rm-sup">
     <div class="rm-leyenda" aria-hidden="true">
-      <span class="rm-leyenda-item"><i class="rm-rombo" data-tono="emerald"></i>Validación</span>
-      <span class="rm-leyenda-item"><i class="rm-rombo" data-tono="coral"></i>Entrega</span>
+      <span class="rm-leyenda-item"><i class="rm-rombo" data-tono="emerald"></i>{hitoTexto.validacion}</span>
+      <span class="rm-leyenda-item"><i class="rm-rombo" data-tono="coral"></i>{hitoTexto.entrega}</span>
     </div>
-    <div class="rm-escala" role="radiogroup" aria-label="Escala del roadmap" data-rm-escalas>
+    <div class="rm-escala" role="radiogroup" aria-label={tr('rm.escalaAria')} data-rm-escalas>
       <span class="rm-escala-ind" aria-hidden="true" data-rm-ind></span>
-      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-rm-escala="dias">Días</button>
-      <button type="button" role="radio" aria-checked="true" tabindex="0" data-rm-escala="semanas">Semanas</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1" data-rm-escala="dias">{tr('rm.escalaDias')}</button>
+      <button type="button" role="radio" aria-checked="true" tabindex="0" data-rm-escala="semanas">{tr('rm.escalaSemanas')}</button>
     </div>
   </div>
 
-  <p class="rm-pista-aviso" aria-hidden="true" data-rm-aviso>Deslizá para ver las 12 semanas →</p>
+  <p
+    class="rm-pista-aviso"
+    aria-hidden="true"
+    data-rm-aviso
+    data-aviso-semanas={tr('rm.avisoSemanas')}
+    data-aviso-dias={tr('rm.avisoDias')}
+  >
+    {tr('rm.avisoSemanas')}
+  </p>
 
   <div class="rm-pista" data-rm-pista>
     <svg class="rm-papel" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -61,12 +72,12 @@ const papel = `M${pts.join(' L')} Z`;
     </svg>
 
     <div class="rm-scroll" tabindex="-1" data-rm-scroll>
-      <div class="rm-chart" role="group" aria-label="Roadmap de 12 semanas, una barra por etapa" data-rm-chart>
+      <div class="rm-chart" role="group" aria-label={tr('rm.chartAria')} data-rm-chart>
         <div class="rm-fila rm-cabecera" aria-hidden="true">
-          <div class="rm-izq rm-izq-cabecera"><span class="rm-etiqueta">Etapa</span></div>
+          <div class="rm-izq rm-izq-cabecera"><span class="rm-etiqueta">{tr('rm.columnaEtapa')}</span></div>
           <div class="rm-pista-semanas">
             <div class="rm-cab-sem">
-              {Array.from({ length: SEMANAS }, (_, i) => <span class="rm-semana">S{i + 1}</span>)}
+              {Array.from({ length: SEMANAS }, (_, i) => <span class="rm-semana">{tr('rm.semanaCorta')}{i + 1}</span>)}
             </div>
             <div class="rm-cab-dias">
               {Array.from({ length: SEMANAS * 5 }, (_, i) => <span class="rm-dia">{DIAS[i % 5]}</span>)}
@@ -81,7 +92,7 @@ const papel = `M${pts.join(' L')} Z`;
               <div class="rm-fila">
                 <div class="rm-izq">
                   <span class="rm-titulo"><i class="rm-punto" data-tono={e.color} aria-hidden="true"></i>{e.titulo}</span>
-                  <span class="rm-con"><span class="sr-only">Con quién: </span>{e.conQuien}</span>
+                  <span class="rm-con"><span class="sr-only">{tr('rm.conQuien')}</span>{e.conQuien}</span>
                 </div>
                 <div class="rm-pista-semanas rm-pista-barras">
                   <button
@@ -92,7 +103,7 @@ const papel = `M${pts.join(' L')} Z`;
                     data-rm-barra={i}
                     tabindex={i === 0 ? 0 : -1}
                     aria-haspopup="dialog"
-                    aria-label={`${e.titulo}, semanas ${desde} a ${hasta}, ${p}% completa. Ver cómo la encaro`}
+                    aria-label={tr('rm.barraAria', { titulo: e.titulo, desde, hasta, p })}
                   >
                     <span class:list={['rm-progreso', p >= 100 && 'rm-progreso-completo']} aria-hidden="true" />
                     {p >= 100 && (
@@ -110,7 +121,7 @@ const papel = `M${pts.join(' L')} Z`;
         <!-- Línea «Hoy» (ilustrativa): encima de las barras, debajo de la ficha. -->
         <div class="rm-hoy" aria-hidden="true" style={`--x:${pct(HOY)}`}>
           <span class="rm-hoy-linea"></span>
-          <span class="rm-hoy-pill">Hoy</span>
+          <span class="rm-hoy-pill">{tr('rm.hoy')}</span>
         </div>
       </div>
     </div>
@@ -131,7 +142,7 @@ const papel = `M${pts.join(' L')} Z`;
     <span class="crosshair crosshair-ad" aria-hidden="true"></span>
     <span class="crosshair crosshair-bi" aria-hidden="true"></span>
     <span class="crosshair crosshair-bd" aria-hidden="true"></span>
-    <button type="button" class="rm-cerrar" data-rm-cerrar aria-label="Cerrar">
+    <button type="button" class="rm-cerrar" data-rm-cerrar aria-label={tr('rm.cerrar')}>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" set:html={icoX} />
     </button>
     <div class="rm-caja">
@@ -143,7 +154,7 @@ const papel = `M${pts.join(' L')} Z`;
             <div class="rm-panel" data-rm-panel={i} data-tono={e.color} hidden={i !== 0}>
               <div class="rm-cab">
                 <p class="etiqueta-tecnica rm-meta">
-                  <span>Etapa {num(i)} · Semanas {desde}–{hasta} · {etiquetaProgreso(p)}</span>
+                  <span>{tr('rm.meta', { n: num(i), desde, hasta, estado: etiquetaProgreso(p) })}</span>
                   {e.hito && (
                     <span class="rm-meta-hito">
                       <i class="rm-rombo" aria-hidden="true" />
@@ -154,11 +165,11 @@ const papel = `M${pts.join(' L')} Z`;
                 <h3 id={`rm-t-${e.id}`} class="rm-h3">{e.titulo}</h3>
                 <div class="rm-pbarra" aria-hidden="true"><span style={`width:${p}%`}></span></div>
                 <p id={`rm-b-${e.id}`} class="rm-busco">
-                  <span class="sr-only">Qué busco: </span>{e.busco}
+                  <span class="sr-only">{tr('rm.queBusco')}</span>{e.busco}
                 </p>
               </div>
 
-              <p class="etiqueta-tecnica rm-rotulo">Cómo lo hago</p>
+              <p class="etiqueta-tecnica rm-rotulo">{tr('rm.comoLoHago')}</p>
               <ul class="rm-lista grid gap-3">
                 {
                   e.como.map((item, j) => (
@@ -170,11 +181,11 @@ const papel = `M${pts.join(' L')} Z`;
                 }
               </ul>
 
-              <p class="etiqueta-tecnica rm-rotulo">Qué entrego</p>
+              <p class="etiqueta-tecnica rm-rotulo">{tr('rm.queEntrego')}</p>
               <p class="rm-entrego text-tenue leading-snug">{e.entrego}</p>
 
-              <p class="etiqueta-tecnica rm-rotulo">Herramientas</p>
-              <ul class="flex flex-wrap gap-2" aria-label="Herramientas">
+              <p class="etiqueta-tecnica rm-rotulo">{tr('rm.herramientas')}</p>
+              <ul class="flex flex-wrap gap-2" aria-label={tr('rm.herramientas')}>
                 {e.herramientas.map((h) => <li class="etiqueta-tecnica rounded-none">{h}</li>)}
               </ul>
             </div>
@@ -182,9 +193,9 @@ const papel = `M${pts.join(' L')} Z`;
         })
       }
       <div class="rm-pie">
-        <button type="button" class="rm-nav" data-rm-nav="-1"><span aria-hidden="true">←</span> Anterior</button>
+        <button type="button" class="rm-nav" data-rm-nav="-1"><span aria-hidden="true">←</span> {tr('rm.anterior')}</button>
         <span class="rm-contador" aria-hidden="true" data-rm-contador>01 / {num(etapas.length - 1)}</span>
-        <button type="button" class="rm-nav" data-rm-nav="1">Siguiente <span aria-hidden="true">→</span></button>
+        <button type="button" class="rm-nav" data-rm-nav="1">{tr('rm.siguiente')} <span aria-hidden="true">→</span></button>
       </div>
     </div>
   </dialog>
@@ -1036,7 +1047,7 @@ const papel = `M${pts.join(' L')} Z`;
         if (on && enfocar) b.focus();
       });
       raiz.dataset.escala = valor;
-      aviso.textContent = valor === 'dias' ? 'Deslizá para ver los 60 días →' : 'Deslizá para ver las 12 semanas →';
+      aviso.textContent = (valor === 'dias' ? aviso.dataset.avisoDias : aviso.dataset.avisoSemanas) ?? '';
       moverIndicador();
       if (valor === 'dias') centrarHoy();
       else scroll.scrollTo({ left: 0, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });

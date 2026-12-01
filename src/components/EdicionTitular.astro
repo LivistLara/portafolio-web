@@ -6,17 +6,20 @@
 // La interfaz vive fuera del <h1> (un botón adentro ensuciaría el nombre del encabezado) y se posiciona midiendo
 // el texto con un Range. El texto editable se marca con [data-titular-texto] y la frase de acento con
 // .titular-acento. Va dentro de un contenedor con position: relative.
+import { idiomaDe, t } from '../i18n';
+
+const tr = t(idiomaDe(Astro));
 const rellenos = [
-  { id: 'violeta', nombre: 'Violeta', valor: 'rgb(var(--c-violet))' },
-  { id: 'tenue', nombre: 'Tenue', valor: 'rgb(var(--c-text) / 0.45)' },
-  { id: 'tinta', nombre: 'Tinta', valor: 'rgb(var(--c-text))' },
+  { id: 'violeta', nombre: tr('titular.violeta'), valor: 'rgb(var(--c-violet))' },
+  { id: 'tenue', nombre: tr('titular.tenue'), valor: 'rgb(var(--c-text) / 0.45)' },
+  { id: 'tinta', nombre: tr('titular.tinta'), valor: 'rgb(var(--c-text))' },
 ];
 const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
 ---
 
-<div class="edicion" data-edicion>
-  <button type="button" class="edicion-disparador" aria-label="Editar el titular">
-    <span class="edicion-etiqueta" aria-hidden="true">Haz clic para editar</span>
+<div class="edicion" data-edicion data-etiqueta-titular={tr('titular.nombre')}>
+  <button type="button" class="edicion-disparador" aria-label={tr('titular.editar')}>
+    <span class="edicion-etiqueta" aria-hidden="true">{tr('titular.haz')}</span>
   </button>
 
   <div class="edicion-marco" aria-hidden="true" hidden>
@@ -24,9 +27,9 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
     <span class="edicion-medida"></span>
   </div>
 
-  <div class="edicion-barra" role="toolbar" aria-label="Edición del titular" hidden>
-    <span class="edicion-rotulo">Relleno</span>
-    <span class="edicion-colores" role="radiogroup" aria-label="Color de la segunda frase">
+  <div class="edicion-barra" role="toolbar" aria-label={tr('titular.barra')} hidden>
+    <span class="edicion-rotulo">{tr('titular.relleno')}</span>
+    <span class="edicion-colores" role="radiogroup" aria-label={tr('titular.colorFrase')}>
       {
         rellenos.map((r, i) => (
           <button
@@ -45,7 +48,7 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
     <span class="edicion-separador" aria-hidden="true"></span>
     <button type="button" class="edicion-listo">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
-      Listo
+      {tr('titular.listo')}
     </button>
   </div>
 </div>
@@ -348,7 +351,7 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
       }
       texto.spellcheck = false;
       texto.setAttribute('role', 'textbox');
-      texto.setAttribute('aria-label', 'Titular');
+      texto.setAttribute('aria-label', edicion.dataset.etiquetaTitular ?? '');
       // Apertura automática: se muestra el marco y la barra sin tomar el foco (no abre el teclado en mobile
       // ni le roba el foco a quien ya está navegando). El primer clic en el texto ya escribe.
       texto.focus({ preventScroll: true });

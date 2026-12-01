@@ -633,7 +633,8 @@
     transition: color 0.2s var(--ease);
   }
   .lectura-tab:hover,
-  .lectura-tab[aria-selected='true'] {
+  .lectura-tab[aria-selected='true'],
+  .lectura-tab[aria-current='true'] {
     color: rgb(var(--c-text));
   }
   .lectura-tab:focus-visible {
@@ -642,6 +643,7 @@
   }
   /* Sin JS, la pestaña activa lleva el fondo; con JS lo pone el indicador. */
   .lectura-tabs:not(.con-js) .lectura-tab[aria-selected='true'],
+  .lectura-tabs:not(.con-js) .lectura-tab[aria-current='true'],
   .lectura-ind {
     background: #fff;
     box-shadow:
@@ -666,6 +668,7 @@
       width 0.35s var(--ease-spring);
   }
   [data-theme='dark'] .lectura-tabs:not(.con-js) .lectura-tab[aria-selected='true'],
+  [data-theme='dark'] .lectura-tabs:not(.con-js) .lectura-tab[aria-current='true'],
   [data-theme='dark'] .lectura-ind {
     background: color-mix(in oklab, rgb(var(--c-text)) 14%, rgb(var(--c-bg)));
     box-shadow:

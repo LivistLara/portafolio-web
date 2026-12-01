@@ -1,14 +1,16 @@
 ---
 // Herramientas de un caso: logo y nombre en violeta. Las marcas usan su logo (fill); el resto, un ícono de línea.
-import { iconosHerramientas, iconoPorDefecto } from '../data/herramientas';
+import { iconosHerramientas, iconoPorDefecto, nombreHerramienta } from '../data/herramientas';
+import { idiomaDe, t } from '../i18n';
 
 interface Props {
   herramientas: string[];
 }
 const { herramientas } = Astro.props;
+const idioma = idiomaDe(Astro);
 ---
 
-<ul class="herramientas" aria-label="Herramientas">
+<ul class="herramientas" aria-label={t(idioma)('herramientas.titulo')}>
   {
     herramientas.map((nombre) => {
       const icono = iconosHerramientas[nombre] ?? iconoPorDefecto;
@@ -28,7 +30,7 @@ const { herramientas } = Astro.props;
               set:html={icono.svg}
             />
           )}
-          {nombre}
+          {nombreHerramienta(idioma, nombre)}
         </li>
       );
     })
