@@ -1,6 +1,7 @@
 ---
 import { navegacion, sitio } from '../data/sitio';
 import CambioTema from './CambioTema.astro';
+import Logo from './Logo.astro';
 
 const ruta = Astro.url.pathname;
 const esActual = (href: string) => !href.includes('#') && ruta.startsWith(href);
@@ -10,8 +11,8 @@ const claseEnlace =
 
 <header class="encabezado sticky top-0 z-50" data-encabezado>
   <div class="contenedor flex h-[var(--alto-nav)] items-center justify-between gap-x-8">
-    <a href="/" class="text-[1.0625rem] font-semibold tracking-[-0.03em] transition-opacity hover:opacity-70">
-      {sitio.nombre}
+    <a href="/" class="-my-1 block transition-opacity hover:opacity-80" aria-label={`${sitio.nombre}, ir al inicio`}>
+      <Logo class="h-7 w-auto" />
     </a>
     <div class="flex items-center gap-x-1 sm:gap-x-6">
       <!-- Desktop / tablet: enlaces en línea -->
