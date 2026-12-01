@@ -35,8 +35,8 @@ const tarjeta = {
 
 const gancho = {
   ancha: 'lg:text-[2rem]',
-  alta: 'lg:text-[1.75rem]',
-  chica: 'lg:text-[1.5rem]',
+  alta: 'lg:text-[2rem]',
+  chica: 'lg:text-[2rem]',
   base: '',
 }[variante ?? 'base'];
 
@@ -45,7 +45,8 @@ const texto = variante === 'alta' || variante === 'chica' ? 'lg:contents' : '';
 const resumen = variante === 'chica' ? 'lg:hidden' : variante === 'alta' ? 'lg:line-clamp-4' : 'lg:line-clamp-3';
 const enlace = variante === 'alta' || variante === 'chica' ? 'lg:order-last lg:mt-auto lg:self-start lg:pt-6' : '';
 const metricas = {
-  ancha: 'lg:pb-0',
+  // Primera card: sin divider arriba y centrada en alto con el texto de la izquierda.
+  ancha: 'lg:pb-0 lg:self-center [&>li:first-child]:border-t-0 [&>li:first-child]:pt-0',
   alta: 'lg:mt-6 lg:self-stretch',
   chica: 'lg:mt-5 lg:self-stretch lg:[&>li:nth-child(n+2)]:hidden',
   base: 'lg:pb-1',
@@ -96,7 +97,7 @@ const sizes = {
         {caso.gancho}
       </h3>
       <p class:list={['mt-4 max-w-[58ch] text-tenue', resumen]}>{caso.resumen}</p>
-      <p class:list={['mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-medium text-violeta', enlace]}>
+      <p class:list={['mt-6 inline-flex items-center gap-2 text-[0.9375rem] font-semibold text-acento', enlace]}>
         Leer el caso
         <svg
           class="size-4 transition-transform duration-300 group-hover:translate-x-1"
@@ -114,10 +115,54 @@ const sizes = {
       {
         caso.metricas.map((metrica) => (
           <li class="border-t border-linea pt-3">
-            <span class="resaltado font-semibold">{metrica.dato}</span> <span class="text-tenue">{metrica.detalle}</span>
+            <span class="resaltado resaltado-violeta dato-metrica font-semibold" data-contador>{metrica.dato}</span> <span class="text-tenue">{metrica.detalle}</span>
           </li>
         ))
       }
     </ul>
   </a>
 </li>
+
+<script>
+  // Contador de entrada: solo anima la primera cifra de cada dato ("+60%", "Más de 4", "12");
+  // los datos sin número ("Validado", "En producción") quedan tal cual.
+  const datos = document.querySelectorAll<HTMLElement>('[data-contador]');
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducido && 'IntersectionObserver' in window) {
+    const animar = (el: HTMLElement) => {
+      const original = el.textContent ?? '';
+      const m = original.match(/\d+/);
+      if (!m || m.index === undefined) return;
+      const fin = Number(el.dataset.final ?? m[0]);
+      const antes = original.slice(0, m.index);
+      const despues = original.slice(m.index + m[0].length);
+      const dur = 1100;
+      const t0 = performance.now();
+      const paso = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = antes + Math.round(fin * e) + despues;
+        if (k < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    };
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const en of entradas) {
+          if (!en.isIntersecting) continue;
+          io.unobserve(en.target);
+          animar(en.target as HTMLElement);
+        }
+      },
+      { threshold: 0.6 },
+    );
+    datos.forEach((el) => {
+      const m = el.textContent?.match(/\d+/);
+      if (!m || m.index === undefined) return;
+      // Arranca en 0 para que no se vea la cifra final antes de contar.
+      el.textContent = el.textContent!.slice(0, m.index) + '0' + el.textContent!.slice(m.index + m[0].length);
+      el.dataset.final = m[0];
+      io.observe(el);
+    });
+  }
+</script>
