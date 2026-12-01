@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "importar": "python3 scripts/importar-vault.py",
-    "peeps": "node scripts/peeps.mjs"
+    "peeps": "node scripts/peeps.mjs",
+    "og": "node scripts/generar-og.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -5,15 +5,49 @@ import Pie from '../components/Pie.astro';
 import Efectos from '../components/Efectos.astro';
 import { sitio } from '../data/sitio';
 import { idiomaDe, ruta, t, tieneAlterna } from '../i18n';
+import { descripcionesSeo, nombresAlternativos } from '../data/seo';
 
 interface Props {
   titulo?: string;
   descripcion?: string;
+  // Imagen para compartir (1200 × 630, en /public/og/). Por defecto, la general del idioma.
+  imagen?: string;
+  tipo?: 'website' | 'article' | 'profile';
+  // false para páginas que no deben aparecer en buscadores (404).
+  indexar?: boolean;
+  // Suma los datos estructurados de la persona (home y Sobre mí).
+  persona?: boolean;
 }
 
 const idioma = idiomaDe(Astro);
 const tr = t(idioma);
-const { titulo, descripcion = sitio.descripcion[idioma] } = Astro.props;
+const {
+  titulo,
+  descripcion = descripcionesSeo[idioma].inicio ?? sitio.descripcion[idioma],
+  imagen = `/og/inicio-${idioma}.png`,
+  tipo = 'website',
+  indexar = true,
+  persona = false,
+} = Astro.props;
+const absoluta = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const canonica = absoluta(Astro.url.pathname);
+const imagenAbs = absoluta(imagen);
+const datosPersona = persona
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: sitio.nombre,
+      alternateName: nombresAlternativos,
+      jobTitle: sitio.rol[idioma][0],
+      description: descripcionesSeo[idioma].inicio,
+      url: absoluta(ruta(idioma, '/')),
+      image: absoluta('/og/retrato.jpg'),
+      email: `mailto:${sitio.contacto.email}`,
+      sameAs: [sitio.contacto.linkedin],
+      knowsAbout: ['Product Design', 'UX Research', 'UI Design', 'Design Systems', 'HealthTech', 'B2B SaaS'],
+      address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
+    }
+  : null;
 const tituloPagina = titulo
   ? `${titulo} | ${sitio.nombre}`
   : tr('base.tituloInicio', { nombre: sitio.nombre, rol: sitio.rol[idioma][0] });
@@ -38,10 +72,24 @@ const ogLocale = idioma === 'en' ? 'en_US' : 'es_AR';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloPagina}</title>
     <meta name="description" content={descripcion} />
+    {!indexar && <meta name="robots" content="noindex, follow" />}
+    {indexar && <link rel="canonical" href={canonica} />}
+    <meta property="og:site_name" content={sitio.nombre} />
     <meta property="og:title" content={tituloPagina} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:url" content={canonica} />
     <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={idioma === 'en' ? 'es_AR' : 'en_US'} />
+    <meta property="og:image" content={imagenAbs} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={tituloPagina} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloPagina} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagenAbs} />
+    {datosPersona && <script type="application/ld+json" set:html={JSON.stringify(datosPersona)} />}
     {
       alternas && (
         <>
