@@ -6,6 +6,11 @@ pendientes: ["Capturas: moodboard, antes y después, styleguide, UI library, bra
 ---
 
 ## El resultado, primero
+<div class="metricas-caso" role="list">
+  <div class="metrica-caso" role="listitem"><p class="metrica-cifra">4</p><p class="metrica-texto">audiencias con voz de marca propia y su página de soluciones</p></div>
+  <div class="metrica-caso" role="listitem"><p class="metrica-cifra">12</p><p class="metrica-texto">artículos escritos para la sección de recursos</p></div>
+</div>
+
 - **Un sitio en producción**, no un prototipo: home, cuatro páginas de soluciones por audiencia (consultorios, clínicas, universidades y auditoría odontológica), landings de módulos, captación, solicitud de demo y blog.
 - **Un sistema de diseño que se ejecuta**, con tokens primitivos, una UI library construida con atomic design y un styleguide vivo dentro del propio sitio.
 - **Un brandbook pensado para escalar** más allá de la web, hacia el propio producto.
@@ -37,11 +42,11 @@ Me encargué de punta a punta del diseño y de la implementación del portal, co
 **Primero, validar rápido.** Arranqué con un prototipo HTML independiente para mostrarle al cliente la dirección visual sin esperar a un desarrollo. Exploré también una versión en React, pero la prioridad era tener un archivo que se pudiera seguir editando, así que la iteración se concentró en el HTML. Cumplió su objetivo y, una vez validada la dirección, quedó superado.
 
 **Después, construir de verdad.** Migré el diseño al codebase real en Astro, sección por sección y en ramas separadas, trabajando con Claude desde la terminal. Con el tiempo armé un método propio:
-- **Yo definía y validaba; la IA ejecutaba.** Corría el sitio en local y revisaba cada cambio; cada edición se verificaba sin errores antes de seguir y, en las etapas finales, también en el navegador con Playwright.
+- **Yo definía y validaba; la IA ejecutaba.** Corría el sitio en local y revisaba cada cambio. Antes de seguir, cada edición se verificaba sin errores y, en las etapas finales, también en el navegador con Playwright.
 - **Comentar sobre el sitio real.** Instalé dentro del propio código herramientas que me permitían señalar y comentar elementos directamente sobre la página corriendo, para pedir cambios puntuales sin ambigüedad. La página de planes, por ejemplo, se reconstruyó en más de 30 rondas de feedback de este tipo.
-- **Agentes y skills con roles claros.** Delegué en un agente de frontend las integraciones más pesadas y en un agente de diseño de prototipos la exploración visual, corrigiéndolos a mitad de tarea cuando se desviaban del pedido.
+- **Agentes y skills con roles claros.** Delegué en un agente de frontend las integraciones más pesadas y en un agente de diseño de prototipos la exploración visual, y los corregía a mitad de tarea cuando se desviaban del pedido.
 - **Contexto como infraestructura.** Documenté en Obsidian cada decisión, cada componente y cada sesión de trabajo, incluida una especificación técnica escrita para que cualquier agente o desarrollador pudiera implementar los componentes sin ambigüedad.
-- **Reglas que protegen el sistema.** Siempre reutilizar el sistema de diseño, documentar en el styleguide todo componente nuevo y nunca instalar dependencias de código de referencia pegado: adaptar el patrón visual con lo que ya existe.
+- **Reglas que protegen el sistema.** Siempre reutilizar el sistema de diseño, documentar en el styleguide todo componente nuevo y nunca instalar las dependencias de un código de referencia pegado, sino adaptar el patrón visual con lo que ya existe.
 
 ## De la propuesta al sistema: tokens, UI library y styleguide
 No me quedé en una propuesta de design system: lo llevé a una estructura que el código pudiera consumir.
@@ -58,12 +63,12 @@ Algunas decisiones que definen el sistema:
 - **Vidrio nombrado por lo que hay detrás.** Encontré cinco copias del mismo efecto de vidrio que habían divergido sin que nadie lo decidiera. La causa era el nombre: al llamarlos por componente, nadie veía que eran el mismo material. Los reorganicé en cinco niveles nombrados según qué hay detrás de la superficie.
 - **Variantes que se encienden, no componentes duplicados.** Las cinco páginas de audiencia comparten los mismos organismos y cada una activa solo las variantes que necesita.
 - **Fuente única para todo dato compartido.** Contacto, links a la app, cifras públicas, íconos y logos viven en un solo lugar.
-- **Tema de tres estados**, sistema, claro u oscuro, que reacciona en vivo a la preferencia del dispositivo.
+- **Tema de tres estados** (sistema, claro u oscuro) que reacciona en vivo a la preferencia del dispositivo.
 
 ## Una marca que se ve y una marca que habla
 **Lo visual.** La dirección se apoyó en cuatro atributos: amigable, minimalista, innovador y centrado en el problema, con la confianza como emoción principal. Algunas decisiones marcaron el carácter: el naranja de las referencias se reemplazó por un violeta como acento innovador, junto al azul histórico de la marca; el hero se construyó primero oscuro y, tras el rechazo del cliente, volvió a tonos claros conservando una aurora animada; y los botones pasaron de forma de píldora a un radio más sobrio, de producto.
 
-**Lo verbal.** El contenido llegó del equipo de producto, y mi trabajo fue sistematizar su voz y su tono para cuatro audiencias, de modo que cualquier texto nuevo se escriba en el registro correcto: consultorios, clínicas, universidades y auditoría odontológica. La base es común: voseo rioplatense, el producto siempre en relación a lo que es del lector ("tu consultorio", "tus pacientes") y el problema nombrado antes que la solución. El verbo de la promesa es casi siempre **ordenar**, no optimizar ni potenciar.
+**Lo verbal.** El contenido llegó del equipo de producto, y mi trabajo fue sistematizar su voz y su tono para cuatro audiencias (consultorios, clínicas, universidades y auditoría odontológica), de modo que cualquier texto nuevo se escriba en el registro correcto. La base es común: voseo rioplatense, el producto siempre en relación con lo que es del lector ("tu consultorio", "tus pacientes") y el problema nombrado antes que la solución. El verbo de la promesa es casi siempre **ordenar**, no optimizar ni potenciar.
 
 ## Un brandbook para escalar
 Para que el trabajo no quedara atado a la web, armé un **brandbook** que reúne el objetivo de la marca, la voz y el tono, la línea fotográfica y los tokens primarios del sistema. Documenta no solo los valores, sino el porqué de cada uno y lo que se descartó, que es lo que permite sostener las decisiones en el tiempo.
@@ -73,12 +78,12 @@ Su objetivo es la escalabilidad: que la misma identidad pueda replicarse en otra
 ## Imágenes con IA, con criterio de marca
 Reemplacé las imágenes provisorias por fotografía generada con IA mediante Higgsfield, conectado vía MCP. Partí de referencias de fotografía clínica dental que definían enfoque, paleta y tratamiento de luz, y las usé como guía de estilo, no como copia.
 
-La decisión clave fue que **el acento de marca gana sobre la referencia**. Tres referencias traían puntos focales cálidos (una corbata roja, una morada, una blusa naranja) y en los tres casos los reemplacé por azul cobalto. El punto focal de color de una foto es una decisión de marca: tres acentos distintos en una misma página habrían leído como fotos de stock sin criterio.
+La decisión clave fue que **el acento de marca gana sobre la referencia**. Tres referencias traían puntos focales cálidos (una corbata roja, una morada, una blusa naranja) y en los tres casos los reemplacé por azul cobalto. El punto focal de color de una foto es una decisión de marca: con tres acentos distintos en una misma página, se habrían visto como fotos de stock sin criterio.
 
 ## Contenido que fideliza: la sección de recursos
 La web no solo tenía que convertir: también tenía que construir una relación con el odontólogo. Para eso diseñé una sección de recursos editoriales.
 
-Partí de un **research con benchmarking de los blogs de tres competidores**, comparados en quince criterios, desde el modelo de blog y la cantidad de categorías hasta la extensión real de los artículos y la proporción entre contenido de valor y contenido comercial. Con esas conclusiones definí las categorías, una plantilla de artículo y escribí **12 artículos** sobre problemas reales de gestión: los errores más comunes, qué indicadores mirar, cómo reducir el ausentismo, cómo fidelizar pacientes o cómo ordenar los cobros, entre otros. El objetivo es que el odontólogo encuentre valor antes de pensar en el producto, y que esa confianza favorezca su fidelidad con la marca.
+Partí de un **research con benchmarking de los blogs de tres competidores**, comparados en quince criterios, desde el modelo de blog y la cantidad de categorías hasta la extensión real de los artículos y la proporción entre contenido de valor y contenido comercial. Con esas conclusiones definí las categorías y una plantilla de artículo, y escribí **12 artículos** sobre problemas reales de gestión: los errores más comunes, qué indicadores mirar, cómo reducir el ausentismo, cómo fidelizar pacientes o cómo ordenar los cobros, entre otros. El objetivo es que el odontólogo encuentre valor antes de pensar en el producto, y que esa confianza favorezca su fidelidad con la marca.
 
 ## Accesibilidad desde la base
 El sitio se auditó con foco visible universal, secciones nombradas y un solo título principal por página, y respeta sin excepciones la preferencia de reducir movimiento. Para lograrlo, establecí como regla que ninguna animación transporte información: así se puede apagar todo el movimiento sin perder contenido. Además de la revisión manual, sumé chequeos de accesibilidad con **skills propios de IA**, como UI UX Pro Max.

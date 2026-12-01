@@ -18,6 +18,28 @@ SLUGS = {
 }
 
 SOLO_NEGRITA = re.compile(r"^\*\*([^*]+)\*\*$")
+# Comentarios de Obsidian (%% … %%): notas de la autora que no se publican.
+COMENTARIO = re.compile(r"%%.*?%%\n?", re.S)
+# Bloque de cifras: "**Cifras:**" seguido de líneas "- cifra · descripción".
+CIFRAS = re.compile(r"^\*\*Cifras:\*\*\n((?:- .+\n?)+)", re.M)
+SIGNOS = re.compile(r"([+−%×→])")
+
+
+def cifras(texto):
+    """Convierte cada bloque de cifras en las celdas de resultados del sitio (.metricas-caso)."""
+
+    def celdas(m):
+        filas = []
+        for linea in m.group(1).strip().splitlines():
+            cifra, _, detalle = linea[2:].partition(" · ")
+            cifra = SIGNOS.sub(r'<span class="metrica-signo">\1</span>', cifra.strip())
+            filas.append(
+                f'  <div class="metrica-caso" role="listitem"><p class="metrica-cifra">{cifra}</p>'
+                f'<p class="metrica-texto">{detalle.strip()}</p></div>'
+            )
+        return '<div class="metricas-caso" role="list">\n' + "\n".join(filas) + "\n</div>\n"
+
+    return CIFRAS.sub(celdas, texto)
 
 
 def campo(texto, etiqueta):
@@ -68,10 +90,10 @@ def importar(nota):
     simple = re.search(r"^## 🌱 Lectura simple\s*$", texto, re.M)
     fin_simple = re.search(r"^## Por completar\s*$", texto, re.M)
 
-    tecnica = limpiar(texto[inicio : simple.start()])
+    tecnica = limpiar(cifras(COMENTARIO.sub("", texto[inicio : simple.start()])))
     lectura_simple = texto[simple.end() : fin_simple.start() if fin_simple else len(texto)]
     lectura_simple = re.sub(r"^\*Versión breve.*\*\s*$", "", lectura_simple, flags=re.M)
-    lectura_simple = limpiar(lectura_simple)
+    lectura_simple = limpiar(COMENTARIO.sub("", lectura_simple))
 
     (SITIO / "casos" / f"{slug}.md").write_text(
         frontmatter(

@@ -6,7 +6,7 @@ En las clínicas grandes, llamar a un paciente requería dos programas: uno para
 ### Qué hice
 Fui a una clínica a ver cómo funciona una sala de espera por dentro, entrevisté a clientes y analicé qué ofrecían otras empresas. Descubrí que una clínica privada y una facultad de odontología se organizan de maneras muy distintas, así que diseñé una sola herramienta capaz de adaptarse a las dos.
 
-Mis siete años de estudio de medicina me ayudaron a pensar la herramienta con las palabras que usa el personal de salud. Eso se confirmó en una de las pruebas, cuando vimos que la palabra "alta", que usábamos para registrar a un paciente nuevo, en un consultorio significa irse.
+Mis siete años de estudio de medicina me ayudaron a pensar la herramienta con las palabras que usa el personal de salud. Eso se confirmó en una de las pruebas, cuando vimos que "alta", la palabra que usábamos para registrar a un paciente nuevo, en un consultorio significa irse.
 
 La inteligencia artificial me acompañó en todo el proceso: armé asistentes propios para investigar y ordenar información, y con su ayuda construí versiones casi reales de la herramienta. Esas versiones las probé en persona, en la propia clínica, con los clientes que la habían pedido y con su equipo.
 

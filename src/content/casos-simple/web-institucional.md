@@ -6,7 +6,7 @@ Bilog es un programa que usan más de 1.500 clínicas y consultorios odontológi
 ### Qué hice
 Empecé buscando inspiración en otras marcas y armé un tablero de referencias para definir el estilo. Después diseñé una web nueva, pensada para generar confianza y que más odontólogos pidieran una demostración del producto. Definí cómo se ve la marca, ordené cómo habla según a quién le habla (un consultorio chico no es lo mismo que una universidad) y armé una biblioteca de piezas reutilizables, como bloques de construcción, para que todo el sitio se vea coherente.
 
-La gran diferencia es lo que pasó después. Normalmente, una diseñadora entrega sus diseños y otra persona los programa. Esta vez, me encargué de todo, salvo de los textos de las páginas, que me los dio el equipo de producto. Usé inteligencia artificial para construir el sitio yo misma: yo decidía qué había que hacer y revisaba cada resultado, y la IA escribía el código. También la usé para crear las fotos del sitio y para revisar que fuera accesible.
+La gran diferencia es lo que pasó después. Normalmente, una diseñadora entrega sus diseños y otra persona los programa. Esta vez, me encargué de todo, salvo de los textos de las páginas, que me dio el equipo de producto. Usé inteligencia artificial para construir el sitio yo misma: yo decidía qué había que hacer y revisaba cada resultado, y la IA escribía el código. También la usé para crear las fotos del sitio y para revisar que fuera accesible.
 
 Además, armé un manual de marca para que la misma identidad pueda usarse en el producto, y escribí artículos útiles para odontólogos, después de analizar qué hacía la competencia.
 

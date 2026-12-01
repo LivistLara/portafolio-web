@@ -34,6 +34,8 @@ const horizontales = galeria?.capturas.filter((c) => c.formato !== 'vertical') ?
 
 const posicion = destacados.findIndex((d) => d.slug === caso.id);
 const siguiente = destacados[(posicion + 1) % destacados.length];
+import ListaHerramientas from '../../components/ListaHerramientas.astro';
+import { herramientasPorCaso } from '../../data/herramientas';
 ---
 
 <Base titulo={afirmacion} descripcion={caso.data.bajada}>
@@ -69,9 +71,10 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
       <div class="contenedor flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
         <span id="etiqueta-lectura" class="etiqueta-tecnica etiqueta-tecnica-plana">
           <span class="sm:hidden">Lectura</span>
-          <span class="hidden sm:inline">Cómo querés leerlo</span>
+          <span class="hidden sm:inline">Cómo quieres leerlo</span>
         </span>
-        <div role="tablist" aria-labelledby="etiqueta-lectura" class="inline-flex rounded-full bg-superficie p-1 shadow-[inset_0_0_0_1px_var(--color-linea)]">
+        <div role="tablist" aria-labelledby="etiqueta-lectura" class="lectura-tabs" data-lectura-tabs>
+          <span class="lectura-ind" aria-hidden="true" data-lectura-ind></span>
           <button
             type="button"
             role="tab"
@@ -79,7 +82,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
             aria-controls="panel-tecnica"
             aria-selected="true"
             data-modo="tecnica"
-            class="min-h-9 rounded-full px-4 text-[0.9375rem] font-medium transition-colors text-tenue hover:text-tinta aria-selected:bg-tinta aria-selected:text-fondo"
+            class="lectura-tab"
           >
             Técnica
           </button>
@@ -91,7 +94,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
             aria-selected="false"
             tabindex="-1"
             data-modo="simple"
-            class="min-h-9 rounded-full px-4 text-[0.9375rem] font-medium transition-colors text-tenue hover:text-tinta aria-selected:bg-tinta aria-selected:text-fondo"
+            class="lectura-tab"
           >
             Simple
           </button>
@@ -134,7 +137,13 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
                   caso.data.ficha.map((campo) => (
                     <div class="border-t border-linea pt-3">
                       <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.1em] text-tenue">{campo.etiqueta}</dt>
-                      <dd class="mt-0.5">{campo.valor}</dd>
+                      {campo.etiqueta === 'Herramientas' && herramientasPorCaso[caso.id]?.length ? (
+                        <dd class="mt-2">
+                          <ListaHerramientas herramientas={herramientasPorCaso[caso.id]} />
+                        </dd>
+                      ) : (
+                        <dd class="mt-0.5">{campo.valor}</dd>
+                      )}
                     </div>
                   ))
                 }
@@ -227,6 +236,16 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
   const pestanas = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-modo]')];
   const barra = document.querySelector<HTMLElement>('.selector-lectura');
 
+  // Indicador deslizante, igual al control Días / Semanas del roadmap.
+  const tabs = document.querySelector<HTMLElement>('[data-lectura-tabs]');
+  const indicador = document.querySelector<HTMLElement>('[data-lectura-ind]');
+  function moverIndicador() {
+    const sel = pestanas.find((p) => p.getAttribute('aria-selected') === 'true');
+    if (!sel || !indicador) return;
+    indicador.style.setProperty('--x', `${sel.offsetLeft}px`);
+    indicador.style.setProperty('--w', `${sel.offsetWidth}px`);
+  }
+
   function aplicar(modo: string) {
     raiz.dataset.lectura = modo;
     for (const pestana of pestanas) {
@@ -234,6 +253,7 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
       pestana.setAttribute('aria-selected', String(activa));
       pestana.tabIndex = activa ? 0 : -1;
     }
+    moverIndicador();
   }
 
   function elegir(modo: string) {
@@ -251,6 +271,11 @@ const siguiente = destacados[(posicion + 1) % destacados.length];
   }
 
   aplicar(raiz.dataset.lectura === 'simple' ? 'simple' : 'tecnica');
+  // Sin transición en la primera ubicación; después, el indicador se desliza.
+  tabs?.classList.add('con-js');
+  document.fonts?.ready.then(moverIndicador);
+  addEventListener('resize', moverIndicador);
+  requestAnimationFrame(() => indicador?.classList.add('listo'));
 
   pestanas.forEach((pestana, i) => {
     pestana.addEventListener('click', () => elegir(pestana.dataset.modo!));
