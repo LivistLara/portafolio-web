@@ -1,6 +1,6 @@
 # livistlaradesigner.com
 
-Portafolio de **Lara Torres**, Senior Product Designer especializada en software de salud B2B.
+Portafolio de **Livist Lara**, Senior Product Designer especializada en software de salud B2B.
 Casos de estudio, forma de trabajo, laboratorio de proyectos y perfil, en español y en inglés.
 
 **Sitio:** [www.livistlaradesigner.com](https://www.livistlaradesigner.com) · **LinkedIn:** [in/livistlara](https://www.linkedin.com/in/livistlara/)
@@ -94,4 +94,4 @@ El resto del contenido (home, perfil, roadmap, laboratorios, recomendaciones) vi
 - Logos de herramientas: [Simple Icons](https://simpleicons.org) (CC0).
 - Tipografías: Inter, JetBrains Mono y Source Serif 4 (Google Fonts).
 
-© Lara Torres. El contenido de los casos de estudio, las imágenes y la marca personal no se pueden reutilizar sin permiso.
+© Livist Lara. El contenido de los casos de estudio, las imágenes y la marca personal no se pueden reutilizar sin permiso.

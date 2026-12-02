@@ -1,7 +1,7 @@
 import type { Idioma } from '../i18n';
 
 export const sitio = {
-  nombre: 'Lara Torres',
+  nombre: 'Livist Lara',
   rol: {
     es: ['Senior UX UI Designer', 'Product Designer', 'Salud B2B', 'Diseño + IA'],
     en: ['Senior UX UI Designer', 'Product Designer', 'B2B Healthcare', 'Design + AI'],

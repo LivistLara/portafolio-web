@@ -34,4 +34,4 @@ export const descripcionesSeo: Record<Idioma, Record<string, string>> = {
 };
 
 // Otros nombres con los que buscan a la autora (van en los datos estructurados, no se muestran).
-export const nombresAlternativos = ['Livist Lara'];
+export const nombresAlternativos = ['Livist Lara Torres', 'Lara Torres'];
