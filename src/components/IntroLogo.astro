@@ -1,0 +1,205 @@
+---
+// Intro de entrada (home y Sobre mí): pantalla coral, una cinta blanca entra por la izquierda, hace un rulo
+// y escribe «lara» como con pluma; el logo se mece, aparece el punto y el punto se abre como un agujero que
+// descubre la página. Sale una vez por sesión y nunca con movimiento reducido: lo decide el script del <head>
+// de Base.astro (clase `con-intro` en <html>), así no hay parpadeo de la página antes de la capa.
+---
+
+<div class="intro" aria-hidden="true" data-intro>
+  <svg viewBox="0 0 858 365">
+    <defs>
+      <mask id="intro-escritura" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1100" height="600">
+        <!-- Línea central de «lara», un trazo por golpe de pluma: l + panza de la a, palo, r + panza de la a, palo. -->
+        <path class="trazo" data-trazo d="M34.07 -4 V243.32 A87.6 87.6 0 0 0 121.66 330.92 H253.26 A87.6 87.6 0 0 1 165.66 243.32 A87.6 87.6 0 0 1 253.26 155.72 A87.6 87.6 0 0 1 340.86 243.32 A87.6 87.6 0 0 1 253.26 330.92"></path>
+        <path class="trazo" data-trazo d="M340.86 118 V368"></path>
+        <path class="trazo" data-trazo d="M445.48 368 V243.32 A87.6 87.6 0 0 1 533.08 155.72 H620.68 A87.6 87.6 0 0 0 533.08 243.32 A87.6 87.6 0 0 0 620.68 330.92 A87.6 87.6 0 0 0 708.27 243.32 A87.6 87.6 0 0 0 620.68 155.72"></path>
+        <path class="trazo" data-trazo d="M708.27 118 V368"></path>
+      </mask>
+    </defs>
+    <g data-intro-logo>
+      <!-- Cinta: entra desde fuera de pantalla, hace el rulo y cae en la «l». -->
+      <path
+        class="cinta"
+        data-cinta
+        d="M-2600 260 C-1900 320 -1400 260 -1000 110 C-750 15 -520 -50 -330 -20 C-170 5 -90 130 -160 190 C-230 245 -330 200 -310 120 C-290 40 -180 -55 -60 -65 C10 -70 34.07 -50 34.07 0"
+      ></path>
+      <!-- Letras del logo (mismos trazados que Logo.astro), reveladas por la máscara. -->
+      <g class="letras" mask="url(#intro-escritura)">
+        <path fill-rule="evenodd" d="M68.1309 243.323C68.1309 257.52 73.7708 271.136 83.8096 281.175C93.8486 291.214 107.465 296.854 121.662 296.854H144.007C135.918 280.344 131.597 262.057 131.597 243.323C131.597 211.057 144.415 180.111 167.23 157.295C190.046 134.479 220.991 121.662 253.258 121.662C271.991 121.662 290.279 125.982 306.789 134.071V121.662H374.92V364.985H306.789V352.574C290.723 360.446 272.974 364.75 254.77 364.976L253.258 364.985H121.662C89.3955 364.985 58.4498 352.167 35.6338 329.352C12.8178 306.536 0 275.59 0 243.323V0H68.1309V243.323ZM253.258 189.792C239.061 189.792 225.445 195.433 215.406 205.472C205.367 215.511 199.727 229.126 199.727 243.323C199.727 257.52 205.367 271.136 215.406 281.175C225.445 291.214 239.061 296.854 253.258 296.854C267.455 296.854 281.071 291.214 291.11 281.175C301.149 271.136 306.789 257.52 306.789 243.323C306.789 229.126 301.149 215.511 291.11 205.472C281.071 195.433 267.455 189.792 253.258 189.792Z"></path>
+        <path fill-rule="evenodd" d="M622.188 121.671C640.393 121.897 658.142 126.201 674.208 134.072V121.662H742.338V364.985H674.208V352.574C657.698 360.663 639.41 364.985 620.677 364.985C588.41 364.985 557.464 352.168 534.648 329.352C511.832 306.536 499.015 275.59 499.015 243.323C499.015 226.776 502.386 210.577 508.748 195.643C503.8 198.168 499.23 201.47 495.229 205.472C485.19 215.511 479.549 229.126 479.549 243.323V364.985H411.418V243.323C411.418 211.057 424.236 180.111 447.052 157.295C469.868 134.479 500.813 121.662 533.08 121.662H620.677L622.188 121.671ZM620.677 189.792C606.48 189.792 592.864 195.433 582.825 205.472C572.786 215.511 567.146 229.126 567.146 243.323C567.146 257.521 572.786 271.136 582.825 281.175C592.864 291.214 606.479 296.854 620.677 296.854C634.874 296.854 648.489 291.214 658.528 281.175C668.567 271.136 674.208 257.52 674.208 243.323C674.208 229.126 668.567 215.511 658.528 205.472C648.489 195.433 634.874 189.792 620.677 189.792Z"></path>
+      </g>
+      <circle class="punto" data-intro-punto cx="819.27" cy="320.26" r="38"></circle>
+    </g>
+  </svg>
+</div>
+
+<style>
+  @property --r {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .intro {
+    --x: 50%;
+    --y: 50%;
+    --r: 0px;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    place-items: center;
+    overflow: hidden;
+    background: rgb(var(--c-accent));
+    cursor: pointer;
+  }
+  /* Solo existe si el script del <head> decidió mostrarla. Plan B: si el JS no corre, se va sola a los 4.5 s. */
+  :global(html.con-intro) .intro {
+    display: grid;
+    animation: introPlanB 0.3s linear 4.5s forwards;
+  }
+  :global(html.con-intro) {
+    overflow: hidden;
+  }
+  @keyframes introPlanB {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* El punto se abre como agujero: un círculo transparente que crece desde el punto del logo. */
+  .intro.abriendo {
+    -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 0.5px));
+    mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--r), #000 calc(var(--r) + 0.5px));
+  }
+
+  .intro svg {
+    width: min(56vw, 26rem);
+    height: auto;
+    overflow: visible;
+  }
+  .cinta {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 68;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .letras {
+    fill: #fff;
+  }
+  .trazo {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 76;
+    stroke-linejoin: round;
+  }
+  .punto {
+    fill: #fff;
+    transform: scale(0);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+</style>
+
+<script>
+  const raiz = document.documentElement;
+  const intro = document.querySelector<HTMLElement>('[data-intro]');
+
+  if (intro && raiz.classList.contains('con-intro')) {
+    const logo = intro.querySelector<SVGGElement>('[data-intro-logo]')!;
+    const cinta = intro.querySelector<SVGPathElement>('[data-cinta]')!;
+    const punto = intro.querySelector<SVGCircleElement>('[data-intro-punto]')!;
+    const trazos = [...intro.querySelectorAll<SVGPathElement>('[data-trazo]')].map((el) => ({ el, largo: el.getTotalLength() }));
+
+    // Recorrido de la pluma (unidades del SVG): cinta + letras. La cinta visible es una "serpiente" de largo S.
+    const L = cinta.getTotalLength();
+    const LW = trazos.reduce((t, x) => t + x.largo, 0);
+    const S = 900;
+    const D = L + LW;
+
+    // Tiempos relativos (ms); DURACION fija cuánto dura toda la intro y escala todo en proporción.
+    const DURACION = 3000;
+    const T = { escritura: 1450, punto: 1380, puntoDur: 320, vaiven: 1600, vaivenDur: 620, agujero: 2280, agujeroDur: 620 };
+    const FIN = T.agujero + T.agujeroDur;
+    const VEL = FIN / DURACION;
+
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const prog = (ms: number, ini: number, dur: number) => clamp((ms - ini) / dur);
+    const easeInOutSine = (p: number) => -(Math.cos(Math.PI * p) - 1) / 2;
+    const easeOutBack = (p: number) => 1 + 2.9 * (p - 1) ** 3 + 1.9 * (p - 1) ** 2;
+    const easeInCubic = (p: number) => p * p * p;
+
+    cinta.style.strokeDasharray = `${S} ${L + S * 2}`;
+    for (const t of trazos) t.el.style.strokeDasharray = `${t.largo} ${t.largo}`;
+
+    let radioPunto = 0;
+    const medirPunto = () => {
+      const r = punto.getBoundingClientRect();
+      intro.style.setProperty('--x', `${r.left + r.width / 2}px`);
+      intro.style.setProperty('--y', `${r.top + r.height / 2}px`);
+      radioPunto = r.width / 2;
+    };
+
+    const render = (ms: number) => {
+      // 1. Pluma: la cinta viaja y se vuelca en las letras; cada trazo se dibuja después del anterior.
+      const s = D * easeInOutSine(prog(ms, 0, T.escritura));
+      cinta.style.strokeDashoffset = `${S - s}`;
+      let resto = clamp(s - L, 0, LW);
+      for (const t of trazos) {
+        const d = clamp(resto, 0, t.largo);
+        t.el.style.strokeDashoffset = `${t.largo - d}`;
+        resto -= d;
+      }
+
+      // 2. Punto: aparece con un rebote.
+      const pp = prog(ms, T.punto, T.puntoDur);
+      punto.style.transform = `scale(${pp === 0 ? 0 : easeOutBack(pp)})`;
+
+      // 3. Vaivén: dos idas y vueltas de ~10px que se apagan (en unidades del SVG, escaladas al ancho del logo).
+      const pv = prog(ms, T.vaiven, T.vaivenDur);
+      const escala = 858 / logo.ownerSVGElement!.getBoundingClientRect().width;
+      logo.style.transform = `translateX(${10 * escala * Math.sin(pv * Math.PI * 4) * (1 - pv)}px)`;
+
+      // 4. Agujero: nace del tamaño del punto y crece hasta cubrir la pantalla.
+      const pa = prog(ms, T.agujero, T.agujeroDur);
+      if (pa > 0) {
+        if (!intro.classList.contains('abriendo')) {
+          medirPunto();
+          intro.classList.add('abriendo');
+          punto.style.visibility = 'hidden';
+        }
+        const diag = Math.hypot(innerWidth, innerHeight);
+        intro.style.setProperty('--r', `${radioPunto + (diag - radioPunto) * easeInCubic(pa)}px`);
+      }
+    };
+
+    const alTeclear = (e: KeyboardEvent) => e.key !== 'Tab' && saltar();
+    const terminar = () => {
+      removeEventListener('keydown', alTeclear);
+      intro.remove();
+      raiz.classList.remove('con-intro');
+    };
+
+    let inicio = performance.now();
+    const paso = (ahora: number) => {
+      const ms = (ahora - inicio) * VEL;
+      render(ms);
+      if (ms < FIN) requestAnimationFrame(paso);
+      else terminar();
+    };
+    requestAnimationFrame((ahora) => {
+      inicio = ahora;
+      paso(ahora);
+    });
+
+    // Saltar: un clic o una tecla (salvo Tab) lleva directo a la apertura.
+    const saltar = () => {
+      const ahora = performance.now();
+      if ((ahora - inicio) * VEL < T.agujero) inicio = ahora - T.agujero / VEL;
+    };
+    intro.addEventListener('click', saltar);
+    addEventListener('keydown', alTeclear);
+  }
+</script>
