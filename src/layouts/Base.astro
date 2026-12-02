@@ -4,6 +4,7 @@ import Encabezado from '../components/Encabezado.astro';
 import Pie from '../components/Pie.astro';
 import VolverArriba from '../components/VolverArriba.astro';
 import Efectos from '../components/Efectos.astro';
+import IntroLogo from '../components/IntroLogo.astro';
 import { sitio } from '../data/sitio';
 import { idiomaDe, ruta, t, tieneAlterna } from '../i18n';
 import { descripcionesSeo, nombresAlternativos } from '../data/seo';
@@ -18,6 +19,8 @@ interface Props {
   indexar?: boolean;
   // Suma los datos estructurados de la persona (home y Sobre mí).
   persona?: boolean;
+  // Intro animada del logo (home y Sobre mí): una vez por sesión, nunca con movimiento reducido.
+  intro?: boolean;
 }
 
 const idioma = idiomaDe(Astro);
@@ -29,6 +32,7 @@ const {
   tipo = 'website',
   indexar = true,
   persona = false,
+  intro = false,
 } = Astro.props;
 const absoluta = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
 const canonica = absoluta(Astro.url.pathname);
@@ -110,7 +114,7 @@ const ogLocale = idioma === 'en' ? 'en_US' : 'es_AR';
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,wght@1,400&display=swap"
     />
-    <script is:inline>
+    <script is:inline define:vars={{ intro }}>
       (function () {
         var raiz = document.documentElement;
         var modo = null;
@@ -123,10 +127,20 @@ const ogLocale = idioma === 'en' ? 'en_US' : 'es_AR';
         raiz.dataset.lectura = modo === 'simple' ? 'simple' : 'tecnica';
         // Claro por defecto; el oscuro solo si la persona lo eligió.
         raiz.dataset.theme = tema === 'dark' ? 'dark' : 'light';
+        // Intro del logo: se decide acá, antes de pintar, para que la página no asome antes de la capa coral.
+        try {
+          // `?intro` en la URL la fuerza aunque ya se haya visto en la sesión (para revisarla).
+          var forzar = new URLSearchParams(location.search).has('intro');
+          if (intro && (forzar || !sessionStorage.getItem('intro-vista')) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            sessionStorage.setItem('intro-vista', '1');
+            raiz.classList.add('con-intro');
+          }
+        } catch (e) {}
       })();
     </script>
   </head>
   <body class="flex min-h-screen flex-col font-sans antialiased">
+    {intro && <IntroLogo />}
     <div class="fondo-pagina" aria-hidden="true"></div>
     <div class="brillo-mouse" aria-hidden="true"></div>
     <a

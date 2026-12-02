@@ -413,8 +413,7 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
     });
 
     // Desktop (mouse): el editor se despliega al pasar el mouse por el titular y se repliega al salir,
-    // salvo que ya se esté escribiendo. Mobile/touch: a los 3 s se despliega solo, una vez, si la persona
-    // no interactuó todavía, la pestaña está visible y el hero sigue a la vista.
+    // salvo que ya se esté escribiendo. Mobile/touch: solo se abre al tocar el titular (nunca solo).
     const conMouse = matchMedia('(hover: hover) and (pointer: fine)');
     let tCierre = 0;
     disparador.addEventListener('pointerenter', (e) => {
@@ -440,15 +439,6 @@ const tiradores = ['ai', 'ac', 'ad', 'mi', 'md', 'bi', 'bc', 'bd'];
       }, 250);
     });
 
-    let interactuo = false;
-    ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => (interactuo = true), { once: true, capture: true }));
-    setTimeout(() => {
-      if (conMouse.matches || editando || interactuo || document.visibilityState !== 'visible') return;
-      const r = edicion.getBoundingClientRect();
-      const caja = texto.getBoundingClientRect();
-      if (caja.bottom < 0 || caja.top > innerHeight) return;
-      empezar({ x: caja.left - r.left + caja.width / 2, y: caja.top - r.top + caja.height / 2 }, false);
-    }, 3000);
 
     // Si el editor se abrió solo, el primer clic en el texto lo vuelve editable y pone el cursor ahí.
     texto.addEventListener('pointerdown', (e) => {
