@@ -11,17 +11,25 @@
   if (menosMovimiento || !('IntersectionObserver' in window)) {
     revelables.forEach((el) => el.classList.add('activo'));
   } else {
+    // Las piezas de un SVG (capas de la cordillera, el sol) se revelan juntas cuando entra el SVG entero:
+    // medidas una por una, las capas de abajo quedan en el margen inferior al final de la página y,
+    // como no se puede seguir bajando, nunca llegaban a mostrarse.
+    const grupos = new Map<Element, HTMLElement[]>();
+    revelables.forEach((el) => {
+      const objetivo = el.closest('svg') ?? el;
+      grupos.set(objetivo, [...(grupos.get(objetivo) ?? []), el]);
+    });
     const observador = new IntersectionObserver(
       (entradas) => {
         for (const entrada of entradas) {
           if (!entrada.isIntersecting) continue;
-          entrada.target.classList.add('activo');
+          grupos.get(entrada.target)?.forEach((el) => el.classList.add('activo'));
           observador.unobserve(entrada.target);
         }
       },
       { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
     );
-    revelables.forEach((el) => observador.observe(el));
+    grupos.forEach((_, objetivo) => observador.observe(objetivo));
   }
 
   // Brillo radial que sigue al cursor. Solo con mouse y con movimiento permitido.
