@@ -22,6 +22,7 @@ const es = {
   'pie.titular': '¿Hablamos de tu próximo producto?',
   'pie.escribeme': 'Escríbeme',
   'pie.pestanaNueva': '(se abre en una pestaña nueva)',
+  'pie.volverArriba': 'Volver arriba',
 
   // Inicio
   'inicio.rol': 'Rol',
@@ -166,6 +167,7 @@ const en: Record<ClaveUi, string> = {
   'pie.titular': "Let's talk about your next product.",
   'pie.escribeme': 'Email me',
   'pie.pestanaNueva': '(opens in a new tab)',
+  'pie.volverArriba': 'Back to top',
 
   'inicio.rol': 'Role',
   'inicio.titularInicio': 'I design healthcare products',
