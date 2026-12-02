@@ -126,6 +126,14 @@ const papel = `M${pts.join(' L')} Z`;
       </div>
     </div>
 
+    <!-- Bordes con sombra y chevron: avisan que hay más gráfico hacia ese lado (solo con scroll lateral). -->
+    <button type="button" class="rm-borde rm-borde-izq" data-rm-borde="-1" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"></path></svg>
+    </button>
+    <button type="button" class="rm-borde rm-borde-der" data-rm-borde="1" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+    </button>
+
     <!-- Ficha (solo mouse): un único elemento reutilizado; el contenido se clona del panel de la etapa. -->
     <div class="rm-ficha" data-rm-ficha aria-hidden="true">
       <span class="crosshair crosshair-ai" aria-hidden="true"></span>
@@ -641,6 +649,132 @@ const papel = `M${pts.join(' L')} Z`;
     opacity: 1;
     transform: translateX(2px);
   }
+  /* Indicador de toque (una vez): un dedo que presiona la primera barra y una onda que se expande. */
+  :global(.rm-toque) {
+    position: absolute;
+    z-index: 6;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: -0.75rem 0 0 -0.75rem;
+    border-radius: 999px;
+    background: rgb(var(--c-text) / 0.18);
+    box-shadow: 0 0 0 1.5px rgb(var(--c-text) / 0.35);
+    pointer-events: none;
+    animation: rmDedo 1.2s var(--ease) 2 both;
+  }
+  :global(.rm-toque)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid rgb(var(--c-violet));
+    animation: rmOnda 1.2s var(--ease) 2 both;
+  }
+  @keyframes rmDedo {
+    0% {
+      opacity: 0;
+      scale: 1.4;
+    }
+    25% {
+      opacity: 1;
+      scale: 1;
+    }
+    40% {
+      scale: 0.82;
+    }
+    70% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+  @keyframes rmOnda {
+    0%,
+    35% {
+      opacity: 0;
+      scale: 1;
+    }
+    40% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      scale: 3.2;
+    }
+  }
+  .rm-barra.rm-tocada {
+    translate: 0 -2px;
+    border-color: color-mix(in oklab, var(--hue) 80%, transparent);
+  }
+  .rm-barra.rm-tocada .rm-flecha {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  /* Bordes del gráfico con scroll lateral: degradado del color del papel + chevron que late. */
+  .rm-borde {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    padding: 0;
+    border: 0;
+    color: rgb(var(--c-violet));
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s var(--ease);
+  }
+  .rm-borde-der {
+    right: 0;
+    justify-items: end;
+    background: linear-gradient(to left, var(--rm-papel) 30%, transparent);
+  }
+  /* La columna de etapas es sticky: el borde izquierdo arranca donde empieza la parte que se desliza. */
+  .rm-borde-izq {
+    left: var(--rm-col);
+    justify-items: start;
+    background: linear-gradient(to right, var(--rm-papel) 30%, transparent);
+  }
+  .rm-pista[data-mas-der] .rm-borde-der,
+  .rm-pista[data-mas-izq] .rm-borde-izq {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .rm-borde svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rm-borde-der svg {
+      animation: rmChevron 1.6s var(--ease) infinite;
+    }
+    .rm-borde-izq svg {
+      animation: rmChevron 1.6s var(--ease) infinite reverse;
+    }
+  }
+  @keyframes rmChevron {
+    0%,
+    100% {
+      translate: 0 0;
+      opacity: 0.55;
+    }
+    50% {
+      translate: 3px 0;
+      opacity: 1;
+    }
+  }
   .rm-rombo-barra {
     margin-left: 0.5rem;
     margin-right: 0.125rem;
@@ -1007,7 +1141,55 @@ const papel = `M${pts.join(' L')} Z`;
     // Entrada: cuando el gráfico entra en pantalla (una sola vez) las barras crecen.
     // Se observa el contenedor con scroll y no el gráfico: en Días el gráfico mide ~2000px de ancho y
     // en mobile nunca llegaría a mostrarse el 30% de su área.
-    const mostrar = () => chart.classList.add('visto');
+    const mostrar = () => {
+      chart.classList.add('visto');
+      demo();
+    };
+
+    // Pista de uso (una vez, solo si hay scroll lateral): cuando terminan de crecer las barras, un dedo
+    // virtual toca la primera barra para mostrar que se abre. Si la persona ya tocó o deslizó el gráfico, no aparece.
+    let tocado = false;
+    scroll.addEventListener('pointerdown', () => (tocado = true), { passive: true });
+    scroll.addEventListener('scroll', () => (tocado ||= scroll.scrollLeft > 4), { passive: true });
+    // Dedo virtual sobre el centro de la barra: la barra reacciona como si se presionara.
+    function tocar(barra: HTMLElement) {
+      const r = barra.getBoundingClientRect();
+      const base = pista.getBoundingClientRect();
+      const dedo = document.createElement('span');
+      dedo.className = 'rm-toque';
+      dedo.setAttribute('aria-hidden', 'true');
+      dedo.style.left = `${r.left - base.left + Math.min(r.width / 2, 72)}px`;
+      dedo.style.top = `${r.top - base.top + r.height / 2}px`;
+      pista.append(dedo);
+      barra.classList.add('rm-tocada');
+      dedo.addEventListener('animationend', (e) => {
+        if (e.target !== dedo) return;
+        dedo.remove();
+        barra.classList.remove('rm-tocada');
+      });
+    }
+
+    // Bordes: se muestran mientras haya gráfico oculto hacia ese lado; el chevron desliza un tramo.
+    const marcarBordes = () => {
+      const max = scroll.scrollWidth - scroll.clientWidth;
+      pista.toggleAttribute('data-mas-izq', scroll.scrollLeft > 4);
+      pista.toggleAttribute('data-mas-der', max > 4 && scroll.scrollLeft < max - 4);
+    };
+    scroll.addEventListener('scroll', marcarBordes, { passive: true });
+    addEventListener('resize', marcarBordes);
+    marcarBordes();
+    raiz.querySelectorAll<HTMLButtonElement>('[data-rm-borde]').forEach((b) =>
+      b.addEventListener('click', () =>
+        scroll.scrollBy({ left: Number(b.dataset.rmBorde) * scroll.clientWidth * 0.6, behavior: sinMovimiento.matches ? 'auto' : 'smooth' }),
+      ),
+    );
+
+    function demo() {
+      if (sinMovimiento.matches || scroll.scrollWidth <= scroll.clientWidth + 4) return;
+      setTimeout(() => {
+        if (!tocado && barras[0]) tocar(barras[0]);
+      }, 2100);
+    }
     if (!('IntersectionObserver' in window)) mostrar();
     else {
       const obs = new IntersectionObserver(
@@ -1049,6 +1231,7 @@ const papel = `M${pts.join(' L')} Z`;
       raiz.dataset.escala = valor;
       aviso.textContent = (valor === 'dias' ? aviso.dataset.avisoDias : aviso.dataset.avisoSemanas) ?? '';
       moverIndicador();
+      requestAnimationFrame(marcarBordes);
       if (valor === 'dias') centrarHoy();
       else scroll.scrollTo({ left: 0, behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
     };
