@@ -23,6 +23,7 @@ const es = {
   'pie.escribeme': 'Escríbeme',
   'pie.pestanaNueva': '(se abre en una pestaña nueva)',
   'pie.volverArriba': 'Volver arriba',
+  'pie.derechos': 'Todos los derechos reservados.',
 
   // Inicio
   'inicio.rol': 'Rol',
@@ -168,6 +169,7 @@ const en: Record<ClaveUi, string> = {
   'pie.escribeme': 'Email me',
   'pie.pestanaNueva': '(opens in a new tab)',
   'pie.volverArriba': 'Back to top',
+  'pie.derechos': 'All rights reserved.',
 
   'inicio.rol': 'Role',
   'inicio.titularInicio': 'I design healthcare products',

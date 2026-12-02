@@ -154,6 +154,7 @@ const dibujo = capas.map((capa) => {
     }
     <rect class="grano" width="100%" height="100%" filter="url(#grano-papel)" clip-path="url(#montes)"></rect>
   </svg>
+  <p class="derechos">© {new Date().getFullYear()} {sitio.nombre}. {tr('pie.derechos')}</p>
 </footer>
 
 <style>
@@ -198,6 +199,25 @@ const dibujo = capas.map((capa) => {
   }
   :global([data-theme='dark']) .pie {
     --sombra-papel: rgb(0 0 0 / 0.7);
+  }
+
+  /* Línea de derechos: franja del mismo violeta que la capa delantera, así la cordillera se funde en ella.
+     En mobile va a la izquierda y deja lugar al botón flotante de volver arriba. */
+  .derechos {
+    margin: -1px 0 0;
+    padding: 0.25rem 5rem max(1rem, env(safe-area-inset-bottom)) 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.6;
+    letter-spacing: 0.08em;
+    color: rgb(255 255 255 / 0.85);
+    background: color-mix(in oklab, rgb(var(--c-violet)) 100%, rgb(var(--c-bg)));
+  }
+  @media (min-width: 40rem) {
+    .derechos {
+      padding-inline: 5rem;
+      text-align: center;
+    }
   }
 
   .cordillera {
