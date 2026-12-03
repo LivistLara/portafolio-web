@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
 import Pendiente from '../components/Pendiente.astro';
 import ListaHerramientas from '../components/ListaHerramientas.astro';
 import { galerias } from '../data/capturas';
-import { destacados } from '../data/casos';
+import { destacados, sitiosEnVivo } from '../data/casos';
 import { herramientasPorCaso } from '../data/herramientas';
 import { descripcionesSeo } from '../data/seo';
 import { casoTieneEn, idiomaDe, ruta, rutaCaso, t } from '../i18n';
@@ -37,8 +37,33 @@ const imagen = (archivo: string) => {
   return modulo.default;
 };
 const galeria = galerias[idioma][caso.id];
-const verticales = galeria?.capturas.filter((c) => c.formato === 'vertical') ?? [];
-const horizontales = galeria?.capturas.filter((c) => c.formato !== 'vertical') ?? [];
+const sitioEnVivo = sitiosEnVivo[caso.id];
+const enGaleria = galeria?.capturas.filter((c) => !c.seccion) ?? [];
+const verticales = enGaleria.filter((c) => c.formato === 'vertical');
+const horizontales = enGaleria.filter((c) => c.formato !== 'vertical');
+
+// Imágenes dentro del relato: el HTML de la lectura técnica se corta al final de la sección indicada
+// (antes del título siguiente) y la figura va en ese hueco. El .md lo regenera el vault, por eso no se toca.
+const enRelato = galeria?.capturas.filter((c) => c.seccion) ?? [];
+const tramos: { html: string; figuras: NonNullable<typeof galeria>['capturas'] }[] = [];
+if (enRelato.length > 0) {
+  let html = caso.rendered?.html ?? '';
+  const cortes = enRelato
+    .map((captura) => {
+      const titulo = html.indexOf(`id="${captura.seccion}"`);
+      if (titulo === -1) throw new Error(`No encuentro la sección «${captura.seccion}» en el caso ${caso.id} (${idioma})`);
+      const siguiente = html.slice(titulo).search(/<h[23][\s>]/);
+      return { captura, en: siguiente === -1 ? html.length : titulo + siguiente };
+    })
+    .sort((a, b) => a.en - b.en);
+  let desde = 0;
+  for (const { captura, en } of cortes) {
+    if (en > desde) tramos.push({ html: html.slice(desde, en), figuras: [] });
+    tramos.at(-1)?.figuras.push(captura) ?? tramos.push({ html: '', figuras: [captura] });
+    desde = en;
+  }
+  tramos.push({ html: html.slice(desde), figuras: [] });
+}
 
 // Caso anterior y siguiente (en círculo): en inglés, solo entre los que ya tienen versión EN.
 const lista = destacados[idioma].filter((d) => idioma === 'es' || casoTieneEn(d.slug));
@@ -63,6 +88,18 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
         }
       </h1>
       <p class="bajada mt-8 max-w-[58ch]">{caso.data.bajada}</p>
+      {
+        sitioEnVivo && (
+          <a href={sitioEnVivo} class="boton boton-secundario mt-8 gap-1.5" target="_blank" rel="noopener noreferrer">
+            {tr('caso.sitioEnVivo')}
+            <span class="font-mono text-[0.8125rem] text-tenue">{new URL(sitioEnVivo).hostname}</span>
+            <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"></path>
+            </svg>
+            <span class="sr-only">{tr('pie.pestanaNueva')}</span>
+          </a>
+        )
+      }
       {
         galeria && (
           <Image
@@ -161,7 +198,29 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
             </div>
           </aside>
           <div class="prosa lg:order-1">
-            <Tecnica />
+            {
+              tramos.length === 0 ? (
+                <Tecnica />
+              ) : (
+                tramos.map((tramo) => (
+                  <>
+                    <Fragment set:html={tramo.html} />
+                    {tramo.figuras.map((captura) => (
+                      <figure class="figura-relato">
+                        <Image
+                          src={imagen(captura.archivo)}
+                          alt={captura.alt}
+                          widths={[640, 1024, 1344, 2016]}
+                          sizes="(min-width: 64rem) 42rem, 100vw"
+                          class="w-full rounded-[var(--radius)] border border-linea bg-tarjeta"
+                        />
+                        <figcaption class="mt-3 text-base leading-snug text-tenue">{captura.pie}</figcaption>
+                      </figure>
+                    ))}
+                  </>
+                ))
+              )
+            }
           </div>
         </div>
       </section>
@@ -182,7 +241,7 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
     </div>
 
     {
-      galeria && galeria.capturas.length > 0 && (
+      galeria && enGaleria.length > 0 && (
         <section class="contenedor mt-24" aria-labelledby="titulo-galeria">
           <h2 id="titulo-galeria" class="subtitular max-w-[24ch]">
             {galeria.titulo}
@@ -260,6 +319,11 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
 </Base>
 
 <style>
+  /* Imagen dentro del relato: más aire que un párrafo, así corta la lectura como una pausa. */
+  .prosa > .figura-relato {
+    margin-block: 2.5rem 3rem;
+  }
+
   /* La flecha empuja hacia donde lleva la tarjeta. */
   .nav-flecha {
     display: inline-block;
