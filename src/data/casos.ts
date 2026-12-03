@@ -9,6 +9,11 @@ export interface Destacado {
   metricas: { dato: string; detalle: string }[];
 }
 
+// Sitio en vivo de los casos que lo tienen: aparece como botón en la cabecera del caso.
+export const sitiosEnVivo: Record<string, string> = {
+  'web-institucional': 'https://bilog.com.ar/',
+};
+
 export const destacados: Record<Idioma, Destacado[]> = {
   es: [
     {

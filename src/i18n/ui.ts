@@ -73,6 +73,7 @@ const es = {
   // Casos
   'caso.leer': 'Leer el caso',
   'caso.volver': 'Volver a los casos',
+  'caso.sitioEnVivo': 'Ver el sitio en vivo',
   'caso.lecturaCorto': 'Lectura',
   'caso.comoLeer': 'Cómo quieres leerlo',
   'caso.tecnica': 'Técnica',
@@ -215,6 +216,7 @@ const en: Record<ClaveUi, string> = {
 
   'caso.leer': 'Read the case study',
   'caso.volver': 'Back to case studies',
+  'caso.sitioEnVivo': 'Visit the live site',
   'caso.lecturaCorto': 'Reading',
   'caso.comoLeer': 'How would you like to read it?',
   'caso.tecnica': 'Technical',
