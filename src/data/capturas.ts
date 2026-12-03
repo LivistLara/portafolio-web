@@ -8,6 +8,9 @@ export interface Captura {
   pie: string;
   // 'vertical' para pantallas angostas (tótem): se muestran de a tres.
   formato?: 'vertical';
+  // Id del título (h2/h3) de la lectura técnica tras cuya sección va la imagen, dentro del relato.
+  // Sin esto, la imagen va a la galería del final.
+  seccion?: string;
 }
 
 export interface Galeria {
@@ -24,7 +27,26 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
         alt: 'Composición del flujo de registro de bilog: en el celular, la confirmación de cuenta creada; al centro, la pantalla de inicio de sesión; a la derecha, la actualización de plan con los planes Lite y Premium.',
       },
       titulo: 'El flujo, pantalla por pantalla',
-      capturas: [],
+      capturas: [
+        {
+          archivo: 'proceso-research',
+          seccion: 'escuchar-antes-de-rediseñar',
+          alt: 'Tableros de FigJam del research en seis pasos: para el registro, sondeo y análisis técnico, guion de entrevistas, búsqueda de referentes y testeos moderados; para el check-in, relevamiento del flujo vigente y bocetos a mano.',
+          pie: 'Research en FigJam para el registro y el check-in, de la entrevista al testeo.',
+        },
+        {
+          archivo: 'decisiones-registro',
+          seccion: 'registro',
+          alt: 'Registro rediseñado en web y mobile: login con tabs de igual jerarquía entre iniciar sesión y registrarse, progress bar, verificación con código OTP que indica a qué correo llegó, carrusel de paquetes en el login y, en el celular, la vista de éxito con el usuario generado.',
+          pie: 'Registro rediseñado para web y mobile: de 8:31 a 4:02 minutos en testeo.',
+        },
+        {
+          archivo: 'decisiones-check-in',
+          seccion: 'check-in',
+          alt: 'Tres pantallas mobile del check-in: el detalle de la suscripción con la cantidad de usuarios, el total mensual y lo que incluye el plan; el formulario de pago y facturación; y la vista de éxito que confirma el plan premium.',
+          pie: 'Contratar sin sorpresas: el check-in muestra qué incluye cada plan y cuánto se paga antes de confirmar.',
+        },
+      ],
     },
     'llamador-de-pacientes': {
       portada: {
@@ -34,52 +56,34 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
       titulo: 'El prototipo, pantalla por pantalla',
       capturas: [
         {
-          archivo: 'tv-sala',
-          alt: 'Pantalla de TV de la sala de espera: a la izquierda los llamados anteriores y a la derecha el paciente que se está llamando, con el box al que tiene que ir.',
-          pie: 'Pantalla de TV de la sala de espera. Los llamados anteriores a la izquierda y, a la derecha, quién pasa y a qué box.',
+          archivo: 'proceso-research',
+          seccion: 'salir-del-escritorio-el-research',
+          alt: 'Tablero de FigJam del research del llamador en seis pasos: observación en clínica, benchmarking, entrevistas y diagrama de afinidad, flowchart actual y MVP, card sorting y flowcharts finales de configuración.',
+          pie: 'Salir del escritorio: el research del llamador en FigJam, de la sala de espera al MVP.',
         },
         {
-          archivo: 'totem-dni',
-          alt: 'Tótem con un teclado numérico para ingresar el DNI.',
-          pie: 'Tótem, paso 1. El paciente se identifica con su DNI.',
-          formato: 'vertical',
+          archivo: 'mapa-ecosistema',
+          seccion: 'salir-del-escritorio-el-research',
+          alt: 'Mapa de una sucursal con tres sectores: el paciente se identifica en el tótem y elige un servicio, cada puesto atiende uno o más servicios, cada sector tiene su TV de llamado y las derivaciones pasan al paciente de un sector a otro sin volver a recepción.',
+          pie: 'El ecosistema de una sucursal: entrada, control y salida, o cómo se mueve un paciente entre tótem, puestos y pantallas.',
         },
         {
-          archivo: 'totem-servicios',
-          alt: 'Tótem que saluda al paciente por su nombre y le ofrece dos servicios: turno programado y consultas.',
-          pie: 'Paso 2. El tótem lo saluda por su nombre y le pregunta a qué viene.',
-          formato: 'vertical',
+          archivo: 'esquema-mvp',
+          seccion: 'estrategia-de-producto',
+          alt: 'Esquema de MVP sobre el mapa de navegación de Bilog: el llamador como sección nueva del menú principal, conectado con Atención en la Agenda, con reportes en V2 y con una configuración propia de puestos, categorías y dispositivos con preview de tótem y TV.',
+          pie: 'Dónde vive el llamador: una sección nueva conectada con Agenda, usuarios, horarios y reportes, priorizada en dos versiones.',
         },
         {
-          archivo: 'totem-confirmacion',
-          alt: 'Tótem con la confirmación: el sector al que dirigirse, el turno y la espera estimada.',
-          pie: 'Paso 3. Confirmación con el sector al que tiene que dirigirse.',
-          formato: 'vertical',
+          archivo: 'decisiones-configuracion',
+          seccion: 'configuración',
+          alt: 'Configuración del llamador dentro de Bilog: la tabla de dispositivos con tótems y pantallas de TV por sucursal, cada uno con su link de acceso, y el ticket del tótem que indica dirigirse a Recepción y avisa que van a llamar al paciente por su nombre.',
+          pie: 'Un módulo nativo, configurable: sectores, servicios, puestos y dispositivos dentro de Bilog, sin segundo sistema.',
         },
         {
-          archivo: 'operador',
-          alt: 'Vista del operador con el turno actual y sus acciones a la izquierda, y la tabla de pacientes en espera a la derecha.',
-          pie: 'Vista del operador. El turno actual a la izquierda y la cola de espera por servicio a la derecha.',
-        },
-        {
-          archivo: 'agenda-profesional',
-          alt: 'Agenda del profesional con el presentismo de cada paciente y un botón para llamarlo.',
-          pie: 'Vista del profesional dentro de la Agenda: ve quién espera y llama desde la misma fila.',
-        },
-        {
-          archivo: 'configuracion-inicial',
-          alt: 'Ventana de bienvenida que explica los sectores, servicios y puestos que ya vienen cargados.',
-          pie: 'Configuración inicial prearmada, explicada la primera vez que se entra.',
-        },
-        {
-          archivo: 'configuracion-puestos',
-          alt: 'Tabla de puestos con el sector de cada uno, los servicios que atiende, su asignación y su estado.',
-          pie: 'Puestos. Cada lugar de atención pertenece a un sector y atiende uno o más servicios.',
-        },
-        {
-          archivo: 'configuracion-dispositivos',
-          alt: 'Tabla de dispositivos con un tótem y dos pantallas de TV, cada uno con su link de acceso.',
-          pie: 'Dispositivos. Cada tótem y cada TV es un link que se abre en cualquier navegador.',
+          archivo: 'decisiones-operacion',
+          seccion: 'operación-diaria',
+          alt: 'Vista del puesto del llamador: a la izquierda, la tarjeta del paciente en atención con su DNI, el turno del día y las acciones Derivar, Rellamar, No atendido y Finalizar; a la derecha, la cola de pacientes con hora de llegada y un contador de espera que se tiñe al superar el límite.',
+          pie: 'Llamar sin cambiar de pantalla: la vista del puesto reúne paciente, turno y acciones en un solo lugar.',
         },
       ],
     },
@@ -88,8 +92,21 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
         archivo: 'portada',
         alt: 'Composición del nuevo esquema de planes de bilog: el modal de contratación con el Plan Lite recomendado frente al Premium, y en el celular, el aviso de actualizar plan al entrar a Movimientos.',
       },
-      titulo: 'El esquema, pantalla por pantalla',
-      capturas: [],
+      titulo: 'El proceso, paso a paso',
+      capturas: [
+        {
+          archivo: 'user-personas',
+          seccion: 'diseñar-a-partir-de-cómo-trabaja-cada-usuario',
+          alt: 'Tres user personas, una por plan: Laura Martínez, odontóloga con consultorio propio (Free, 1 sucursal, 80 pacientes por mes); Carlos Mendoza, director de una clínica en expansión (Intermedio, 2 sucursales, 320 pacientes); y Ricardo López, CEO de una red de clínicas (Premium, 8 sucursales, 1.850 pacientes).',
+          pie: 'Nuestros usuarios no son todos iguales: tres perfiles reales, de un consultorio propio a una red de sedes. Solo cubríamos bien los extremos.',
+        },
+        {
+          archivo: 'proceso-figma',
+          seccion: 'mi-ejecución-en-mobile',
+          alt: 'Archivo de Figma del proyecto en cuatro etapas numeradas: 1, freemium por módulo (agenda, pacientes, configuración); 2, intermedio, con tablas de alcance módulo a módulo; 3, menú y my account; y 4, la versión final del flujo de contratación, lista para desarrollo.',
+          pie: 'Del relevamiento a la versión final: exploré cada módulo por plan antes de converger en un solo flujo de contratación.',
+        },
+      ],
     },
     'web-institucional': {
       portada: {
@@ -99,34 +116,10 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
       titulo: 'El sitio en producción',
       capturas: [
         {
-          archivo: 'home',
-          alt: 'Home de la web de Bilog: titular, agenda de ejemplo y una franja con las cifras de la empresa.',
-          pie: 'Home. El titular, una agenda de ejemplo y las cifras de la empresa en la primera pantalla.',
-        },
-        {
-          archivo: 'home-soluciones',
-          alt: 'Sección de la home con tres tarjetas: consultorios, clínicas y obras sociales.',
-          pie: 'Home. Soluciones por perfil, la puerta de entrada a cada audiencia.',
-        },
-        {
-          archivo: 'consultorios',
-          alt: 'Página de solución para consultorios odontológicos.',
-          pie: 'Solución para consultorios.',
-        },
-        {
-          archivo: 'universidades',
-          alt: 'Página de solución para universidades, con un titular sobre enseñar gestión a los alumnos.',
-          pie: 'Solución para universidades: los mismos organismos, con otra voz.',
-        },
-        {
-          archivo: 'planes',
-          alt: 'Página de planes con tres columnas: Freemium, Lite y Premium.',
-          pie: 'Planes.',
-        },
-        {
-          archivo: 'recursos',
-          alt: 'Sección de recursos con un buscador y la lista de artículos.',
-          pie: 'Recursos, con los artículos propios.',
+          archivo: 'styleguide',
+          seccion: 'de-la-propuesta-al-sistema-tokens-ui-library-y-styleguide',
+          alt: 'Styleguide de la web de Bilog, versión 4.7.0 en modo claro: tokens de color de marca, neutros, modo oscuro y señales; escala tipográfica en Nunito Sans; elevación, espaciado y radios; botones en todos sus estados y tamaños; cinco niveles de vidrio en claro y oscuro; inputs, chips, tabs, alertas, cards y el wordmark.',
+          pie: 'El styleguide del sitio, la fuente de verdad visual: tokens, tipografía, elevación, vidrio y componentes, cada uno con sus estados.',
         },
       ],
     },
@@ -138,7 +131,26 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
         alt: 'Composition of the bilog sign-up flow: on the phone, the account-created confirmation; in the center, the sign-in screen; on the right, the plan update with the Lite and Premium plans.',
       },
       titulo: 'The flow, screen by screen',
-      capturas: [],
+      capturas: [
+        {
+          archivo: 'proceso-research',
+          seccion: 'listening-before-redesigning',
+          alt: 'FigJam research boards in six steps: for sign-up, survey and technical analysis, interview script, reference search and moderated tests; for check-in, a review of the current flow and hand sketches.',
+          pie: 'Research in FigJam for sign-up and check-in, from interview to testing.',
+        },
+        {
+          archivo: 'decisiones-registro',
+          seccion: 'sign-up',
+          alt: 'Sign-up redesigned for web and mobile: sign-in with equal-weight tabs for signing in and signing up, a progress bar, OTP verification that shows which email the code went to, a package carousel on the sign-in screen and, on the phone, the success view with the generated username.',
+          pie: 'Sign-up redesigned for web and mobile: from 8:31 to 4:02 minutes in testing.',
+        },
+        {
+          archivo: 'decisiones-check-in',
+          seccion: 'check-in',
+          alt: 'Three mobile check-in screens: the subscription details with the number of users, the monthly total and what the plan includes; the payment and billing form; and the success view confirming the premium plan.',
+          pie: 'Subscribing without surprises: check-in shows what each plan includes and how much you pay before confirming.',
+        },
+      ],
     },
     'llamador-de-pacientes': {
       portada: {
@@ -148,52 +160,34 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
       titulo: 'The prototype, screen by screen',
       capturas: [
         {
-          archivo: 'tv-sala',
-          alt: 'Waiting-room TV screen: previous calls on the left and the patient currently being called on the right, with the room they need to go to.',
-          pie: 'Waiting-room TV screen. Previous calls on the left and, on the right, who goes in and to which room.',
+          archivo: 'proceso-research',
+          seccion: 'leaving-the-desk-the-research',
+          alt: 'FigJam board of the patient caller research in six steps: clinic observation, benchmarking, interviews and affinity diagram, current flowchart and MVP, card sorting, and final setup flowcharts.',
+          pie: 'Leaving the desk: the patient caller research in FigJam, from the waiting room to the MVP.',
         },
         {
-          archivo: 'totem-dni',
-          alt: 'Kiosk with a numeric keypad to enter the national ID number.',
-          pie: 'Kiosk, step 1. The patient identifies themselves with their ID number.',
-          formato: 'vertical',
+          archivo: 'mapa-ecosistema',
+          seccion: 'leaving-the-desk-the-research',
+          alt: 'Map of a branch with three sectors: the patient checks in at the kiosk and picks a service, each station handles one or more services, each sector has its own call TV, and referrals move the patient between sectors without going back to reception.',
+          pie: "A branch's ecosystem: input, control and output, or how a patient moves between kiosk, stations and screens.",
         },
         {
-          archivo: 'totem-servicios',
-          alt: 'Kiosk that greets the patient by name and offers two services: scheduled appointment and walk-in visits.',
-          pie: 'Step 2. The kiosk greets them by name and asks what they are here for.',
-          formato: 'vertical',
+          archivo: 'esquema-mvp',
+          seccion: 'product-strategy',
+          alt: "MVP scheme over Bilog's navigation map: the patient caller as a new main-menu section, connected to Care in the Schedule, with reports in V2 and its own setup for stations, categories and devices with kiosk and TV preview.",
+          pie: 'Where the patient caller lives: a new section connected to the Schedule, users, hours and reports, prioritized in two versions.',
         },
         {
-          archivo: 'totem-confirmacion',
-          alt: 'Kiosk with the confirmation: the area to go to, the appointment and the estimated wait.',
-          pie: 'Step 3. Confirmation with the area they need to go to.',
-          formato: 'vertical',
+          archivo: 'decisiones-configuracion',
+          seccion: 'setup',
+          alt: 'The patient caller setup inside Bilog: the device table with kiosks and TV screens per branch, each with its access link, and the kiosk ticket telling the patient to go to Reception and that they will be called by name.',
+          pie: 'A native, configurable module: sectors, services, stations and devices inside Bilog, with no second system.',
         },
         {
-          archivo: 'operador',
-          alt: 'Operator view with the current appointment and its actions on the left, and the table of waiting patients on the right.',
-          pie: 'Operator view. The current appointment on the left and the waiting queue by service on the right.',
-        },
-        {
-          archivo: 'agenda-profesional',
-          alt: "Practitioner's schedule with each patient's check-in status and a button to call them.",
-          pie: 'Practitioner view inside the Schedule: they see who is waiting and call from the same row.',
-        },
-        {
-          archivo: 'configuracion-inicial',
-          alt: 'Welcome window explaining the areas, services and stations that come preloaded.',
-          pie: 'Preconfigured initial setup, explained the first time someone enters.',
-        },
-        {
-          archivo: 'configuracion-puestos',
-          alt: 'Table of stations with the area of each one, the services it handles, its assignment and its status.',
-          pie: 'Stations. Each service point belongs to an area and handles one or more services.',
-        },
-        {
-          archivo: 'configuracion-dispositivos',
-          alt: 'Table of devices with one kiosk and two TV screens, each with its access link.',
-          pie: 'Devices. Each kiosk and each TV is a link that opens in any browser.',
+          archivo: 'decisiones-operacion',
+          seccion: 'daily-operation',
+          alt: "The station view of the patient caller: on the left, the card of the patient being seen with their ID, today's appointment and the Refer, Call again, No-show and Finish actions; on the right, the patient queue with arrival time and a wait counter that changes color past the limit.",
+          pie: 'Calling without switching screens: the station view brings patient, appointment and actions together in one place.',
         },
       ],
     },
@@ -202,8 +196,21 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
         archivo: 'portada',
         alt: "Composition of bilog's new plan scheme: the subscription modal with the recommended Lite plan next to Premium, and on the phone, the upgrade prompt shown when opening Transactions.",
       },
-      titulo: 'The scheme, screen by screen',
-      capturas: [],
+      titulo: 'The process, step by step',
+      capturas: [
+        {
+          archivo: 'user-personas',
+          seccion: 'designing-from-how-each-user-works',
+          alt: 'Three user personas, one per plan: Laura Martínez, a dentist with her own practice (Free, 1 location, 80 patients a month); Carlos Mendoza, director of a growing clinic (Intermediate, 2 locations, 320 patients); and Ricardo López, CEO of a clinic network (Premium, 8 locations, 1,850 patients).',
+          pie: 'Our users are not all the same: three real profiles, from a single practice to a multi-site network. We only served the extremes well.',
+        },
+        {
+          archivo: 'proceso-figma',
+          seccion: 'my-mobile-execution',
+          alt: 'The project Figma file in four numbered stages: 1, freemium by module (schedule, patients, settings); 2, intermediate, with module-by-module scope tables; 3, menu and my account; and 4, the final version of the subscription flow, ready for development.',
+          pie: 'From discovery to the final version: I explored each module by plan before converging on a single subscription flow.',
+        },
+      ],
     },
     'web-institucional': {
       portada: {
@@ -213,34 +220,10 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
       titulo: 'The site in production',
       capturas: [
         {
-          archivo: 'home',
-          alt: "Home of Bilog's website: headline, sample schedule and a strip with the company's figures.",
-          pie: "Home. The headline, a sample schedule and the company's figures on the first screen.",
-        },
-        {
-          archivo: 'home-soluciones',
-          alt: 'Home section with three cards: practices, clinics and health insurers.',
-          pie: 'Home. Solutions by profile, the entry point for each audience.',
-        },
-        {
-          archivo: 'consultorios',
-          alt: 'Solution page for dental practices.',
-          pie: 'Solution for practices.',
-        },
-        {
-          archivo: 'universidades',
-          alt: 'Solution page for universities, with a headline about teaching management to students.',
-          pie: 'Solution for universities: the same organizations, with a different voice.',
-        },
-        {
-          archivo: 'planes',
-          alt: 'Pricing page with three columns: Freemium, Lite and Premium.',
-          pie: 'Plans.',
-        },
-        {
-          archivo: 'recursos',
-          alt: 'Resources section with a search bar and the list of articles.',
-          pie: 'Resources, with our own articles.',
+          archivo: 'styleguide',
+          seccion: 'from-proposal-to-system-tokens-ui-library-and-styleguide',
+          alt: 'Bilog website styleguide, version 4.7.0 in light mode: brand, neutral, dark-mode and signal color tokens; the Nunito Sans type scale; elevation, spacing and radii; buttons in every state and size; five glass tiers in light and dark; inputs, chips, tabs, alerts, cards and the wordmark.',
+          pie: "The site's styleguide, its visual source of truth: tokens, type, elevation, glass and components, each with its states.",
         },
       ],
     },
