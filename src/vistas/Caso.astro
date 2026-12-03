@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Pendiente from '../components/Pendiente.astro';
@@ -63,6 +63,13 @@ if (enRelato.length > 0) {
     desde = en;
   }
   tramos.push({ html: html.slice(desde), figuras: [] });
+}
+
+// Versión grande de cada imagen del relato, para el visor con zoom (webp, hasta 2400 px de ancho).
+const ampliadas = new Map<string, string>();
+for (const captura of enRelato) {
+  const src = imagen(captura.archivo);
+  ampliadas.set(captura.archivo, (await getImage({ src, width: Math.min(src.width, 2400), format: 'webp' })).src);
 }
 
 // Caso anterior y siguiente (en círculo): en inglés, solo entre los que ya tienen versión EN.
@@ -207,13 +214,30 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
                     <Fragment set:html={tramo.html} />
                     {tramo.figuras.map((captura) => (
                       <figure class="figura-relato">
-                        <Image
-                          src={imagen(captura.archivo)}
-                          alt={captura.alt}
-                          widths={[640, 1024, 1344, 2016]}
-                          sizes="(min-width: 64rem) 42rem, 100vw"
-                          class="w-full rounded-[var(--radius)] border border-linea bg-tarjeta"
-                        />
+                        <div class="figura-marco">
+                          <Image
+                            src={imagen(captura.archivo)}
+                            alt={captura.alt}
+                            widths={[640, 1024, 1344, 2016]}
+                            sizes="(min-width: 64rem) 42rem, 100vw"
+                            class="w-full rounded-[var(--radius)] border border-linea bg-tarjeta"
+                            data-zoom-img
+                          />
+                          <button
+                            type="button"
+                            class="figura-zoom"
+                            aria-label={tr('visor.ampliar')}
+                            aria-haspopup="dialog"
+                            data-zoom={ampliadas.get(captura.archivo)}
+                            data-alt={captura.alt}
+                            data-pie={captura.pie}
+                          >
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <circle cx="7" cy="7" r="4.5"></circle>
+                              <path d="m10.5 10.5 3.5 3.5M5 7h4M7 5v4"></path>
+                            </svg>
+                          </button>
+                        </div>
                         <figcaption class="mt-3 text-base leading-snug text-tenue">{captura.pie}</figcaption>
                       </figure>
                     ))}
@@ -282,6 +306,31 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
   </article>
 
   {
+    enRelato.length > 0 && (
+      <dialog class="visor" aria-labelledby="visor-pie" data-visor>
+        <div class="visor-barra">
+          <p id="visor-pie" class="visor-pie" data-visor-pie></p>
+          <button type="button" class="visor-boton" aria-pressed="false" aria-label={tr('visor.acercar')} data-visor-zoom data-acercar={tr('visor.acercar')} data-alejar={tr('visor.alejar')}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5"></circle>
+              <path d="m10.5 10.5 3.5 3.5M5 7h4"></path>
+              <path class="visor-mas" d="M7 5v4"></path>
+            </svg>
+          </button>
+          <button type="button" class="visor-boton" aria-label={tr('visor.cerrar')} data-visor-cerrar>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 4 8 8M12 4l-8 8"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="visor-lienzo" data-visor-lienzo>
+          <img alt="" data-visor-img />
+        </div>
+      </dialog>
+    )
+  }
+
+  {
     siguiente && (
       <nav class="contenedor mt-24 grid gap-4 md:grid-cols-2" aria-label={tr('caso.navegacion')}>
         {[
@@ -322,6 +371,142 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
   /* Imagen dentro del relato: más aire que un párrafo, así corta la lectura como una pausa. */
   .prosa > .figura-relato {
     margin-block: 2.5rem 3rem;
+  }
+
+  /* Lupa sobre cada imagen del relato: abre el visor. La imagen también lo abre al hacer clic. */
+  .figura-marco {
+    position: relative;
+  }
+  .figura-marco img {
+    cursor: zoom-in;
+  }
+  .figura-zoom {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 999px;
+    color: rgb(var(--c-text));
+    background: rgb(var(--c-card) / 0.85);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 24px -12px rgb(40 20 90 / 0.55);
+    cursor: pointer;
+    transition:
+      scale 0.3s var(--ease-spring),
+      color 0.2s var(--ease);
+  }
+  .figura-zoom:hover,
+  .figura-marco:hover .figura-zoom {
+    color: rgb(var(--c-violet));
+    scale: 1.08;
+  }
+  .figura-zoom:focus-visible,
+  .visor-boton:focus-visible {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 3px;
+  }
+  .figura-zoom svg,
+  .visor-boton svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  /* Visor: pantalla completa, la imagen al ancho de la pantalla y, ampliada, al doble con desplazamiento libre. */
+  .visor {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    background: rgb(16 10 34);
+  }
+  .visor[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .visor::backdrop {
+    background: transparent;
+  }
+  :global(html:has(dialog[data-visor][open])) {
+    overflow: hidden;
+  }
+  .visor-barra {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.75rem 1.25rem;
+  }
+  .visor-pie {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .visor-boton {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: rgb(255 255 255 / 0.1);
+    cursor: pointer;
+    transition: background 0.2s var(--ease);
+  }
+  .visor-boton:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .visor-boton[aria-pressed='true'] .visor-mas {
+    display: none;
+  }
+  .visor-lienzo {
+    position: relative;
+    display: grid;
+    align-content: safe center;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
+  }
+  .visor-lienzo img {
+    display: block;
+    width: 100%;
+    max-width: 80rem;
+    height: auto;
+    margin-inline: auto;
+    border-radius: 0.5rem;
+    cursor: zoom-in;
+  }
+  .visor.ampliado .visor-lienzo img {
+    max-width: none;
+    cursor: zoom-out;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .visor[open] {
+      animation: visorEntra 0.25s var(--ease);
+    }
+  }
+  @keyframes visorEntra {
+    from {
+      opacity: 0;
+    }
   }
 
   /* La flecha empuja hacia donde lleva la tarjeta. */
@@ -400,4 +585,61 @@ const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.
       elegir(otra.dataset.modo!);
     });
   });
+
+  // Visor de imágenes del relato: la lupa (o un clic en la imagen) lo abre; clic en la imagen o el botón
+  // acercan al doble manteniendo el punto bajo el cursor; Esc o la X cierran y el foco vuelve a la lupa.
+  const visor = document.querySelector<HTMLDialogElement>('[data-visor]');
+  if (visor) {
+    const img = visor.querySelector<HTMLImageElement>('[data-visor-img]')!;
+    const pie = visor.querySelector<HTMLElement>('[data-visor-pie]')!;
+    const lienzo = visor.querySelector<HTMLElement>('[data-visor-lienzo]')!;
+    const botonZoom = visor.querySelector<HTMLButtonElement>('[data-visor-zoom]')!;
+    let ancho = 0;
+
+    const ampliar = (si: boolean, x?: number, y?: number) => {
+      const antes = img.getBoundingClientRect();
+      const caja = lienzo.getBoundingClientRect();
+      const cx = x ?? caja.left + caja.width / 2;
+      const cy = y ?? caja.top + caja.height / 2;
+      const px = (cx - antes.left) / antes.width;
+      const py = (cy - antes.top) / antes.height;
+      if (si) ancho = antes.width;
+      visor.classList.toggle('ampliado', si);
+      // Al menos el doble; si la imagen es apaisada en un celular, hasta llenar el alto (máx. 4×).
+      // Nunca mucho más allá de su resolución real, que se vería borrosa.
+      const factor = Math.max(2, Math.min(4, caja.height / antes.height));
+      img.style.width = si ? `${Math.min(ancho * factor, Math.max(img.naturalWidth, ancho * 1.5))}px` : '';
+      botonZoom.setAttribute('aria-pressed', String(si));
+      botonZoom.setAttribute('aria-label', (si ? botonZoom.dataset.alejar : botonZoom.dataset.acercar) ?? '');
+      lienzo.scrollLeft = img.offsetLeft + px * img.offsetWidth - (cx - caja.left);
+      lienzo.scrollTop = img.offsetTop + py * img.offsetHeight - (cy - caja.top);
+    };
+
+    let disparador: HTMLButtonElement | null = null;
+    for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-zoom]')) {
+      boton.addEventListener('click', () => {
+        disparador = boton;
+        img.src = boton.dataset.zoom ?? '';
+        img.alt = boton.dataset.alt ?? '';
+        pie.textContent = boton.dataset.pie ?? '';
+        visor.classList.remove('ampliado');
+        img.style.width = '';
+        botonZoom.setAttribute('aria-pressed', 'false');
+        botonZoom.setAttribute('aria-label', botonZoom.dataset.acercar ?? '');
+        visor.showModal();
+        lienzo.scrollTo(0, 0);
+      });
+      boton.parentElement?.querySelector('[data-zoom-img]')?.addEventListener('click', () => boton.click());
+    }
+
+    img.addEventListener('click', (e) => ampliar(!visor.classList.contains('ampliado'), e.clientX, e.clientY));
+    botonZoom.addEventListener('click', () => ampliar(!visor.classList.contains('ampliado')));
+    visor.querySelector('[data-visor-cerrar]')!.addEventListener('click', () => visor.close());
+    // Clic en el fondo oscuro (fuera de la imagen y de la barra) también cierra.
+    lienzo.addEventListener('click', (e) => e.target === lienzo && visor.close());
+    visor.addEventListener('close', () => {
+      img.removeAttribute('src');
+      disparador?.focus();
+    });
+  }
 </script>
