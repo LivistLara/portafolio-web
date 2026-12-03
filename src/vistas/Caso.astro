@@ -29,20 +29,23 @@ const { Content: Simple } = await render(lecturaSimple);
 const [afirmacion, ...resto] = caso.data.titulo.split(': ');
 const desarrollo = resto.join(': ');
 
-const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/casos/**/*.png', { eager: true });
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/casos/**/*.{png,jpg}', { eager: true });
 const imagen = (archivo: string) => {
-  const modulo = archivos[`../assets/casos/${caso.id}/${archivo}.png`];
-  if (!modulo) throw new Error(`Falta la imagen src/assets/casos/${caso.id}/${archivo}.png`);
+  const base = `../assets/casos/${caso.id}/${archivo}`;
+  const modulo = archivos[`${base}.png`] ?? archivos[`${base}.jpg`];
+  if (!modulo) throw new Error(`Falta la imagen src/assets/casos/${caso.id}/${archivo}.png (o .jpg)`);
   return modulo.default;
 };
 const galeria = galerias[idioma][caso.id];
 const verticales = galeria?.capturas.filter((c) => c.formato === 'vertical') ?? [];
 const horizontales = galeria?.capturas.filter((c) => c.formato !== 'vertical') ?? [];
 
-// Siguiente caso: en inglés, solo entre los que ya tienen versión EN.
+// Caso anterior y siguiente (en círculo): en inglés, solo entre los que ya tienen versión EN.
 const lista = destacados[idioma].filter((d) => idioma === 'es' || casoTieneEn(d.slug));
 const posicion = lista.findIndex((d) => d.slug === caso.id);
 const siguiente = lista.length > 1 ? lista[(posicion + 1) % lista.length] : undefined;
+// Con solo dos casos, anterior y siguiente serían el mismo: se muestra una sola tarjeta.
+const anterior = lista.length > 2 ? lista[(posicion - 1 + lista.length) % lista.length] : undefined;
 ---
 
 <Base titulo={afirmacion} descripcion={descripcionesSeo[idioma][caso.id] ?? caso.data.bajada} imagen={`/og/${caso.id}-${idioma}.png`} tipo="article">
@@ -179,7 +182,7 @@ const siguiente = lista.length > 1 ? lista[(posicion + 1) % lista.length] : unde
     </div>
 
     {
-      galeria && (
+      galeria && galeria.capturas.length > 0 && (
         <section class="contenedor mt-24" aria-labelledby="titulo-galeria">
           <h2 id="titulo-galeria" class="subtitular max-w-[24ch]">
             {galeria.titulo}
@@ -221,26 +224,61 @@ const siguiente = lista.length > 1 ? lista[(posicion + 1) % lista.length] : unde
 
   {
     siguiente && (
-      <nav class="contenedor mt-24" aria-label={tr('caso.siguiente')}>
-        <a
-          href={rutaCaso(idioma, siguiente.slug)}
-          class="tarjeta-estructural group block p-6 sm:p-10"
-        >
-          <span class="crosshair crosshair-ai" aria-hidden="true"></span>
-          <span class="crosshair crosshair-ad" aria-hidden="true"></span>
-          <span class="crosshair crosshair-bi" aria-hidden="true"></span>
-          <span class="crosshair crosshair-bd" aria-hidden="true"></span>
-          <span class="etiqueta-tecnica">{tr('caso.siguiente')}</span>
-          <span
-            class="mt-5 block max-w-[26ch] text-[clamp(1.75rem,3.6vw,2.5rem)] font-medium leading-[1.04] tracking-[-0.045em]"
-          >
-            {siguiente.gancho}
-          </span>
-        </a>
+      <nav class="contenedor mt-24 grid gap-4 md:grid-cols-2" aria-label={tr('caso.navegacion')}>
+        {[
+          anterior && { caso: anterior, rel: 'prev', etiqueta: tr('caso.anterior') },
+          { caso: siguiente, rel: 'next', etiqueta: tr('caso.siguiente') },
+        ]
+          .filter((x) => !!x)
+          .map(({ caso: destino, rel, etiqueta }) => (
+            <a
+              href={rutaCaso(idioma, destino.slug)}
+              rel={rel}
+              class:list={[
+                'tarjeta-estructural group flex flex-col items-start p-6 sm:p-10',
+                rel === 'next' ? 'max-md:order-first md:items-end md:text-right' : '',
+                !anterior && 'md:col-span-2',
+              ]}
+            >
+              <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+              <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+              <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+              <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+              <span class="etiqueta-tecnica">
+                {rel === 'prev' && <span class="nav-flecha nav-flecha-prev" aria-hidden="true">←</span>}
+                {etiqueta}
+                {rel === 'next' && <span class="nav-flecha nav-flecha-next" aria-hidden="true">→</span>}
+              </span>
+              <span class="mt-5 block max-w-[26ch] text-[clamp(1.5rem,2.8vw,2.25rem)] font-medium leading-[1.04] tracking-[-0.045em]">
+                {destino.gancho}
+              </span>
+            </a>
+          ))}
       </nav>
     )
   }
 </Base>
+
+<style>
+  /* La flecha empuja hacia donde lleva la tarjeta. */
+  .nav-flecha {
+    display: inline-block;
+    transition: translate 0.3s var(--ease-spring);
+  }
+  a:hover .nav-flecha-prev,
+  a:focus-visible .nav-flecha-prev {
+    translate: -3px 0;
+  }
+  a:hover .nav-flecha-next,
+  a:focus-visible .nav-flecha-next {
+    translate: 3px 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-flecha {
+      transition: none;
+    }
+  }
+</style>
 
 <script>
   const raiz = document.documentElement;

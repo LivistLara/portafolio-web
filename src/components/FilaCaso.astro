@@ -14,9 +14,10 @@ interface Props {
 const { caso, variante } = Astro.props;
 const idioma = idiomaDe(Astro);
 
-const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/casos/**/*.png', { eager: true });
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/casos/**/*.{png,jpg}', { eager: true });
 const portada = galerias[idioma][caso.slug]?.portada;
-const imagenPortada = portada ? archivos[`../assets/casos/${caso.slug}/${portada.archivo}.png`]?.default : undefined;
+const basePortada = portada && `../assets/casos/${caso.slug}/${portada.archivo}`;
+const imagenPortada = basePortada ? (archivos[`${basePortada}.png`] ?? archivos[`${basePortada}.jpg`])?.default : undefined;
 
 // El <li> es el item de la grilla: ahí va la ubicación.
 const ubicacion = {

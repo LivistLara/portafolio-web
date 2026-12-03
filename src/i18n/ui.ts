@@ -84,6 +84,8 @@ const es = {
   'caso.ficha': 'Ficha del caso',
   'caso.falta': 'Falta en este caso',
   'caso.siguiente': 'Siguiente caso',
+  'caso.anterior': 'Caso anterior',
+  'caso.navegacion': 'Otros casos',
 
   // Multitud del hero
   'multitud.titulo': 'Lo que se dicen',
@@ -224,6 +226,8 @@ const en: Record<ClaveUi, string> = {
   'caso.ficha': 'Case details',
   'caso.falta': 'Missing from this case',
   'caso.siguiente': 'Next case',
+  'caso.anterior': 'Previous case',
+  'caso.navegacion': 'More cases',
 
   'multitud.titulo': 'What they say to each other',
 

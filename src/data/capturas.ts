@@ -1,4 +1,4 @@
-// Imágenes de cada caso. Los archivos viven en src/assets/casos/<slug>/<archivo>.png
+// Imágenes de cada caso. Los archivos viven en src/assets/casos/<slug>/<archivo>.png (o .jpg)
 // y se regeneran con scripts/capturar.mjs (ver scripts/tomas/).
 import type { Idioma } from '../i18n';
 
@@ -18,13 +18,26 @@ export interface Galeria {
 
 export const galerias: Record<Idioma, Record<string, Galeria>> = {
   es: {
+    'registro-y-check-in': {
+      portada: {
+        archivo: 'portada',
+        alt: 'Composición del flujo de registro de bilog: en el celular, la confirmación de cuenta creada; al centro, la pantalla de inicio de sesión; a la derecha, la actualización de plan con los planes Lite y Premium.',
+      },
+      titulo: 'El flujo, pantalla por pantalla',
+      capturas: [],
+    },
     'llamador-de-pacientes': {
       portada: {
-        archivo: 'tv-sala',
-        alt: 'Pantalla de TV de la sala de espera: a la izquierda los llamados anteriores y a la derecha el paciente que se está llamando, con el box al que tiene que ir.',
+        archivo: 'portada',
+        alt: 'Composición del llamador de pacientes: la configuración de un dispositivo con temas claro, oscuro y de marca; el ticket del tótem que indica dirigirse a Recepción; y la pantalla de TV llamando a una paciente al Box 2.',
       },
       titulo: 'El prototipo, pantalla por pantalla',
       capturas: [
+        {
+          archivo: 'tv-sala',
+          alt: 'Pantalla de TV de la sala de espera: a la izquierda los llamados anteriores y a la derecha el paciente que se está llamando, con el box al que tiene que ir.',
+          pie: 'Pantalla de TV de la sala de espera. Los llamados anteriores a la izquierda y, a la derecha, quién pasa y a qué box.',
+        },
         {
           archivo: 'totem-dni',
           alt: 'Tótem con un teclado numérico para ingresar el DNI.',
@@ -70,13 +83,26 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
         },
       ],
     },
+    'esquema-de-negocio': {
+      portada: {
+        archivo: 'portada',
+        alt: 'Composición del nuevo esquema de planes de bilog: el modal de contratación con el Plan Lite recomendado frente al Premium, y en el celular, el aviso de actualizar plan al entrar a Movimientos.',
+      },
+      titulo: 'El esquema, pantalla por pantalla',
+      capturas: [],
+    },
     'web-institucional': {
       portada: {
-        archivo: 'home',
-        alt: 'Home de la web de Bilog: titular, agenda de ejemplo y una franja con las cifras de la empresa.',
+        archivo: 'portada',
+        alt: 'Composición de la web de Bilog en modo oscuro: en desktop, la home con el titular, una agenda de ejemplo y la franja de cifras; en mobile, la sección de recursos con el buscador y los artículos.',
       },
       titulo: 'El sitio en producción',
       capturas: [
+        {
+          archivo: 'home',
+          alt: 'Home de la web de Bilog: titular, agenda de ejemplo y una franja con las cifras de la empresa.',
+          pie: 'Home. El titular, una agenda de ejemplo y las cifras de la empresa en la primera pantalla.',
+        },
         {
           archivo: 'home-soluciones',
           alt: 'Sección de la home con tres tarjetas: consultorios, clínicas y obras sociales.',
@@ -106,13 +132,26 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
     },
   },
   en: {
+    'registro-y-check-in': {
+      portada: {
+        archivo: 'portada',
+        alt: 'Composition of the bilog sign-up flow: on the phone, the account-created confirmation; in the center, the sign-in screen; on the right, the plan update with the Lite and Premium plans.',
+      },
+      titulo: 'The flow, screen by screen',
+      capturas: [],
+    },
     'llamador-de-pacientes': {
       portada: {
-        archivo: 'tv-sala',
-        alt: 'Waiting-room TV screen: previous calls on the left and the patient currently being called on the right, with the room they need to go to.',
+        archivo: 'portada',
+        alt: 'Composition of the patient caller: a device setup with light, dark and brand themes; the kiosk ticket directing the patient to Reception; and the TV screen calling a patient to Room 2.',
       },
       titulo: 'The prototype, screen by screen',
       capturas: [
+        {
+          archivo: 'tv-sala',
+          alt: 'Waiting-room TV screen: previous calls on the left and the patient currently being called on the right, with the room they need to go to.',
+          pie: 'Waiting-room TV screen. Previous calls on the left and, on the right, who goes in and to which room.',
+        },
         {
           archivo: 'totem-dni',
           alt: 'Kiosk with a numeric keypad to enter the national ID number.',
@@ -158,13 +197,26 @@ export const galerias: Record<Idioma, Record<string, Galeria>> = {
         },
       ],
     },
+    'esquema-de-negocio': {
+      portada: {
+        archivo: 'portada',
+        alt: "Composition of bilog's new plan scheme: the subscription modal with the recommended Lite plan next to Premium, and on the phone, the upgrade prompt shown when opening Transactions.",
+      },
+      titulo: 'The scheme, screen by screen',
+      capturas: [],
+    },
     'web-institucional': {
       portada: {
-        archivo: 'home',
-        alt: "Home of Bilog's website: headline, sample schedule and a strip with the company's figures.",
+        archivo: 'portada',
+        alt: "Composition of Bilog's website in dark mode: on desktop, the home with the headline, a sample schedule and the figures strip; on mobile, the resources section with the search box and articles.",
       },
       titulo: 'The site in production',
       capturas: [
+        {
+          archivo: 'home',
+          alt: "Home of Bilog's website: headline, sample schedule and a strip with the company's figures.",
+          pie: "Home. The headline, a sample schedule and the company's figures on the first screen.",
+        },
         {
           archivo: 'home-soluciones',
           alt: 'Home section with three cards: practices, clinics and health insurers.',
