@@ -53,12 +53,6 @@ const estructura: {
     semilla: 7,
     items: [{ id: 'brandbook' }, { id: 'piezas-planes' }],
   },
-  {
-    id: 'docencia',
-    arte: 'violeta',
-    semilla: 19,
-    items: [{ id: 'clases-ux' }, { id: 'mentorias' }],
-  },
 ];
 
 interface TextoItem {
@@ -75,7 +69,6 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
       'otros-proyectos': { titulo: 'Otros proyectos', meta: '3 proyectos' },
       'portales-web': { titulo: 'Portales web', meta: '2 piezas' },
       'piezas-graficas': { titulo: 'Piezas gráficas', meta: '2 piezas' },
-      docencia: { titulo: 'Docencia', meta: '2 espacios' },
     },
     items: {
       vexta: {
@@ -117,16 +110,6 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
         meta: 'Campaña',
         texto: 'Piezas promocionales para el lanzamiento de un nuevo plan, con el copy unificado entre canales.',
       },
-      'clases-ux': {
-        titulo: 'Clases de UX/UI',
-        meta: 'Formación',
-        texto: 'Clases para personas que se inician en diseño de producto: research, flujos y prototipado con casos reales.',
-      },
-      mentorias: {
-        titulo: 'Mentorías',
-        meta: 'Acompañamiento',
-        texto: 'Acompañamiento uno a uno para armar portafolio, preparar entrevistas y dar los primeros pasos en la industria.',
-      },
     },
   },
   en: {
@@ -134,7 +117,6 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
       'otros-proyectos': { titulo: 'Other projects', meta: '3 projects' },
       'portales-web': { titulo: 'Web portals', meta: '2 pieces' },
       'piezas-graficas': { titulo: 'Graphic pieces', meta: '2 pieces' },
-      docencia: { titulo: 'Teaching', meta: '2 spaces' },
     },
     items: {
       vexta: {
@@ -175,16 +157,6 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
         titulo: 'Launch pieces',
         meta: 'Campaign',
         texto: 'Promotional pieces for the launch of a new plan, with unified copy across channels.',
-      },
-      'clases-ux': {
-        titulo: 'UX/UI classes',
-        meta: 'Training',
-        texto: 'Classes for people starting out in product design: research, flows and prototyping with real cases.',
-      },
-      mentorias: {
-        titulo: 'Mentoring',
-        meta: 'Guidance',
-        texto: 'One-on-one guidance to build a portfolio, prepare for interviews and take the first steps in the industry.',
       },
     },
   },
