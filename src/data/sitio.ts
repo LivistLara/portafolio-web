@@ -23,15 +23,15 @@ export const sitio = {
 // Los href son las rutas en español; cada consumidor las pasa por `ruta(idioma, href)`.
 export const navegacion: Record<Idioma, { texto: string; href: string }[]> = {
   es: [
-    { texto: 'Cómo trabajo', href: '/#como-trabajo' },
     { texto: 'Casos', href: '/#casos' },
+    { texto: 'Docencia', href: '/#docencia' },
     { texto: 'Lab', href: '/#lab' },
     { texto: 'Sobre mí', href: '/sobre-mi/' },
     { texto: 'Contacto', href: '#contacto' },
   ],
   en: [
-    { texto: 'How I work', href: '/#como-trabajo' },
     { texto: 'Work', href: '/#casos' },
+    { texto: 'Teaching', href: '/#docencia' },
     { texto: 'Lab', href: '/#lab' },
     { texto: 'About', href: '/sobre-mi/' },
     { texto: 'Contact', href: '#contacto' },
