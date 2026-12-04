@@ -42,7 +42,15 @@ const es = {
   'inicio.labRotulo': 'Laboratorios // EXPERIMENTOS',
   'inicio.labTitulo': 'Laboratorios',
   'inicio.labTexto':
-    'Conoce más a fondo otros trabajos y proyectos: experimentos, portales web, piezas gráficas y docencia que no entran en los casos de estudio.',
+    'Conoce más a fondo otros trabajos y proyectos: experimentos, portales web y piezas gráficas que no entran en los casos de estudio.',
+  'inicio.docenciaRotulo': 'Docencia // TABLERO',
+  'inicio.docenciaTitulo': 'Docencia',
+  'inicio.docenciaTexto': 'Descripción pendiente: cómo enseño, a quién y qué se lleva cada persona de las clases y mentorías.',
+  'docencia.invitado': 'Invitado',
+  'docencia.abrir': 'Abrir nota: {titulo}',
+  'docencia.cerrar': 'Cerrar nota',
+  'docencia.video': 'Video',
+  'docencia.videoPendiente': 'Video pendiente',
 
   // Titular editable
   'titular.editar': 'Editar el titular',
@@ -194,7 +202,15 @@ const en: Record<ClaveUi, string> = {
   'inicio.labRotulo': 'Lab // EXPERIMENTS',
   'inicio.labTitulo': 'Lab',
   'inicio.labTexto':
-    "Go deeper into other work and projects: experiments, web portals, graphic pieces and teaching that don't fit into the case studies.",
+    "Go deeper into other work and projects: experiments, web portals and graphic pieces that don't fit into the case studies.",
+  'inicio.docenciaRotulo': 'Teaching // BOARD',
+  'inicio.docenciaTitulo': 'Teaching',
+  'inicio.docenciaTexto': 'Description coming soon: how I teach, who I teach and what each person takes away from classes and mentoring.',
+  'docencia.invitado': 'Guest',
+  'docencia.abrir': 'Open note: {titulo}',
+  'docencia.cerrar': 'Close note',
+  'docencia.video': 'Video',
+  'docencia.videoPendiente': 'Video coming soon',
 
   'titular.editar': 'Edit the headline',
   'titular.haz': 'Click to edit',

@@ -1,0 +1,701 @@
+---
+// Docencia como un tablero de FigJam: puntos de fondo, título a la izquierda y cuatro post-its a la derecha.
+// Al hacer clic, el post-it se despega del tablero y viaja hasta el centro convertido en modal (FLIP con WAAPI);
+// al cerrar vuelve a su lugar. Con mouse, el cursor pasa a ser un cursor de Figma con la etiqueta «Invitado»,
+// y el cursor de Lara se pasea cerca del título.
+import { notasDocencia } from '../data/docencia';
+import { sitio } from '../data/sitio';
+import { idiomaDe, t } from '../i18n';
+
+const idioma = idiomaDe(Astro);
+const tr = t(idioma);
+const notas = notasDocencia[idioma];
+
+// Posición de cada post-it en desktop: x es una fracción del ancho libre, y va en rem; giro en grados.
+const lugares = [
+  { x: 0, y: 3.25, giro: -2.2 },
+  { x: 1, y: 0, giro: 1.6 },
+  { x: 0.78, y: 13.75, giro: -1 },
+  { x: 0.06, y: 17, giro: 2 },
+];
+
+const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 11.6 Z';
+---
+
+<div class="tablero" data-tablero>
+  <div class="tablero-intro">
+    <h2 id="titulo-docencia" class="tablero-titulo">{tr('inicio.docenciaTitulo')}</h2>
+    <p class="mt-4 max-w-[34ch] text-tenue">{tr('inicio.docenciaTexto')}</p>
+    <div class="cursor-figma cursor-lara" aria-hidden="true">
+      <svg viewBox="0 0 18 22"><path d={flecha}></path></svg>
+      <span>Lara</span>
+    </div>
+  </div>
+
+  <ul class="notas" role="list">
+    {
+      notas.map((nota, i) => {
+        const l = lugares[i % lugares.length];
+        return (
+          <li class="nota" style={`--x:${l.x};--y:${l.y}rem;--giro:${l.giro}deg`} data-nota={nota.id}>
+            <article class="nota-papel" aria-labelledby={`nota-t-${nota.id}`}>
+              <p class="nota-meta">{nota.meta}</p>
+              <h3 class="nota-titulo" id={`nota-t-${nota.id}`}>
+                {nota.titulo}
+              </h3>
+              <p class="nota-texto">{nota.texto}</p>
+              <p class="nota-pie">
+                <span>{sitio.nombre}</span>
+                <span class="nota-video-aviso" aria-hidden="true">
+                  <svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z"></path></svg>
+                  {tr('docencia.video')}
+                </span>
+              </p>
+              <button
+                type="button"
+                class="nota-abrir"
+                aria-haspopup="dialog"
+                aria-label={tr('docencia.abrir', { titulo: nota.titulo })}
+                data-abrir-nota={nota.id}
+              />
+            </article>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <div class="cursor-figma cursor-invitado" aria-hidden="true" data-cursor-invitado>
+    <svg viewBox="0 0 18 22"><path d={flecha}></path></svg>
+    <span>{tr('docencia.invitado')}</span>
+  </div>
+</div>
+
+<dialog class="nota-modal" data-nota-modal>
+  <div class="nota-hoja" data-nota-hoja>
+    <form method="dialog">
+      <button class="nota-cerrar" aria-label={tr('docencia.cerrar')} data-cerrar-nota>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+      </button>
+    </form>
+    {
+      notas.map((nota) => (
+        <article class="nota-panel" data-panel-nota={nota.id} hidden>
+          <p class="nota-meta">{nota.meta}</p>
+          <h3 class="nota-panel-titulo" id={`nota-m-${nota.id}`}>
+            {nota.titulo}
+          </h3>
+          <div class="nota-video">
+            {nota.video?.tipo === 'archivo' ? (
+              <video controls playsinline preload="none" poster={nota.video.poster} src={nota.video.src} />
+            ) : nota.video?.tipo === 'youtube' ? (
+              <iframe
+                data-src={`https://www.youtube-nocookie.com/embed/${nota.video.id}?rel=0`}
+                title={nota.titulo}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              />
+            ) : (
+              <div class="nota-video-vacio">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z"></path></svg>
+                <span>{tr('docencia.videoPendiente')}</span>
+              </div>
+            )}
+          </div>
+          <p class="nota-panel-texto">{nota.texto}</p>
+          <p class="nota-autora">{sitio.nombre}</p>
+        </article>
+      ))
+    }
+  </div>
+</dialog>
+
+<style is:global>
+  .tablero-figjam {
+    --postit: 255 217 140;
+    --postit-tinta: 28 24 14;
+    background-image: radial-gradient(circle, rgb(var(--c-line) / 0.2) 1px, transparent 1.4px);
+    background-size: 18px 18px;
+    background-position: 9px 9px;
+  }
+  /* Oscuro: el lienzo es un gris algo más claro que la página, como el canvas de FigJam en modo oscuro. */
+  :root[data-theme='dark'] .tablero-figjam {
+    background-color: #1c1c1f;
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.16) 1px, transparent 1.4px);
+  }
+
+  .tablero {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 64rem) {
+    .tablero {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: start;
+      gap: 4rem;
+      min-height: 31rem;
+    }
+  }
+  .tablero-intro {
+    position: relative;
+    padding-top: 0.5rem;
+  }
+  .tablero-titulo {
+    font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+
+  /* ── Post-its ── */
+  .notas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40rem) {
+    .notas {
+      position: relative;
+      display: block;
+      height: 31rem;
+      max-width: 34rem;
+      margin-inline: auto;
+      width: 100%;
+    }
+    .notas .nota {
+      position: absolute;
+      top: var(--y);
+      left: calc(var(--x) * (100% - 12.5rem));
+      width: 12.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .notas {
+      margin-inline: auto 0;
+    }
+  }
+  .nota {
+    position: relative;
+    aspect-ratio: 1;
+  }
+  /* El hueco que deja el post-it despegado: un contorno punteado, como un objeto seleccionado que se movió. */
+  .nota::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1.5px dashed rgb(var(--c-violet) / 0.45);
+    rotate: var(--giro);
+    opacity: 0;
+    transition: opacity 0.2s var(--ease);
+  }
+  .nota.despegada::before {
+    opacity: 1;
+  }
+  .nota.despegada .nota-papel {
+    visibility: hidden;
+  }
+
+  .nota-papel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.875rem 0.875rem 0.75rem;
+    color: rgb(var(--postit-tinta));
+    background: rgb(var(--postit));
+    box-shadow:
+      0 1px 1px rgb(40 30 0 / 0.12),
+      0 8px 18px -8px rgb(40 30 0 / 0.35);
+    rotate: var(--giro);
+    transition:
+      rotate 0.35s var(--ease-spring),
+      translate 0.35s var(--ease-spring),
+      box-shadow 0.35s var(--ease-spring);
+  }
+  .nota-papel:hover,
+  .nota-papel:focus-within {
+    rotate: 0deg;
+    translate: 0 -4px;
+    box-shadow:
+      0 1px 1px rgb(40 30 0 / 0.12),
+      0 18px 30px -12px rgb(40 30 0 / 0.45);
+  }
+  .nota-papel:has(.nota-abrir:focus-visible) {
+    outline: 2px solid rgb(var(--c-violet));
+    outline-offset: 3px;
+  }
+  .nota-meta {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--postit-tinta) / 0.62);
+  }
+  .nota-titulo {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .nota-texto {
+    display: -webkit-box;
+    margin-top: 0.375rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: rgb(var(--postit-tinta) / 0.75);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .nota-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.625rem;
+    color: rgb(var(--postit-tinta) / 0.62);
+  }
+  .nota-video-aviso {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.375rem 0.125rem 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--postit-tinta) / 0.8);
+    border: 1px solid rgb(var(--postit-tinta) / 0.22);
+    border-radius: 999px;
+  }
+  .nota-video-aviso svg {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    fill: currentColor;
+  }
+  .nota-autora {
+    margin-top: 0.375rem;
+    font-size: 0.625rem;
+    color: rgb(var(--postit-tinta) / 0.62);
+  }
+  /* El botón cubre todo el post-it: toda la nota se puede tocar para despegarla. */
+  .nota-abrir {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .nota-abrir:focus-visible {
+    outline: none;
+  }
+  /* En mobile el post-it es chico: título y pie; el texto completo y el video están en el modal. */
+  @media (max-width: 39.99rem) {
+    .nota-texto {
+      display: none;
+    }
+  }
+
+  /* ── Cursores de Figma ── */
+  .cursor-figma {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+  .cursor-figma svg {
+    width: 18px;
+    height: 22px;
+    flex: none;
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.25));
+  }
+  .cursor-figma path {
+    fill: var(--cursor);
+    stroke: #fff;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+  .cursor-figma span {
+    margin: 16px 0 0 -2px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--cursor-tinta);
+    background: var(--cursor);
+    box-shadow: 0 2px 6px -2px rgb(0 0 0 / 0.3);
+  }
+  /* Colores fijos, como en Figma: no cambian con el tema. */
+  .cursor-lara {
+    --cursor: #4c1fe6;
+    --cursor-tinta: #fff;
+    top: calc(100% + 2.5rem);
+    left: 38%;
+  }
+  /* Hasta desktop, el cursor de Lara flota en el espacio entre la descripción y los post-its. */
+  @media (max-width: 63.99rem) {
+    .cursor-lara {
+      top: calc(100% + 0.25rem);
+      left: auto;
+      right: 18%;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cursor-lara {
+      top: calc(100% + 4.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor-lara {
+      animation: laraPasea 11s ease-in-out infinite;
+    }
+  }
+  @keyframes laraPasea {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    22% {
+      translate: 34px -14px;
+    }
+    45% {
+      translate: 12px 22px;
+    }
+    70% {
+      translate: -26px 6px;
+    }
+  }
+
+  .cursor-invitado {
+    --cursor: rgb(var(--c-accent));
+    --cursor-tinta: rgb(var(--c-accent-fg));
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition: opacity 0.15s var(--ease);
+    will-change: transform;
+  }
+  .cursor-invitado.visible {
+    opacity: 1;
+  }
+  /* Solo con mouse y con el script activo: el cursor del sistema se esconde dentro del tablero.
+     El modal vive dentro del tablero en el DOM, así que se excluye: ahí vuelve el cursor normal. */
+  @media (hover: hover) and (pointer: fine) {
+    .tablero-figjam.con-cursor,
+    .tablero-figjam.con-cursor * {
+      cursor: none;
+    }
+    .tablero-figjam.con-cursor .nota-modal,
+    .tablero-figjam.con-cursor .nota-modal * {
+      cursor: auto;
+    }
+    .tablero-figjam.con-cursor .nota-cerrar {
+      cursor: pointer;
+    }
+  }
+
+  /* ── Modal: el post-it agrandado ── */
+  .nota-modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 1.25rem;
+    border: 0;
+    background: transparent;
+    overflow: auto;
+  }
+  .nota-modal[open] {
+    display: grid;
+    place-items: center;
+  }
+  .nota-modal::backdrop {
+    background: rgb(var(--c-bg) / 0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    animation: notaFondo 0.3s var(--ease) both;
+  }
+  .nota-modal.cerrando::backdrop {
+    animation: notaFondo 0.3s var(--ease) reverse both;
+  }
+  html:has(.nota-modal[open]) {
+    overflow: hidden;
+  }
+  .nota-hoja {
+    --postit: 255 217 140;
+    --postit-tinta: 28 24 14;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(40rem, 100%);
+    min-height: min(30rem, calc(100dvh - 2.5rem));
+    padding: 2rem 2rem 1.5rem;
+    color: rgb(var(--postit-tinta));
+    background: rgb(var(--postit));
+    box-shadow:
+      0 2px 2px rgb(40 30 0 / 0.12),
+      0 40px 80px -30px rgb(40 30 0 / 0.55);
+    transform-origin: 0 0;
+  }
+  @media (min-width: 40rem) {
+    .nota-hoja {
+      padding: 2.5rem 2.5rem 1.75rem;
+    }
+  }
+  .nota-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .nota-panel[hidden] {
+    display: none;
+  }
+  .nota-panel .nota-meta {
+    font-size: 0.6875rem;
+  }
+  .nota-panel-titulo {
+    margin-top: 0.75rem;
+    padding-right: 2.5rem;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .nota-panel-texto {
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgb(var(--postit-tinta) / 0.8);
+  }
+  /* Espacio del video: 16:9, con un marco de tinta suave sobre el amarillo. */
+  .nota-video {
+    margin-top: 1.25rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: rgb(var(--postit-tinta) / 0.9);
+  }
+  .nota-video video,
+  .nota-video iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+  .nota-video-vacio {
+    display: grid;
+    height: 100%;
+    place-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--postit-tinta) / 0.6);
+    background: rgb(var(--postit-tinta) / 0.07);
+    border: 1.5px dashed rgb(var(--postit-tinta) / 0.3);
+  }
+  .nota-video:has(.nota-video-vacio) {
+    background: transparent;
+  }
+  .nota-video-vacio svg {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.75rem 0.625rem 0.75rem 0.875rem;
+    fill: rgb(var(--postit));
+    background: rgb(var(--postit-tinta) / 0.85);
+    border-radius: 999px;
+  }
+  .nota-cerrar:focus-visible {
+    outline: 2px solid rgb(var(--postit-tinta));
+    outline-offset: 3px;
+  }
+  .nota-panel .nota-autora {
+    margin-top: auto;
+    padding-top: 2rem;
+    font-size: 0.75rem;
+  }
+  .nota-cerrar {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: rgb(var(--postit-tinta) / 0.7);
+    border: 1px solid rgb(var(--postit-tinta) / 0.25);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .nota-cerrar:hover {
+    color: rgb(var(--postit-tinta));
+    border-color: rgb(var(--postit-tinta) / 0.55);
+  }
+  .nota-cerrar svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  @keyframes notaFondo {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const tablero = document.querySelector<HTMLElement>('[data-tablero]');
+  const modal = document.querySelector<HTMLDialogElement>('[data-nota-modal]');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ── Cursor de invitado: sigue al mouse dentro del marco del tablero ──
+  const marco = tablero?.closest<HTMLElement>('.tablero-figjam');
+  const cursor = tablero?.querySelector<HTMLElement>('[data-cursor-invitado]');
+  if (marco && cursor && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    marco.classList.add('con-cursor');
+    marco.append(cursor);
+    let x = 0;
+    let y = 0;
+    let pendiente = false;
+    const pintar = () => {
+      pendiente = false;
+      cursor.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    marco.addEventListener('pointermove', (e) => {
+      // Con el modal abierto, los movimientos sobre él también llegan acá: el cursor de invitado no debe volver.
+      if (e.pointerType !== 'mouse' || modal?.open) return;
+      const r = marco.getBoundingClientRect();
+      x = e.clientX - r.left;
+      y = e.clientY - r.top;
+      cursor.classList.add('visible');
+      if (!pendiente) {
+        pendiente = true;
+        requestAnimationFrame(pintar);
+      }
+    });
+    marco.addEventListener('pointerleave', () => cursor.classList.remove('visible'));
+  }
+
+  // ── Post-it → modal ──
+  if (tablero && modal) {
+    const hoja = modal.querySelector<HTMLElement>('[data-nota-hoja]')!;
+    const paneles = Array.from(modal.querySelectorAll<HTMLElement>('[data-panel-nota]'));
+    let actual: HTMLElement | null = null;
+    let cerrando = false;
+
+    // Transformación que lleva la hoja del modal al lugar (y giro) del post-it en el tablero.
+    const desdeNota = (nota: HTMLElement) => {
+      const n = nota.getBoundingClientRect();
+      const h = hoja.getBoundingClientRect();
+      const giro = getComputedStyle(nota).getPropertyValue('--giro') || '0deg';
+      return `translate(${n.left - h.left}px, ${n.top - h.top}px) scale(${n.width / h.width}, ${n.height / h.height}) rotate(${giro})`;
+    };
+
+    const abrir = (nota: HTMLElement) => {
+      const id = nota.dataset.nota;
+      paneles.forEach((p) => (p.hidden = p.dataset.panelNota !== id));
+      modal.setAttribute('aria-labelledby', `nota-m-${id}`);
+      actual = nota;
+      cerrando = false;
+      modal.classList.remove('cerrando');
+      // El iframe de YouTube se carga recién al abrir la nota.
+      const marcoVideo = paneles.find((p) => !p.hidden)?.querySelector<HTMLIFrameElement>('iframe[data-src]');
+      if (marcoVideo && !marcoVideo.src) marcoVideo.src = marcoVideo.dataset.src!;
+      modal.showModal();
+      cursor?.classList.remove('visible');
+      if (quieto.matches) {
+        nota.classList.add('despegada');
+        return;
+      }
+      const desde = desdeNota(nota);
+      nota.classList.add('despegada');
+      hoja.animate(
+        [
+          { transform: desde },
+          { transform: 'translate(0, -12px) rotate(-1.5deg) scale(1.02)', offset: 0.65 },
+          { transform: 'none' },
+        ],
+        { duration: 560, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      );
+      const panel = paneles.find((p) => !p.hidden);
+      panel?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 560, easing: 'ease-out' });
+    };
+
+    const terminar = () => {
+      if (modal.open) modal.close();
+      // Frenar lo que esté sonando: el video propio se pausa y el de YouTube se descarga.
+      modal.querySelectorAll('video').forEach((v) => v.pause());
+      modal.querySelectorAll<HTMLIFrameElement>('iframe[data-src]').forEach((f) => f.removeAttribute('src'));
+      modal.classList.remove('cerrando');
+      if (actual) {
+        actual.classList.remove('despegada');
+        actual.querySelector<HTMLElement>('[data-abrir-nota]')?.focus({ preventScroll: true });
+      }
+      actual = null;
+      cerrando = false;
+    };
+
+    const cerrar = () => {
+      if (!modal.open || cerrando) return;
+      cerrando = true;
+      if (quieto.matches || !actual) return terminar();
+      modal.classList.add('cerrando');
+      const panel = paneles.find((p) => !p.hidden);
+      panel?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+      const viaje = hoja.animate([{ transform: 'none' }, { transform: desdeNota(actual) }], {
+        duration: 420,
+        easing: 'cubic-bezier(0.55, 0, 0.3, 1)',
+        fill: 'forwards',
+      });
+      viaje.onfinish = () => {
+        terminar();
+        viaje.cancel();
+        panel?.getAnimations().forEach((a) => a.cancel());
+      };
+    };
+
+    tablero.addEventListener('click', (e) => {
+      const boton = (e.target as Element).closest<HTMLElement>('[data-abrir-nota]');
+      const nota = boton?.closest<HTMLElement>('[data-nota]');
+      if (nota) abrir(nota);
+    });
+    modal.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      cerrar();
+    });
+    modal.querySelector('[data-cerrar-nota]')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      cerrar();
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) cerrar();
+    });
+    // Si algo cierra el diálogo por fuera (p. ej. un segundo Esc), dejar el tablero en orden.
+    modal.addEventListener('close', () => {
+      if (actual) terminar();
+    });
+  }
+</script>
