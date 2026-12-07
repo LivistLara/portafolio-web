@@ -108,12 +108,8 @@ const ogLocale = idioma === 'en' ? 'en_US' : 'es_AR';
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,wght@1,400&display=swap"
-    />
+    <!-- Fuentes propias (ver @font-face en global.css): Inter se pide de entrada porque es la del titular (el LCP del home). -->
+    <link rel="preload" href="/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline define:vars={{ intro }}>
       (function () {
         var raiz = document.documentElement;

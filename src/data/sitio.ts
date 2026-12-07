@@ -20,20 +20,24 @@ export const sitio = {
   },
 };
 
+// Lab queda oculto en producción hasta completar su contenido: se ve en `astro dev` y, para revisarlo en un build
+// local, con `PUBLIC_MOSTRAR_LAB=true npm run build`. Para publicarlo, cambiar a `true`.
+export const mostrarLab = import.meta.env.DEV || import.meta.env.PUBLIC_MOSTRAR_LAB === 'true';
+
 // Los href son las rutas en español; cada consumidor las pasa por `ruta(idioma, href)`.
 export const navegacion: Record<Idioma, { texto: string; href: string }[]> = {
   es: [
-    { texto: 'Cómo trabajo', href: '/#como-trabajo' },
-    { texto: 'Casos', href: '/#casos' },
-    { texto: 'Lab', href: '/#lab' },
     { texto: 'Sobre mí', href: '/sobre-mi/' },
+    { texto: 'Casos', href: '/#casos' },
+    { texto: 'Mentoría', href: '/#mentoria' },
+    { texto: 'Lab', href: '/#lab' },
     { texto: 'Contacto', href: '#contacto' },
   ],
   en: [
-    { texto: 'How I work', href: '/#como-trabajo' },
-    { texto: 'Work', href: '/#casos' },
-    { texto: 'Lab', href: '/#lab' },
     { texto: 'About', href: '/sobre-mi/' },
+    { texto: 'Work', href: '/#casos' },
+    { texto: 'Mentoring', href: '/#mentoria' },
+    { texto: 'Lab', href: '/#lab' },
     { texto: 'Contact', href: '#contacto' },
   ],
 };

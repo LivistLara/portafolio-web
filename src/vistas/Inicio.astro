@@ -5,11 +5,12 @@ import MultitudHero from '../components/MultitudHero.astro';
 import ComparadorAgenda from '../components/ComparadorAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
 import Laboratorios from '../components/Laboratorios.astro';
+import TableroMentoria from '../components/TableroMentoria.astro';
 import RoadmapEtapas from '../components/RoadmapEtapas.astro';
 import EdicionTitular from '../components/EdicionTitular.astro';
 import TimelinePapel from '../components/TimelinePapel.astro';
 import { destacados } from '../data/casos';
-import { sitio } from '../data/sitio';
+import { mostrarLab, sitio } from '../data/sitio';
 import { idiomaDe, t } from '../i18n';
 
 // Cuerpo compartido de la home: lo montan src/pages/index.astro (es) y src/pages/en/index.astro (en).
@@ -84,8 +85,21 @@ const eco = tr('inicio.eco');
     </ul>
   </section>
 
+  <section id="mentoria" tabindex="-1" class="contenedor scroll-mt-24 pt-16 outline-none lg:pt-24" aria-labelledby="titulo-mentoria">
+    <div class="reveal marco-demo tablero-figjam">
+      <span class="crosshair crosshair-ai" aria-hidden="true"></span>
+      <span class="crosshair crosshair-ad" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bi" aria-hidden="true"></span>
+      <span class="crosshair crosshair-bd" aria-hidden="true"></span>
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">{tr('inicio.mentoriaRotulo')}</p>
+      <TableroMentoria />
+    </div>
+  </section>
+
   <Recomendaciones />
 
+  {
+    mostrarLab && (
   <section id="lab" tabindex="-1" class="contenedor pt-24 outline-none lg:py-[var(--section-spacing)]" aria-labelledby="titulo-lab">
     <div class="reveal marco-demo">
       <span class="crosshair crosshair-ai" aria-hidden="true"></span>
@@ -100,4 +114,6 @@ const eco = tr('inicio.eco');
       <Laboratorios />
     </div>
   </section>
+    )
+  }
 </Base>

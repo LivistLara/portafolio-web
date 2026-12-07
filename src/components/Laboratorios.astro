@@ -1,5 +1,5 @@
 ---
-// Laboratorios: tres carpetas de vidrio y un único <dialog> compartido con el detalle de cada elemento.
+// Laboratorios: tres carpetas de vidrio (en fila desde xl; antes, en dos columnas) y un único <dialog> compartido con el detalle de cada elemento.
 // Los paneles del modal se renderizan en el servidor (ocultos) para que Astro optimice las imágenes;
 // el script solo muestra el activo. Las carpetas avisan con el evento `lab:abrir` (ver CarpetaVidrio).
 import { Image } from 'astro:assets';
@@ -14,7 +14,7 @@ const carpetas = carpetasLab[idioma];
 const paneles = carpetas.flatMap((carpeta) => carpeta.items.map((item) => ({ carpeta, item })));
 ---
 
-<div class="lab mt-14 grid grid-cols-1 justify-center justify-items-center gap-x-16 gap-y-[44px] md:grid-cols-[repeat(2,300px)]">
+<div class="lab mt-14 grid grid-cols-1 justify-center justify-items-center gap-x-16 gap-y-[44px] md:grid-cols-[repeat(2,300px)] xl:grid-cols-[repeat(3,300px)] xl:gap-x-12">
   {carpetas.map((c, i) => <CarpetaVidrio titulo={c.titulo} meta={c.meta} arte={c.arte} semilla={c.semilla} items={c.items} retraso={i * 140} />)}
 </div>
 
