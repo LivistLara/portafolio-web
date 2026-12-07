@@ -499,7 +499,7 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
     box-shadow:
       0 2px 2px rgb(40 30 0 / 0.12),
       0 40px 80px -30px rgb(40 30 0 / 0.55);
-    transform-origin: 0 0;
+    transform-origin: center;
   }
   @media (min-width: 40rem) {
     .nota-hoja {
@@ -644,29 +644,47 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
   // ── Cursor de invitado: sigue al mouse dentro del marco del tablero ──
   const marco = tablero?.closest<HTMLElement>('.tablero-figjam');
   const cursor = tablero?.querySelector<HTMLElement>('[data-cursor-invitado]');
+  // La usa el modal al cerrarse para que el cursor de invitado vuelva sin esperar a que se mueva el mouse.
+  let reubicarCursor = () => {};
   if (marco && cursor && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    marco.classList.add('con-cursor');
     marco.append(cursor);
-    let x = 0;
-    let y = 0;
+    // Última posición del mouse en la ventana: sirve para recolocar el cursor al hacer scroll o al cerrar una nota.
+    let cx = -1;
+    let cy = -1;
     let pendiente = false;
     const pintar = () => {
       pendiente = false;
+      const r = marco.getBoundingClientRect();
+      const dentro = cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+      cursor.classList.toggle('visible', dentro && !modal?.open);
+      if (!dentro) return;
+      // La etiqueta no puede asomar fuera del marco: si no, aparece scroll horizontal en pantallas justas.
+      const x = Math.min(cx - r.left, r.width - cursor.offsetWidth);
+      const y = Math.min(cy - r.top, r.height - cursor.offsetHeight);
       cursor.style.transform = `translate(${x}px, ${y}px)`;
     };
-    marco.addEventListener('pointermove', (e) => {
-      // Con el modal abierto, los movimientos sobre él también llegan acá: el cursor de invitado no debe volver.
-      if (e.pointerType !== 'mouse' || modal?.open) return;
-      const r = marco.getBoundingClientRect();
-      x = e.clientX - r.left;
-      y = e.clientY - r.top;
-      cursor.classList.add('visible');
+    reubicarCursor = () => {
       if (!pendiente) {
         pendiente = true;
         requestAnimationFrame(pintar);
       }
+    };
+    marco.addEventListener('pointermove', (e) => {
+      // Solo el mouse cambia el cursor del sistema por el de invitado; un lápiz o pantalla táctil conserva el suyo.
+      const esMouse = e.pointerType === 'mouse';
+      marco.classList.toggle('con-cursor', esMouse);
+      if (!esMouse) return cursor.classList.remove('visible');
+      cx = e.clientX;
+      cy = e.clientY;
+      // Con el modal abierto, los movimientos sobre él también llegan acá: se guarda la posición, pero no se muestra.
+      if (!modal?.open) reubicarCursor();
     });
-    marco.addEventListener('pointerleave', () => cursor.classList.remove('visible'));
+    marco.addEventListener('pointerleave', () => {
+      cx = cy = -1;
+      cursor.classList.remove('visible');
+    });
+    // Si la página se desplaza bajo un mouse quieto, el cursor de invitado se recoloca donde está el puntero real.
+    addEventListener('scroll', () => cx >= 0 && !modal?.open && reubicarCursor(), { passive: true });
   }
 
   // ── Post-it → modal ──
@@ -675,16 +693,34 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
     const paneles = Array.from(modal.querySelectorAll<HTMLElement>('[data-panel-nota]'));
     let actual: HTMLElement | null = null;
     let cerrando = false;
+    let viaje: Animation | null = null;
 
-    // Transformación que lleva la hoja del modal al lugar (y giro) del post-it en el tablero.
+    // Corta cualquier animación de la hoja o del panel que siga en curso (p. ej. un cierre interrumpido por un
+    // segundo Esc), para que su final no cierre una nota que se abrió después.
+    const cortarAnimaciones = () => {
+      if (viaje) {
+        viaje.onfinish = null;
+        viaje.cancel();
+        viaje = null;
+      }
+      hoja.getAnimations().forEach((a) => a.cancel());
+      paneles.forEach((p) => p.getAnimations().forEach((a) => a.cancel()));
+    };
+
+    // Transformación que lleva la hoja del modal al lugar (y giro) del post-it. Se trabaja desde los centros
+    // (transform-origin: center) y se escala antes de girar, así la hoja no se deforma en el viaje.
     const desdeNota = (nota: HTMLElement) => {
       const n = nota.getBoundingClientRect();
       const h = hoja.getBoundingClientRect();
       const giro = getComputedStyle(nota).getPropertyValue('--giro') || '0deg';
-      return `translate(${n.left - h.left}px, ${n.top - h.top}px) scale(${n.width / h.width}, ${n.height / h.height}) rotate(${giro})`;
+      const dx = n.left + n.width / 2 - (h.left + h.width / 2);
+      const dy = n.top + n.height / 2 - (h.top + h.height / 2);
+      // offsetWidth/Height dan el tamaño sin girar (el rect del post-it incluye el giro y sería más grande).
+      return `translate(${dx}px, ${dy}px) rotate(${giro}) scale(${nota.offsetWidth / hoja.offsetWidth}, ${nota.offsetHeight / hoja.offsetHeight})`;
     };
 
     const abrir = (nota: HTMLElement) => {
+      cortarAnimaciones();
       const id = nota.dataset.nota;
       paneles.forEach((p) => (p.hidden = p.dataset.panelNota !== id));
       modal.setAttribute('aria-labelledby', `nota-m-${id}`);
@@ -718,6 +754,7 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
     };
 
     const terminar = () => {
+      cortarAnimaciones();
       if (modal.open) modal.close();
       // Frenar lo que esté sonando: el video propio se pausa y el de YouTube se descarga.
       modal.querySelectorAll('video').forEach((v) => v.pause());
@@ -729,6 +766,7 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
       }
       actual = null;
       cerrando = false;
+      reubicarCursor();
     };
 
     const cerrar = () => {
@@ -738,16 +776,12 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
       modal.classList.add('cerrando');
       const panel = paneles.find((p) => !p.hidden);
       panel?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
-      const viaje = hoja.animate([{ transform: 'none' }, { transform: desdeNota(actual) }], {
+      viaje = hoja.animate([{ transform: 'none' }, { transform: desdeNota(actual) }], {
         duration: 420,
         easing: 'cubic-bezier(0.55, 0, 0.3, 1)',
         fill: 'forwards',
       });
-      viaje.onfinish = () => {
-        terminar();
-        viaje.cancel();
-        panel?.getAnimations().forEach((a) => a.cancel());
-      };
+      viaje.onfinish = terminar;
     };
 
     tablero.addEventListener('click', (e) => {

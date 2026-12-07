@@ -221,7 +221,7 @@ const claseEnlace =
   const boton = encabezado?.querySelector<HTMLButtonElement>('[data-menu-boton]');
   const panel = encabezado?.querySelector<HTMLElement>('[data-menu-panel]');
 
-  // Enlaces a secciones de esta misma página (Cómo trabajo, Casos, Lab, Contacto): scroll suave hasta la
+  // Enlaces a secciones de esta misma página (Casos, Mentoría, Lab, Contacto): scroll suave hasta la
   // sección y foco en ella, sin recargar. Desde otra página, «/#lab» navega normalmente a la home.
   document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((enlace) => {
     enlace.addEventListener('click', (e) => {
