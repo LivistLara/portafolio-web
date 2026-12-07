@@ -1,5 +1,5 @@
 ---
-import { navegacion, sitio } from '../data/sitio';
+import { mostrarLab, navegacion, sitio } from '../data/sitio';
 import { idiomaDe, ruta, rutaAlterna, t } from '../i18n';
 import CambioTema from './CambioTema.astro';
 import Logo from './Logo.astro';
@@ -7,7 +7,9 @@ import Logo from './Logo.astro';
 const idioma = idiomaDe(Astro);
 const tr = t(idioma);
 const pathname = Astro.url.pathname;
-const enlaces = navegacion[idioma].map((item) => ({ ...item, href: ruta(idioma, item.href) }));
+const enlaces = navegacion[idioma]
+  .filter((item) => mostrarLab || item.href !== '/#lab')
+  .map((item) => ({ ...item, href: ruta(idioma, item.href) }));
 const esActual = (href: string) => !href.includes('#') && pathname.startsWith(href);
 // Selector de idioma: cada opción lleva a la página equivalente (o al inicio si no existe en ese idioma).
 const alterna = rutaAlterna(pathname);
