@@ -1,10 +1,9 @@
-// BORRADOR pendiente de contenido: título, descripción y notas de Docencia son de relleno para ver el diseño.
-// Cada nota es un post-it del tablero; al abrirla se ve el video. Sin `video`, el modal muestra «Video pendiente».
+// Cada nota es un post-it del tablero de Mentoría; al abrirla se ve el video. Sin `video`, el modal muestra «Video pendiente».
 // Video propio: { tipo: 'archivo', src: '/videos/clase.mp4', poster: '/videos/clase.jpg' } (archivos en public/videos/).
 // Video de YouTube: { tipo: 'youtube', id: 'dQw4w9WgXcQ' } (el id es lo que va después de v= en el link).
 import type { Idioma } from '../i18n';
 
-export interface NotaDocencia {
+export interface NotaMentoria {
   id: string;
   titulo: string;
   meta: string;
@@ -12,59 +11,59 @@ export interface NotaDocencia {
   video?: { tipo: 'archivo'; src: string; poster?: string } | { tipo: 'youtube'; id: string };
 }
 
-const notas: Record<Idioma, NotaDocencia[]> = {
+const notas: Record<Idioma, NotaMentoria[]> = {
   es: [
     {
-      id: 'coderhouse',
-      titulo: 'UX Research en Coderhouse',
-      meta: 'Curso · 2022 – 2025',
-      texto: 'Clases de research para personas que se inician en diseño de producto: entrevistas, síntesis y testeo con casos reales.',
+      id: 'material',
+      titulo: 'Material educativo',
+      meta: 'Contenido',
+      texto: 'Preparo clases en vivo y recursos para estudiar por cuenta propia: guías, ejemplos y ejercicios que se pueden retomar cuando hagan falta.',
     },
     {
-      id: 'neti',
-      titulo: 'Formación en NETI',
-      meta: 'Curso',
-      texto: 'Texto de relleno: de qué trataba la cursada, a quién estaba dirigida y qué se llevaban las personas al terminar.',
+      id: 'actividades',
+      titulo: 'Actividades participativas',
+      meta: 'Facilitación',
+      texto: 'Modero dinámicas en grupo para que todas las personas participen, compartan su mirada y aprendan unas de otras.',
     },
     {
-      id: 'dobleuv',
-      titulo: 'Talleres en Dobleuv',
-      meta: 'Taller',
-      texto: 'Texto de relleno: formato del taller, duración y el entregable que armaba cada grupo.',
+      id: 'correcciones',
+      titulo: 'Corrección con rúbricas',
+      meta: 'Evaluación',
+      texto: 'Corrijo proyectos con rúbricas estandarizadas. Cada devolución dice qué funciona, qué falta y cuál es el siguiente paso.',
     },
     {
-      id: 'mentorias',
-      titulo: 'Mentorías',
-      meta: 'Uno a uno',
-      texto: 'Acompañamiento para armar portafolio, preparar entrevistas y dar los primeros pasos en la industria.',
+      id: 'seguimiento',
+      titulo: 'Agilidad e investigación',
+      meta: 'Innovación',
+      texto: 'Facilito metodologías ágiles y de investigación para que cualquier persona pueda crear ideas innovadoras, sin que el conocimiento técnico sea una barrera.',
     },
   ],
   en: [
     {
-      id: 'coderhouse',
-      titulo: 'UX Research at Coderhouse',
-      meta: 'Course · 2022 – 2025',
-      texto: 'Research classes for people starting out in product design: interviews, synthesis and testing with real cases.',
+      id: 'material',
+      titulo: 'Learning material',
+      meta: 'Content',
+      texto: 'I prepare live classes and self-paced resources: guides, examples and exercises people can come back to whenever they need them.',
     },
     {
-      id: 'neti',
-      titulo: 'Training at NETI',
-      meta: 'Course',
-      texto: 'Placeholder: what the course covered, who it was for and what people took away at the end.',
+      id: 'actividades',
+      titulo: 'Participatory activities',
+      meta: 'Facilitation',
+      texto: 'I moderate group activities so everyone takes part, shares their point of view and learns from each other.',
     },
     {
-      id: 'dobleuv',
-      titulo: 'Workshops at Dobleuv',
-      meta: 'Workshop',
-      texto: 'Placeholder: workshop format, length and the deliverable each group put together.',
+      id: 'correcciones',
+      titulo: 'Rubric-based reviews',
+      meta: 'Assessment',
+      texto: 'I review projects against standardized rubrics. Each piece of feedback says what works, what is missing and what to do next.',
     },
     {
-      id: 'mentorias',
-      titulo: 'Mentoring',
-      meta: 'One on one',
-      texto: 'Guidance to build a portfolio, prepare for interviews and take the first steps in the industry.',
+      id: 'seguimiento',
+      titulo: 'Agile and research',
+      meta: 'Innovation',
+      texto: 'I facilitate agile and research methods so anyone can come up with innovative ideas, without technical knowledge standing in the way.',
     },
   ],
 };
 
-export const notasDocencia = notas;
+export const notasMentoria = notas;

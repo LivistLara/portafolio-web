@@ -5,7 +5,7 @@ import MultitudHero from '../components/MultitudHero.astro';
 import ComparadorAgenda from '../components/ComparadorAgenda.astro';
 import Recomendaciones from '../components/Recomendaciones.astro';
 import Laboratorios from '../components/Laboratorios.astro';
-import TableroDocencia from '../components/TableroDocencia.astro';
+import TableroMentoria from '../components/TableroMentoria.astro';
 import RoadmapEtapas from '../components/RoadmapEtapas.astro';
 import EdicionTitular from '../components/EdicionTitular.astro';
 import TimelinePapel from '../components/TimelinePapel.astro';
@@ -85,14 +85,14 @@ const eco = tr('inicio.eco');
     </ul>
   </section>
 
-  <section id="docencia" tabindex="-1" class="contenedor scroll-mt-24 pt-16 outline-none lg:pt-24" aria-labelledby="titulo-docencia">
+  <section id="mentoria" tabindex="-1" class="contenedor scroll-mt-24 pt-16 outline-none lg:pt-24" aria-labelledby="titulo-mentoria">
     <div class="reveal marco-demo tablero-figjam">
       <span class="crosshair crosshair-ai" aria-hidden="true"></span>
       <span class="crosshair crosshair-ad" aria-hidden="true"></span>
       <span class="crosshair crosshair-bi" aria-hidden="true"></span>
       <span class="crosshair crosshair-bd" aria-hidden="true"></span>
-      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">{tr('inicio.docenciaRotulo')}</p>
-      <TableroDocencia />
+      <p class="etiqueta-tecnica rotulo-borde rounded-none" aria-hidden="true">{tr('inicio.mentoriaRotulo')}</p>
+      <TableroMentoria />
     </div>
   </section>
 

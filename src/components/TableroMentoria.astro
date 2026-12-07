@@ -1,15 +1,20 @@
 ---
-// Docencia como un tablero de FigJam: puntos de fondo, título a la izquierda y cuatro post-its a la derecha.
+// Mentoría como un tablero de FigJam: puntos de fondo, título a la izquierda y cuatro post-its a la derecha.
 // Al hacer clic, el post-it se despega del tablero y viaja hasta el centro convertido en modal (FLIP con WAAPI);
 // al cerrar vuelve a su lugar. Con mouse, el cursor pasa a ser un cursor de Figma con la etiqueta «Invitado»,
 // y el cursor de Lara se pasea cerca del título.
-import { notasDocencia } from '../data/docencia';
+import { getImage } from 'astro:assets';
+import chinche from '../assets/mentoria/chinche.png';
+import { notasMentoria } from '../data/mentoria';
 import { sitio } from '../data/sitio';
 import { idiomaDe, t } from '../i18n';
 
 const idioma = idiomaDe(Astro);
 const tr = t(idioma);
-const notas = notasDocencia[idioma];
+const notas = notasMentoria[idioma];
+// Viñeta: la chinche roja, pedida al doble del tamaño en pantalla para que se vea nítida.
+const viñeta = await getImage({ src: chinche, width: 44 });
+const items = ([1, 2, 3] as const).map((n) => tr(`inicio.mentoriaItem${n}`));
 
 // Posición de cada post-it en desktop: x es una fracción del ancho libre, y va en rem; giro en grados.
 const lugares = [
@@ -24,8 +29,19 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
 
 <div class="tablero" data-tablero>
   <div class="tablero-intro">
-    <h2 id="titulo-docencia" class="tablero-titulo">{tr('inicio.docenciaTitulo')}</h2>
-    <p class="mt-4 max-w-[34ch] text-tenue">{tr('inicio.docenciaTexto')}</p>
+    <h2 id="titulo-mentoria" class="tablero-titulo">{tr('inicio.mentoriaTitulo')}</h2>
+    <p class="mt-4 max-w-[34ch] text-tenue">{tr('inicio.mentoriaTexto')}</p>
+    <ul class="tablero-lista" role="list">
+      {
+        items.map((item) => (
+          <li>
+            <img src={viñeta.src} width="22" height="23" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+            <span>{item}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-5 max-w-[34ch] text-tenue">{tr('inicio.mentoriaCierre')}</p>
     <div class="cursor-figma cursor-lara" aria-hidden="true">
       <svg viewBox="0 0 18 22"><path d={flecha}></path></svg>
       <span>Lara</span>
@@ -48,14 +64,14 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
                 <span>{sitio.nombre}</span>
                 <span class="nota-video-aviso" aria-hidden="true">
                   <svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z"></path></svg>
-                  {tr('docencia.video')}
+                  {tr('mentoria.video')}
                 </span>
               </p>
               <button
                 type="button"
                 class="nota-abrir"
                 aria-haspopup="dialog"
-                aria-label={tr('docencia.abrir', { titulo: nota.titulo })}
+                aria-label={tr('mentoria.abrir', { titulo: nota.titulo })}
                 data-abrir-nota={nota.id}
               />
             </article>
@@ -67,14 +83,14 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
 
   <div class="cursor-figma cursor-invitado" aria-hidden="true" data-cursor-invitado>
     <svg viewBox="0 0 18 22"><path d={flecha}></path></svg>
-    <span>{tr('docencia.invitado')}</span>
+    <span>{tr('mentoria.invitado')}</span>
   </div>
 </div>
 
 <dialog class="nota-modal" data-nota-modal>
   <div class="nota-hoja" data-nota-hoja>
     <form method="dialog">
-      <button class="nota-cerrar" aria-label={tr('docencia.cerrar')} data-cerrar-nota>
+      <button class="nota-cerrar" aria-label={tr('mentoria.cerrar')} data-cerrar-nota>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
       </button>
     </form>
@@ -98,7 +114,7 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
             ) : (
               <div class="nota-video-vacio">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13L19 12z"></path></svg>
-                <span>{tr('docencia.videoPendiente')}</span>
+                <span>{tr('mentoria.videoPendiente')}</span>
               </div>
             )}
           </div>
@@ -136,6 +152,27 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
       gap: 4rem;
       min-height: 31rem;
     }
+  }
+  .tablero-lista {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 34ch;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tablero-lista li {
+    display: grid;
+    grid-template-columns: 1.375rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    color: rgb(var(--c-text));
+  }
+  .tablero-lista img {
+    width: 1.375rem;
+    height: auto;
+    margin-top: 0.05rem;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.18));
   }
   .tablero-intro {
     position: relative;
@@ -352,9 +389,11 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
       right: 18%;
     }
   }
+  /* En desktop, junto a la invitación a abrir una nota, dentro del marco. */
   @media (min-width: 64rem) {
     .cursor-lara {
-      top: calc(100% + 4.5rem);
+      top: calc(100% + 0.5rem);
+      left: 62%;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
