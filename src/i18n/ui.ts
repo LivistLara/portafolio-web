@@ -55,6 +55,7 @@ const es = {
   'mentoria.cerrar': 'Cerrar nota',
   'mentoria.video': 'Video',
   'mentoria.videoPendiente': 'Video pendiente',
+  'mentoria.instituciones': 'Instituciones',
 
   // Titular editable
   'titular.editar': 'Editar el titular',
@@ -219,6 +220,7 @@ const en: Record<ClaveUi, string> = {
   'mentoria.cerrar': 'Close note',
   'mentoria.video': 'Video',
   'mentoria.videoPendiente': 'Video coming soon',
+  'mentoria.instituciones': 'Institutions',
 
   'titular.editar': 'Edit the headline',
   'titular.haz': 'Click to edit',

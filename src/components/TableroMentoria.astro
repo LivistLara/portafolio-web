@@ -103,7 +103,7 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
           </h3>
           <div class="nota-video">
             {nota.video?.tipo === 'archivo' ? (
-              <video controls playsinline preload="none" poster={nota.video.poster} src={nota.video.src} />
+              <video controls muted loop playsinline preload="none" poster={nota.video.poster} src={nota.video.src} />
             ) : nota.video?.tipo === 'youtube' ? (
               <iframe
                 data-src={`https://www.youtube-nocookie.com/embed/${nota.video.id}?rel=0`}
@@ -119,6 +119,16 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
             )}
           </div>
           <p class="nota-panel-texto">{nota.texto}</p>
+          {nota.instituciones && (
+            <div class="nota-instituciones">
+              <p class="nota-meta">{tr('mentoria.instituciones')}</p>
+              <ul role="list">
+                {nota.instituciones.map((inst) => (
+                  <li>{inst}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p class="nota-autora">{sitio.nombre}</p>
         </article>
       ))
@@ -521,6 +531,27 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
     line-height: 1.55;
     color: rgb(var(--postit-tinta) / 0.8);
   }
+  /* Instituciones donde se hizo el trabajo: etiquetas de tinta sobre el amarillo. */
+  .nota-instituciones {
+    margin-top: 1.25rem;
+  }
+  .nota-instituciones ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nota-instituciones li {
+    padding: 0.25rem 0.625rem;
+    border: 1px solid rgb(var(--postit-tinta) / 0.28);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgb(var(--postit-tinta) / 0.85);
+    background: rgb(255 255 255 / 0.32);
+  }
   /* Espacio del video: 16:9, con un marco de tinta suave sobre el amarillo. */
   .nota-video {
     margin-top: 1.25rem;
@@ -664,6 +695,9 @@ const flecha = 'M1.5 1.5 L1.5 17.5 L6.2 13.1 L9.4 20.3 L12.4 19 L9.3 11.9 L15.8 
       const marcoVideo = paneles.find((p) => !p.hidden)?.querySelector<HTMLIFrameElement>('iframe[data-src]');
       if (marcoVideo && !marcoVideo.src) marcoVideo.src = marcoVideo.dataset.src!;
       modal.showModal();
+      // Los clips propios no tienen audio: arrancan solos, en silencio y en bucle (no con movimiento reducido).
+      const clip = paneles.find((p) => !p.hidden)?.querySelector('video');
+      if (clip && !quieto.matches) clip.play().catch(() => {});
       cursor?.classList.remove('visible');
       if (quieto.matches) {
         nota.classList.add('despegada');
