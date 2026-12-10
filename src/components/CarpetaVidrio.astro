@@ -30,7 +30,13 @@ const archivos = visibles.map((item, v) => {
   const j = rng(hashString(item.titulo) + v);
   const jx = (j() - 0.5) * 10;
   const jr = (j() - 0.5) * 3.2;
-  const imagen = item.media?.tipo === 'imagen' ? item.media : undefined;
+  // Los videos usan su póster como portada de la hoja.
+  const imagen =
+    item.media?.tipo === 'imagen'
+      ? item.media
+      : item.media?.tipo === 'video' && item.media.poster
+        ? { src: item.media.poster }
+        : undefined;
   return {
     item,
     imagen,
