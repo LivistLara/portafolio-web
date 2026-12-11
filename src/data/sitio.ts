@@ -20,9 +20,9 @@ export const sitio = {
   },
 };
 
-// Lab queda oculto en producción hasta completar su contenido: se ve en `astro dev` y, para revisarlo en un build
-// local, con `PUBLIC_MOSTRAR_LAB=true npm run build`. Para publicarlo, cambiar a `true`.
-export const mostrarLab = import.meta.env.DEV || import.meta.env.PUBLIC_MOSTRAR_LAB === 'true';
+// Interruptor de la sección Lab y su enlace en el menú. Para volver a ocultarla en producción mientras se edita:
+// `import.meta.env.DEV || import.meta.env.PUBLIC_MOSTRAR_LAB === 'true'`.
+export const mostrarLab = true;
 
 // Los href son las rutas en español; cada consumidor las pasa por `ruta(idioma, href)`.
 export const navegacion: Record<Idioma, { texto: string; href: string }[]> = {
