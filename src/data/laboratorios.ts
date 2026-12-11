@@ -6,6 +6,9 @@ import instagram from '../assets/lab/instagram.png';
 import newsletter from '../assets/lab/newsletter.png';
 import bannersStand from '../assets/lab/banners-stand.png';
 import nest from '../assets/lab/nest.png';
+import estadisticasAgenda from '../assets/lab/estadisticas-agenda.png';
+import vexta from '../assets/lab/vexta.png';
+import designSystem from '../assets/lab/design-system.png';
 
 export interface ItemLab {
   id: string;
@@ -40,7 +43,7 @@ const estructura: {
     id: 'otros-proyectos',
     arte: 'violeta',
     semilla: 3,
-    items: [{ id: 'vexta' }, { id: 'estadisticas-agenda' }, { id: 'agenda-mobile' }, { id: 'design-system' }],
+    items: [{ id: 'vexta', imagen: vexta }, { id: 'estadisticas-agenda', imagen: estadisticasAgenda }, { id: 'agenda-mobile', video: { src: '/videos/agenda-mobile.mp4', poster: '/videos/agenda-mobile.jpg' } }, { id: 'design-system', imagen: designSystem }],
   },
   {
     id: 'portales-web',
@@ -76,13 +79,15 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
         titulo: 'Vexta',
         meta: 'Prototipo HTML',
         texto:
-          'App de gestión clínica en etapa MVP. Armé la agenda y la configuración en prototipos HTML listos para implementar, sin pasar por Figma. Las decisiones salieron de reuniones progresivas con producto y backend, y cada ronda ajustó el prototipo.',
+          'App de gestión clínica en etapa MVP. Armé la agenda, la configuración y el odontograma en prototipos HTML listos para implementar, sin pasar por Figma. En el odontograma adapté la simbología odontológica estándar a la pantalla, con dentición permanente y temporal. Las decisiones salieron de reuniones progresivas con producto y backend, y cada ronda ajustó el prototipo.',
+        alt: 'Odontograma de Vexta: las piezas dentales con sus cinco caras, marcas de diagnóstico y la tabla de diagnósticos del paciente.',
       },
       'estadisticas-agenda': {
         titulo: 'Estadísticas de agenda',
         meta: 'Bilog · Rediseño',
         texto:
           'Panel dentro de la agenda que responde cuatro preguntas: cuántos turnos se podían dar, cuántos se reservaron, cuántos pacientes asistieron y cómo se reparten por profesional y obra social. Partí de un benchmark y de una matriz de métricas armada con desarrollo. La regla: cada número tiene que entenderse solo.',
+        alt: 'Panel de estadísticas abierto junto a la agenda: asistencia por estado, ausencias con y sin aviso, y un gráfico de la evolución de la asistencia en la semana.',
       },
       'agenda-mobile': {
         titulo: 'Agenda mobile',
@@ -95,6 +100,7 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
         meta: 'Bilog · App web',
         texto:
           'Rediseño del sistema de diseño de la app web: tokens de color, tipografía y espacio, más de 30 componentes base y sus patrones de uso. Contrasté cada componente de Figma con el código para saber qué coincide y qué falta aplicar.',
+        alt: 'Archivo de Figma del design system 2026, en la página de profundidad y vidrio: sombras, anillos de foco y niveles de vidrio.',
       },
       nest: {
         titulo: 'Nest',
@@ -142,13 +148,15 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
         titulo: 'Vexta',
         meta: 'HTML prototype',
         texto:
-          'Clinic management app at MVP stage. I built the scheduling and settings modules as implementation-ready HTML prototypes, skipping Figma. Decisions came from progressive meetings with product and backend, and each round refined the prototype.',
+          'Clinic management app at MVP stage. I built the scheduling, settings and odontogram modules as implementation-ready HTML prototypes, skipping Figma. For the odontogram, I adapted standard dental charting symbols to the screen, with permanent and primary teeth. Decisions came from progressive meetings with product and backend, and each round refined the prototype.',
+        alt: 'Vexta odontogram: teeth with their five surfaces, diagnosis marks and the patient’s diagnosis table.',
       },
       'estadisticas-agenda': {
         titulo: 'Schedule statistics',
         meta: 'Bilog · Redesign',
         texto:
           'A panel inside the schedule that answers four questions: how many appointments could be given, how many were booked, how many patients showed up, and how they split by professional and health insurer. I started from a benchmark and a metrics matrix built with development. The rule: every number has to speak for itself.',
+        alt: 'Statistics panel open next to the schedule: attendance by status, absences with and without notice, and a chart of attendance over the week.',
       },
       'agenda-mobile': {
         titulo: 'Mobile schedule',
@@ -161,6 +169,7 @@ const textos: Record<Idioma, { carpetas: Record<string, { titulo: string; meta: 
         meta: 'Bilog · Web app',
         texto:
           'Redesign of the web app’s design system: color, type and spacing tokens, more than 30 base components and their usage patterns. I checked each Figma component against the code to see what matches and what is still pending.',
+        alt: 'Figma file of the 2026 design system, on the depth and glass page: shadows, focus rings and glass levels.',
       },
       nest: {
         titulo: 'Nest',
