@@ -234,13 +234,12 @@ const archivos = visibles.map((item, v) => {
       opacity 1.2s var(--gf-ease),
       filter 1.2s var(--gf-ease);
   }
+  /* Solo opacidad: animar un blur sobre el canvas re-rasteriza cada cuadro y choca con la entrada. */
   canvas.gf-art {
     opacity: 0;
-    filter: blur(14px) saturate(0.6);
   }
   canvas.gf-art[data-ready] {
     opacity: 1;
-    filter: none;
   }
   .gf-back-sheen {
     position: absolute;
@@ -397,11 +396,9 @@ const archivos = visibles.map((item, v) => {
   }
   canvas.gf-sheet-art {
     opacity: 0;
-    filter: blur(10px);
   }
   canvas.gf-sheet-art[data-ready] {
     opacity: 1;
-    filter: none;
   }
   .gf-sheet--art::after {
     content: '';
@@ -560,8 +557,14 @@ const archivos = visibles.map((item, v) => {
     opacity: 0;
   }
   .js .gf-root:not([data-entered]) .gf-sheet {
-    translate: 0 -120px;
+    translate: 0 -64px;
     opacity: 0;
+  }
+  /* Capas listas antes de animar: si el navegador las crea en el primer cuadro de la entrada,
+     ese cuadro se traba (rasteriza vidrio, hojas y capturas de golpe). */
+  .gf-front,
+  .gf-sheet {
+    will-change: transform, translate, opacity;
   }
   .js .gf-root:not([data-entered]) .gf-front {
     translate: 0 46px;
@@ -570,11 +573,13 @@ const archivos = visibles.map((item, v) => {
   .js .gf-root:not([data-entered]) .gf-shadow {
     opacity: 0;
   }
+  /* Orden de armado: panel trasero y vidrio casi juntos, después caen las hojas por detrás del vidrio.
+     Antes el vidrio llegaba último y las capturas se veían sueltas y encimadas un instante. */
   .gf-root[data-entered] .gf-sheet {
-    transition-delay: calc(var(--gf-depth) * 40ms), 0s, calc(0.18s + var(--gf-depth) * 90ms), calc(0.18s + var(--gf-depth) * 90ms);
+    transition-delay: calc(var(--gf-depth) * 40ms), 0s, calc(0.32s + var(--gf-depth) * 70ms), calc(0.32s + var(--gf-depth) * 70ms);
   }
   .gf-root[data-entered] .gf-front {
-    transition-delay: 0s, 0.42s, 0.42s;
+    transition-delay: 0s, 0.1s, 0.1s;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -796,17 +801,39 @@ const archivos = visibles.map((item, v) => {
         window.setTimeout(() => {
           raiz.setAttribute('data-amague', '');
           window.setTimeout(() => raiz.removeAttribute('data-amague'), 1200);
-        }, 1300);
+        }, 1500);
       }
+    };
+    // Las capturas de las hojas se piden y decodifican antes de que la carpeta entre en pantalla:
+    // si se decodifican en medio del armado, esos cuadros se traban y la imagen aparece de golpe.
+    const imagenes = Array.from(raiz.querySelectorAll<HTMLImageElement>('img.gf-sheet-art'));
+    let listas: Promise<unknown> | null = null;
+    const precargar = () => {
+      if (!listas) {
+        imagenes.forEach((img) => (img.loading = 'eager'));
+        listas = Promise.allSettled(imagenes.map((img) => img.decode()));
+      }
+      return listas;
     };
     if (reducido.matches || !('IntersectionObserver' in window)) {
       entrar();
     } else {
+      const cerca = new IntersectionObserver(
+        (entradas) => {
+          if (!entradas.some((e) => e.isIntersecting)) return;
+          cerca.disconnect();
+          precargar();
+        },
+        { rootMargin: '900px 0px' },
+      );
+      cerca.observe(raiz);
       const io = new IntersectionObserver(
         (entradas) => {
           if (!entradas.some((e) => e.isIntersecting)) return;
           io.disconnect();
-          window.setTimeout(entrar, Number(raiz.dataset.retraso ?? 0));
+          // Espera a las capturas, pero nunca más de 600 ms: con red lenta la carpeta entra igual.
+          const espera = new Promise((r) => window.setTimeout(r, 600));
+          Promise.race([precargar(), espera]).then(() => window.setTimeout(entrar, Number(raiz.dataset.retraso ?? 0)));
         },
         { threshold: 0.25 },
       );
