@@ -220,10 +220,14 @@ const dibujo = capas.map((capa) => {
     }
   }
 
+  /* El alto sigue la proporción del dibujo (1440 × 420): así el `slice` solo recorta los costados
+     en pantallas angostas y nunca el cielo (sol y picos) en las anchas. */
   .cordillera {
     display: block;
     width: 100%;
-    height: clamp(13rem, 30vw, 26rem);
+    height: auto;
+    aspect-ratio: 1440 / 420;
+    min-height: 13rem;
   }
 
   .capa {
