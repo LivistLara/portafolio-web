@@ -25,7 +25,12 @@ interface SobreMi {
 // Años de experiencia en diseño, desde el primer puesto (PCY Technology, marzo de 2022). Se calcula al compilar,
 // así el número se actualiza solo con cada publicación.
 const inicioDiseno = Date.UTC(2022, 2, 1);
-export const aniosExperiencia = Math.floor((Date.now() - inicioDiseno) / (365.25 * 24 * 60 * 60 * 1000));
+const aniosExactos = (Date.now() - inicioDiseno) / (365.25 * 24 * 60 * 60 * 1000);
+export const aniosExperiencia = Math.floor(aniosExactos);
+// Pasada la mitad del año se redondea hacia arriba con "casi" (4,8 → "casi 5"); antes, "más de 4".
+const casiProximo = aniosExactos - aniosExperiencia >= 0.5;
+const experienciaEs = casiProximo ? `casi ${aniosExperiencia + 1}` : `más de ${aniosExperiencia}`;
+const experienciaEn = casiProximo ? `almost ${aniosExperiencia + 1}` : `${aniosExperiencia}+`;
 
 // Herramientas frecuentes, en el orden en que se muestran. Los nombres son claves de `iconosHerramientas`.
 export const herramientasFrecuentes = ['Figma', 'FigJam', 'Claude Code', 'GitHub', 'Useberry', 'Maze', 'Make', 'Notion', 'Linear', 'Obsidian', 'Granola', 'Google Meet', 'Google Calendar'];
@@ -33,7 +38,7 @@ export const herramientasFrecuentes = ['Figma', 'FigJam', 'Claude Code', 'GitHub
 export const sobreMi: Record<Idioma, SobreMi> = {
   es: {
     extracto: [
-      `Soy Senior Product Designer con más de ${aniosExperiencia} años de experiencia, especializada en productos B2B para profesionales de la salud. Hoy diseño software de gestión odontológica en Bilog de punta a punta: discovery, flujos, UI, design system y handoff.`,
+      `Soy Senior Product Designer con ${experienciaEs} años de experiencia, especializada en productos B2B para profesionales de la salud. Hoy diseño software de gestión odontológica en Bilog de punta a punta: discovery, flujos, UI, design system y handoff.`,
       'Antes de diseñar estudié Medicina, y eso me permite entender el contexto clínico, el lenguaje y las urgencias de quienes usan estos productos. Integro IA en mi forma de trabajar: desde agentes que documentan producto hasta prototipos construidos con código.',
     ],
     trayectoria: [
@@ -58,7 +63,7 @@ export const sobreMi: Record<Idioma, SobreMi> = {
   },
   en: {
     extracto: [
-      `I'm a Senior Product Designer with ${aniosExperiencia}+ years of experience, focused on B2B products for healthcare professionals. Today I design dental practice management software at Bilog end to end: discovery, flows, UI, design system and handoff.`,
+      `I'm a Senior Product Designer with ${experienciaEn} years of experience, focused on B2B products for healthcare professionals. Today I design dental practice management software at Bilog end to end: discovery, flows, UI, design system and handoff.`,
       'Before design, I studied Medicine, which helps me understand the clinical context, the language and the real urgencies of the people who use these products. AI is part of how I work, from agents that document the product to prototypes built in code.',
     ],
     trayectoria: [
